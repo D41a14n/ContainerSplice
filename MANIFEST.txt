@@ -1,10 +1,10 @@
 # ContainerSplice public export manifest
-source-commit: bc0ceae4dd862d03e0ddf255891adac9f74bc04c
+source-commit: 032de35da0d83558476f331567a2f5ae472c74e2
 source-ref: origin/main
 allowlist-sha256: ec88e1d165594caa12cdbde16eab5cf77b0f38e1aa867d39eb6e8fdd25408f5d
 denylist-sha256: 75d5cf012b7027069187d21664b2cfb91724f8de03ec8f16fcd069e43d928077
 files: 449
-bytes: 1334666
+bytes: 1335331
 not-present-at-ref: none
 deny-scan: pass (hard 0, warnings 394)
 go-checks: pass
@@ -18,7 +18,7 @@ by-top-level:
   release        11
   site           13
   testdata       200
-tree-sha256: a03c4a6164339a7f554ee3ae861f31004db705515909ebcf93b453c4dca9e269   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+tree-sha256: e8880fd347741cc2b5c77a084c62a1bf1c913619d42f4b8708b9d1cb8da887d6   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
 6c9ec79a2c9cdbb95a3ad918984153781096f133a4c3642416e70a0adfea4ed5  644  .github/workflows/ci.yml
@@ -251,7 +251,7 @@ dbc465b181ee07a8271e122a0793baa7617b0d8a6c9aabd76eb0bcfea42e6c92  644  release/l
 de1ad1b4ffbede469ead626d547cf2ed70d5128f81b872b00fbc4960a5af1576  644  release/linux/keys/beta/containersplice-beta.rsa.pub
 3040d7c03b476ca8ff08ee24306ba04d89afc19d51794453a7896f1b963738a8  644  release/linux/keys/beta/containersplice-rpm.asc
 2e0413e31066166584cc60af5538030f48bb1b3be2084d5bf962a56eb5688080  644  release/linux/nfpm.yaml
-9eb777e97f362ea00c6b2d3f68659acf4c9fc8e3c13aa77d280f6a15020e28c6  755  release/linux/publish-apk.sh
+c47fcf7915725bb90cc26754d54055f722677d39c9c3fc5a016515431ebcaad3  755  release/linux/publish-apk.sh
 52c2efd35f7bfdea906618f459f949e769b2630a4d9835400af2567065ed1f9c  755  release/linux/publish-apt.sh
 3892e8126aacf09ba88bcf931a1a7c868849c9e568aea6af3a57fd6652b76aad  755  release/linux/publish-downloads.sh
 9e036ea01c8da4a149859f20ed1a7c87e9386d7c1e3748342e4f9044b409d99f  755  release/linux/publish-rpm.sh
