@@ -1,10 +1,10 @@
 # ContainerSplice public export manifest
-source-commit: 812a8dd9fd5ac8233fba633ba05ca7a997ebbd6f
+source-commit: f58d62379fd1152895ff001c6f73390040b62205
 source-ref: origin/main
 allowlist-sha256: ec88e1d165594caa12cdbde16eab5cf77b0f38e1aa867d39eb6e8fdd25408f5d
 denylist-sha256: 75d5cf012b7027069187d21664b2cfb91724f8de03ec8f16fcd069e43d928077
 files: 449
-bytes: 1336776
+bytes: 1340945
 not-present-at-ref: none
 deny-scan: pass (hard 0, warnings 394)
 go-checks: pass
@@ -18,7 +18,7 @@ by-top-level:
   release        11
   site           13
   testdata       200
-tree-sha256: 627a2205ee8b480e70955698ec94e5d65a88f2a321102f446ddadb29071b87dd   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+tree-sha256: 9f2c9b67ef9205ac7dc5f267244df2db56c27349e0d542afa5aaaec15ca37b68   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
 6c9ec79a2c9cdbb95a3ad918984153781096f133a4c3642416e70a0adfea4ed5  644  .github/workflows/ci.yml
@@ -32,7 +32,7 @@ d7c16dbce3770759dcb9b9a99219e11410a60192b2be95cf791637b2d4adee6a  644  .gitignor
 da4254cca9644742b19741d4a8f78005de72f814b974ce9195e2284fe3a83d9e  644  CONTRIBUTING.md
 acf8b052ec7534b8a12d44c957d89ec00055b77d12d3a2638acf1e6a1a04deeb  644  LICENSE
 70404f8b7aa44f6ed5c22bf0bc736b61f3457fc616e0faf31b853629736c67ec  644  NOTICE
-c8fa001cefca018f36b6748cf9242cfe9ab298112a96a0e9030bea29f5aa7c8f  644  README.md
+f9b0db9c319a0442c49064e1b0e58906091cebe75c914c753a4b7d7e2274711e  644  README.md
 efb7f0f964bb99a314e04b8349b16717aa9eeaadc5df2911d351091147385aa5  644  SECURITY.md
 edb90b6b411a2ef8eabd5a5908be2588810661d8b4c86e004762c02f68603d8a  644  THIRD_PARTY_NOTICES
 26f3a7c91356772f9c8bbfcba4f8ab1d1a21096676db568fe0d72328f40209c7  644  bench/features/README.md
@@ -257,18 +257,18 @@ c47fcf7915725bb90cc26754d54055f722677d39c9c3fc5a016515431ebcaad3  755  release/l
 9e036ea01c8da4a149859f20ed1a7c87e9386d7c1e3748342e4f9044b409d99f  755  release/linux/publish-rpm.sh
 f285b3b82e4ac8c5a94f8de88167b9cd9b5d3ae8c6744353d5af425154e1cde4  644  release/windows/ctrsp-setup.ps1
 c1b52765b248f8b3f7c49b0df6fa1ece25e7b06b1e242be0db09d13be112f588  644  site/.gitignore
-c334efa0cfd06c6a7f451bfc51f3f5b58577d2d46bff841bc33a9ea45203b0b0  644  site/build.py
-0a6efc485d0fb3cd139d5ecf77357c64095fa77357cb04fd1993288a82c374c2  644  site/check.py
+98d2f067ee1785cae40366de00264e5f932adc1254f3b33dd5989d743653212c  644  site/build.py
+9d72994871336ad6c08f6969a93bb35962a9b3c4e4930d741a84409bb40c0a35  644  site/check.py
 d8589b7dbbe76c8d54e1853d8d7bf01f64bc12acc5535803c873e09ac302fc66  644  site/pages/404.html
 cd8fc7b0e0d6ba7163f9ba2286d849f6575d1fe2e4ec43da9d6d763e63d5cf98  644  site/pages/index.html
-363685927f2d038698e81aed5d2e86eba9ccc6c43c4ab4d43b686e2dbb78944b  644  site/pages/install.html
+610e0747830b5b6b97dece224b54ccd907b8321dedf56f0658dfa652aa580e3c  644  site/pages/install.html
 bec0025fb58a3db1691dded1798b8fb9e0f615ddcb2ea19b4e370af052f25786  644  site/pages/never.html
 3b9c42cc602a82ebee66fa2c98dcd43808694f388ffa9f9f21bae8dff98a4693  644  site/pages/privacy.html
 5667b1211db262cfe02bc98cf8f28ac1da35e208f16264946f51dc57eb30fc67  644  site/pages/safety.html
 0baa799ddaad765527128610ab7e868f271efced08a066399692664ef9fcd380  644  site/pages/verify.html
 16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95  644  site/static/robots.txt
 5e9b38dc6e02b25b926313502f803b316bf1ebe06618a5493357116d07caa0d7  644  site/static/style.css
-0d29a1926edbedb72ddf26e644e1cb8e35fd4ef5d4dabc38cc1bd54f3eb9ce55  644  site/test_site.py
+aebcb69e922952bd9e80a9ac79f8841dbf04b4c50571e14a20b6b3940d75b63b  644  site/test_site.py
 a79691a93b46e49ce460c26ef22afcc03d6eca1e63bf2edbc20e96159510f6c9  644  testdata/dockerfile/.gitattributes
 fda52a296b896f51608b8b01461f316989ba16c201d06378f59e8a6581dfe494  644  testdata/dockerfile/add-url.Dockerfile
 eb5e778151941b3119c953421da888e6bd01f90b29ccca4a0f108cee8e36a188  644  testdata/dockerfile/bad-flag.Dockerfile
