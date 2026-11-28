@@ -8,7 +8,7 @@ code is not public yet. Nothing on this page can be installed today.</p>
 </div>
 
 <h2>Install (beta)</h2>
-<p>Beta builds for Linux (amd64, arm64) and Windows come from <code>https://get.beta.containersplice.org</code>. They are signed
+<p>Beta builds for Linux, macOS (amd64, arm64) and Windows come from <code>https://get.beta.containersplice.org</code>. They are signed
 with <strong>beta keys</strong>; production releases will use new keys, which an update of these packages installs for you.
 Every binary can be rebuilt from the public source with the same bytes, and each release carries a GitHub attestation.</p>
 
@@ -39,6 +39,12 @@ sudo dnf install ctrsp</code></pre>
 echo https://get.beta.containersplice.org/apk &gt;&gt; /etc/apk/repositories
 apk add ctrsp</code></pre>
 
+<h3>macOS (Apple silicon and Intel)</h3>
+<pre><code>curl -fsSL https://get.beta.containersplice.org/ctrsp-setup | sh</code></pre>
+<p>The same script as for Linux. It installs to <code>~/.local/bin</code>, or to <code>/usr/local/bin</code> when run with
+<code>sudo</code>. The beta binary is not signed by Apple: installed this way it runs, but a copy downloaded in a web browser is
+blocked by macOS when it first starts.</p>
+
 <h3>Windows (PowerShell)</h3>
 <pre><code>irm https://get.beta.containersplice.org/ctrsp-setup.ps1 | iex</code></pre>
 
@@ -58,11 +64,13 @@ Other behaviour is listed there as differing from Docker. Do not rely on byte-fo
 <p>Snapshot of 2026-11-03: the command-line tool is developed and tested on Linux. A Windows build of the CLI compiles and its tests
 run, with the symlink tests skipped. macOS has not been tested.</p>
 
-<h2>When the source is public</h2>
-<p>The plan is to build from source with a current Go toolchain (the version is named in <code>go.mod</code>):</p>
-<pre><code>go build -o ctrsp ./cmd/ctrsp
+<h2>Build from source</h2>
+<p>The source is at <code>https://github.com/D41a14n/ContainerSplice</code>. Build it with the Go version named in <code>go.mod</code>:</p>
+<pre><code>git clone https://github.com/D41a14n/ContainerSplice
+cd ContainerSplice
+go build -o ctrsp ./cmd/ctrsp
 ./ctrsp check -f Dockerfile</code></pre>
-<p>The module path is <code>containersplice.org/containersplice</code>. Public source hosting and vanity-import routing are not configured, so a public <code>go install</code> command is not available yet.</p>
+<p>The module path is <code>containersplice.org/containersplice</code>; <code>go install</code> with that path is not available during the beta.</p>
 
 <h2>Usage reports</h2>
 <p>ctrsp sends no usage reports unless you agree. What a report holds, how long it is kept and how to turn it off are in the
