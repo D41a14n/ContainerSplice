@@ -1,10 +1,10 @@
 # ContainerSplice public export manifest
-source-commit: 032de35da0d83558476f331567a2f5ae472c74e2
+source-commit: 812a8dd9fd5ac8233fba633ba05ca7a997ebbd6f
 source-ref: origin/main
 allowlist-sha256: ec88e1d165594caa12cdbde16eab5cf77b0f38e1aa867d39eb6e8fdd25408f5d
 denylist-sha256: 75d5cf012b7027069187d21664b2cfb91724f8de03ec8f16fcd069e43d928077
 files: 449
-bytes: 1335331
+bytes: 1336776
 not-present-at-ref: none
 deny-scan: pass (hard 0, warnings 394)
 go-checks: pass
@@ -18,13 +18,13 @@ by-top-level:
   release        11
   site           13
   testdata       200
-tree-sha256: e8880fd347741cc2b5c77a084c62a1bf1c913619d42f4b8708b9d1cb8da887d6   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+tree-sha256: 627a2205ee8b480e70955698ec94e5d65a88f2a321102f446ddadb29071b87dd   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
 6c9ec79a2c9cdbb95a3ad918984153781096f133a4c3642416e70a0adfea4ed5  644  .github/workflows/ci.yml
 989cd2a4008faddaa5b4bdf0487b71f790e9ec96e52759d19e9a7d61620a537c  644  .github/workflows/codeql.yml
 bb9450cfe777e19a56d87553705648180bdc1e8ff26859cb28a4f991d08e9f6c  644  .github/workflows/fuzz.yml
-0648844f88a3f48f73cf7326a2962277363ffa6e2dcd9a4d098a1aae2cc98cf6  644  .github/workflows/release.yml
+1c8d4df401da8810fe47b904faf086ef044a0eb0cab831d40b472a26d635be80  644  .github/workflows/release.yml
 f6b1b35fff181e2c09ab3f12f8c5d50908a0b65ff817f37984030a41744ea66d  644  .github/workflows/scorecard.yml
 ace61e14a3ef6b6e419cb6a6ee1b914593d45c87fba497d41c20e65969824f38  644  .github/workflows/security.yml
 d7c16dbce3770759dcb9b9a99219e11410a60192b2be95cf791637b2d4adee6a  644  .gitignore
