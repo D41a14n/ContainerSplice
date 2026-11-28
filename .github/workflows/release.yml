@@ -158,8 +158,14 @@ jobs:
         run: |
           set -euo pipefail
           k=release/linux/keys/beta
-          # Rebuilds and refuses unless the bytes equal the attested build.
-          EXPECT_SUMS="$RUNNER_TEMP/attested/$TAG/SHA256SUMS" release/linux/publish-downloads.sh "$TAG"
+          # Rebuilds and refuses unless the bytes equal the attested build. During the beta every release is a
+          # pre-release, so it must move ctrsp/latest itself (the setup script installs ctrsp/latest).
+          # Drop NO_LATEST=0 at the first final release, or a later pre-release could move latest backwards.
+          NO_LATEST=0 EXPECT_SUMS="$RUNNER_TEMP/attested/$TAG/SHA256SUMS" release/linux/publish-downloads.sh "$TAG"
+          # The packaging commands below install nFPM, which needs a newer Go than ctrsp's pinned toolchain: they run
+          # with exactly go1.27.4 (Go verifies the toolchain against its checksum database). ctrsp was built above
+          # with GOTOOLCHAIN=local and checked against the attested sums.
+          export GOTOOLCHAIN=go1.27.4
           SECRET=containersplice/beta/apt-signing-key PUBKEY=$k/containersplice-archive-keyring.asc release/linux/publish-apt.sh "$TAG"
           SECRET=containersplice/beta/rpm-signing-key PUBKEY=$k/containersplice-rpm.asc release/linux/publish-rpm.sh "$TAG"
           SECRET=containersplice/beta/apk-signing-key KEYDIR=$k KEY_NAME=containersplice-beta.rsa.pub release/linux/publish-apk.sh "$TAG"
