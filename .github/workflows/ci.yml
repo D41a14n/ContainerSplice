@@ -22,7 +22,5 @@ jobs:
           out="$(gofmt -l .)"
           if [ -n "$out" ]; then echo "gofmt needed:"; echo "$out"; exit 1; fi
       - run: go vet ./...
-      # THIRD_PARTY_NOTICES must match the compiled-in modules and stay inside the licence policy (D-083).
-      - name: third-party notices
-        run: tools/notices/generate.sh --check
+      # THIRD_PARTY_NOTICES is generated and checked in the private repository before each export (D-083).
       - run: go test -count=1 -v ./...
