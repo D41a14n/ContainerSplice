@@ -119,30 +119,43 @@ jobs:
         with:
           subject-checksums: ${{ github.ref_name }}/SHA256SUMS
 
-  smoke-macos:
-    # The macOS binary from the attested build runs on a real Mac before anything is published. No secrets.
+  smoke:
+    # Every macOS and Windows binary from the attested build runs on a real machine of its kind before anything is
+    # published. No secrets. (Linux binaries are run by the package checks after publishing.)
     needs: attest
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15, bin: ctrsp-darwin-arm64 }
+          - { runner: macos-15-intel, bin: ctrsp-darwin-amd64 }
+          - { runner: windows-2025, bin: ctrsp-windows-amd64.exe }
+          - { runner: windows-11-arm, bin: ctrsp-windows-arm64.exe }
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     permissions: {}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: build-a
-      - env:
+      - shell: bash
+        env:
           TAG: ${{ github.ref_name }}
+          BIN: ${{ matrix.bin }}
         run: |
           set -euo pipefail
           cd "$TAG"
-          grep ' ctrsp-darwin-arm64$' SHA256SUMS | shasum -a 256 -c -
-          chmod +x ctrsp-darwin-arm64
-          ./ctrsp-darwin-arm64 version | grep -F "$TAG"
+          want=$(awk -v f="$BIN" '$2 == f {print $1}' SHA256SUMS)
+          if command -v sha256sum >/dev/null; then got=$(sha256sum "$BIN" | cut -d' ' -f1); else got=$(shasum -a 256 "$BIN" | cut -d' ' -f1); fi
+          [ -n "$want" ] && [ "$got" = "$want" ] || { echo "::error::$BIN checksum mismatch"; exit 1; }
+          chmod +x "$BIN"
+          "./$BIN" version | grep -F "$TAG"
           printf 'FROM scratch\nCOPY a.txt /a.txt\n' > Dockerfile && echo hi > a.txt
-          ./ctrsp-darwin-arm64 check -f Dockerfile
+          "./$BIN" check -f Dockerfile
 
   publish:
     # The only job with AWS credentials. The `release` environment: required reviewer (the user), v* tags only.
-    needs: [verify-source, attest, smoke-macos]
+    needs: [verify-source, attest, smoke]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment: release
@@ -191,16 +204,34 @@ jobs:
           SECRET=containersplice/beta/rpm-signing-key PUBKEY=$k/containersplice-rpm.asc release/linux/publish-rpm.sh "$TAG"
           SECRET=containersplice/beta/apk-signing-key KEYDIR=$k KEY_NAME=containersplice-beta.rsa.pub release/linux/publish-apk.sh "$TAG"
 
-  installed-macos:
-    # After publishing: the documented one-line install works on a real Mac. No secrets.
+  installed:
+    # After publishing: the documented one-line installs work on real macOS and Windows machines. No secrets.
     needs: publish
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     permissions: {}
     steps:
-      - env:
+      - if: runner.os == 'macOS'
+        shell: bash
+        env:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           curl -fsSL https://get.beta.containersplice.org/ctrsp-setup | sh -s -- --version "$TAG" --dir "$RUNNER_TEMP/bin"
           "$RUNNER_TEMP/bin/ctrsp" version | grep -F "$TAG"
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:CTRSP_VERSION = $env:TAG
+          $env:CTRSP_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'ctrsp'
+          $env:CTRSP_NO_PATH = '1'
+          irm https://get.beta.containersplice.org/ctrsp-setup.ps1 | iex
+          $out = & (Join-Path $env:CTRSP_INSTALL_DIR 'ctrsp.exe') version
+          if (-not ($out -match [regex]::Escape($env:TAG))) { throw "unexpected version: $out" }
