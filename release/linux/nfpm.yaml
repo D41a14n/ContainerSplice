@@ -1,0 +1,55 @@
+# nFPM configuration for the ctrsp .deb (draft, publishes nothing).
+#
+# Used directly by release/linux/test/run.sh. The release pipeline uses GoReleaser, which embeds nFPM; the same
+# values are in goreleaser-nfpms.snippet.yaml. Keep the two files in step.
+#
+# Environment (nFPM expands ${VAR} in `version` and `arch`, not in `contents`):
+#   VERSION  package version without the leading "v", for example 1.2.3
+#   ARCH     Go architecture name: amd64 or arm64 (nFPM maps it to the Debian name)
+# Paths under `contents` are relative to the directory nFPM runs in. Run it from a staging directory that
+# holds ./ctrsp (built for linux/${ARCH}), ./LICENSE, ./NOTICE and ./THIRD_PARTY_NOTICES (test/build-debs.sh does).
+# Set SOURCE_DATE_EPOCH for a reproducible package (file times inside the archive).
+name: ctrsp
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+section: devel
+priority: optional
+# PLACEHOLDER: the mailbox does not exist yet (open decision in docs/release/linux.md).
+maintainer: ContainerSplice maintainers <maintainers@containersplice.org>
+vendor: ContainerSplice
+homepage: https://containersplice.org
+license: Apache-2.0
+# First line is the synopsis (at most 80 characters). Following the project's claims policy,
+# it says what the tool does and does not do, with no speed, safety or compatibility claim.
+description: |-
+  Build container images from the file-oriented subset of the Dockerfile language
+  ContainerSplice (command: ctrsp) builds OCI container images from Dockerfiles
+  that use FROM, COPY, ADD of local files and metadata instructions such as ENV,
+  LABEL, WORKDIR, USER, EXPOSE, ENTRYPOINT and CMD. RUN is rejected with an
+  explanation: ctrsp executes no commands at build time and does not need a
+  container daemon.
+  .
+  ContainerSplice is an independent project. It is not affiliated with,
+  sponsored by, or endorsed by Docker, Inc.
+contents:
+  - src: ./ctrsp
+    dst: /usr/bin/ctrsp
+    file_info:
+      mode: 0755
+  # Apache-2.0 section 4: redistribution carries the licence and the NOTICE file.
+  - src: ./LICENSE
+    dst: /usr/share/doc/ctrsp/copyright
+    file_info:
+      mode: 0644
+  - src: ./NOTICE
+    dst: /usr/share/doc/ctrsp/NOTICE
+    file_info:
+      mode: 0644
+  - src: ./THIRD_PARTY_NOTICES
+    dst: /usr/share/doc/ctrsp/THIRD_PARTY_NOTICES
+    file_info:
+      mode: 0644
+deb:
+  # xz is understood by every dpkg in a supported Debian or Ubuntu release. zstd needs dpkg 1.21.18 (Debian 12).
+  compression: xz

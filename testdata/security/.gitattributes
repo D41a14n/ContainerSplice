@@ -1,0 +1,2 @@
+# crafted inputs must reach the tests byte for byte (CRLF, tabs, NUL); no end-of-line conversion
+* -text

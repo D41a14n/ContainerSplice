@@ -1,0 +1,43 @@
+<!-- title: Privacy -->
+<!-- description: What this site and the ctrsp command record about you. -->
+<h1>Privacy</h1>
+<p>Last updated: 2026-11-23.</p>
+<h2>This site and the download host</h2>
+<p>No cookies, no analytics, no scripts and no content from other servers. The hosting (Amazon CloudFront) keeps standard access
+logs, including IP addresses, for operating and protecting the service; they are not used to identify visitors.</p>
+<h2>The ctrsp command</h2>
+<p>ctrsp contacts the registries your build names. It sends usage reports to the project only if you agree.</p>
+<h3>Usage reports are off unless you say yes</h3>
+<p>On the first interactive run ctrsp asks once (<code>[y/N]</code>) and waits 10 seconds. No answer counts as no, and
+ctrsp remembers your answer. If a new version adds fields to the report, ctrsp asks again and sends nothing until you
+say yes; a no or no answer turns reports off. It asks and sends only when its standard input and standard error are a terminal; in CI
+it never asks and never sends.</p>
+<p>A report holds only: the report schema version (<code>schema</code>, which tells us the fields it holds), the ctrsp version, operating system, CPU type, command, the names of the Dockerfile instructions
+used, the names (not values) of the ctrsp command-line flags used, output type, duration in milliseconds, exit code,
+the error class if the command failed (for example <code>run-not-supported</code>), a random install ID, and a Dockerfile
+skeleton. The skeleton lists the instructions in order with the names of their Dockerfile flags, with every value and
+stage name replaced by a placeholder, for example <code>FROM &lt;image&gt;@&lt;digest&gt; AS &lt;name&gt;</code>,
+<code>COPY --chown=&lt;v&gt; &lt;src&gt; &lt;dst&gt;</code> and <code>RUN &lt;cmd&gt; ! run-not-supported</code>.</p>
+<p>A report never holds paths, file or image names, registries, Dockerfile contents, environment variables or user
+names. No IP address is stored: the receiving service keeps no access logs. Reports go to
+<code>t.beta.containersplice.org</code>, run by the maintainers on Amazon Web Services and stored in Amazon S3. The region is
+chosen by DNS geolocation (Amazon Route 53), which follows your DNS resolver, or your network when the resolver passes
+it on, not where you are. Reports routed to Europe (as Route 53 defines it: the EU and EEA, the United Kingdom, Switzerland, and also Russia,
+Belarus, Ukraine and European Turkey) are stored in Frankfurt, Germany (eu-central-1); all others in the United States
+(us-east-1). A user in Europe whose DNS resolver, VPN or proxy is outside Europe may have reports stored in the United
+States. Files sent with <code>ctrsp feedback --attach</code> follow the same routing. Reports are sent through your <code>HTTPS_PROXY</code> setting if you have one. No third-party analytics service receives them.
+Reports are kept for two years, then deleted.</p>
+<p>To turn reports off, run <code>ctrsp telemetry off</code> (this also deletes the install ID on your machine), or set
+<code>CTRSP_TELEMETRY=0</code> for a single run. <code>ctrsp telemetry show</code> shows the setting, your install ID and the
+report ctrsp would send. Each stored report contains the install ID, but the ID does not tell us who you are.
+To have your reports deleted, send your install ID to <code>maintainers@containersplice.org</code> before you run
+<code>ctrsp telemetry off</code>; we delete the reports that carry it in both regions.</p>
+<h3>Feedback</h3>
+<p><code>ctrsp feedback</code> opens GitHub Discussions, where GitHub's terms apply and posts are public.
+<code>ctrsp feedback --attach Dockerfile</code> shows you the file and asks <code>send this? [y/N]</code> every time; ctrsp never
+sends it by itself. An attached file goes only to our server, never to GitHub, is handled as a support case and is
+kept for at most one year. Check it for secrets before you send it.</p>
+<h3>Contact</h3>
+<p>Questions about this page: <code>maintainers@containersplice.org</code>.</p>
+<h2>Mail</h2>
+<p>Mail to <code>maintainers@containersplice.org</code> is kept for 90 days and read only by the maintainers.</p>

@@ -1,0 +1,41 @@
+<!-- title: What ContainerSplice will never do -->
+<!-- description: ContainerSplice never executes RUN, never installs packages, and never needs a kernel or daemon to build an image. What to do instead. -->
+<h1>What ContainerSplice will never do</h1>
+<p>ContainerSplice builds an image by editing files and adding layers. These are not missing features; they are the design.</p>
+
+<h2>It will never execute code at build time</h2>
+<ul>
+<li><strong>No <code>RUN</code>.</strong> Every form is a hard error: shell form, exec form, heredocs, <code>--mount</code>, <code>--network</code>.</li>
+<li><strong>No <code>ONBUILD RUN</code>.</strong> It is rejected too, because the resulting image would run code in every downstream Docker build. Other <code>ONBUILD</code> triggers are stored as image metadata and never executed by ContainerSplice.</li>
+<li><strong>No shell.</strong> Shell-form <code>CMD</code> and <code>ENTRYPOINT</code> are recorded in the image configuration and not run. <code>HEALTHCHECK</code> is recorded and never run.</li>
+<li><strong>No package installs.</strong> Nothing resolves, downloads or installs a package, so a new package version cannot change a build.</li>
+</ul>
+
+<h2>It will never need a container runtime</h2>
+<p>No container is started, so no kernel features, no container runtime and no daemon are needed to build. <code>ctrsp</code> is a single
+Go program that reads files and talks to a registry when you ask it to pull a base or push the result.</p>
+
+<h2>What it says when it meets <code>RUN</code></h2>
+<p>The error names the file, line and column and gives this advice (heredoc and <code>--mount</code> forms get a variant):</p>
+<pre><code>Dockerfile:3:1: RUN is not supported: the command would have to be executed
+  hint: ContainerSplice builds images from files only: it never executes code, so there is no shell, no package
+  install and no network at build time. Do the work RUN would do once, outside ContainerSplice: bake it into a golden
+  base image (built with docker/buildah, pinned by digest in FROM), or use a real builder (docker buildx, buildah)
+  for that step, then use ContainerSplice to add your files, ENV and metadata on top</code></pre>
+
+<h2>What to do instead</h2>
+<ol>
+<li><strong>Golden image.</strong> Run the installs once in a normal build, push the result, and start from it with <code>FROM your/golden@sha256:...</code>. Rebuild the golden image on your own schedule.</li>
+<li><strong>Multi-stage in a real builder.</strong> Compile or install in Docker or BuildKit, then use ContainerSplice for the file-only final stage.</li>
+<li><strong>Replace the command by files.</strong> Many <code>RUN</code> lines only write a file, create a directory or set permissions. <code>COPY &lt;&lt;EOF</code>, <code>COPY --chmod</code>, <code>WORKDIR</code> and <code>COPY --chown</code> can do that without running anything.</li>
+</ol>
+
+<h2>Not yet, rather than never</h2>
+<p>These are valid Dockerfile features that ContainerSplice does not do <em>today</em>. They are listed as Planned or "not wired yet" on the
+<a href="instructions.html">instructions page</a> and fail with an explicit error. Examples:</p>
+<ul>
+<li><code>ADD</code> with a URL or git source (it would need network access at build time, so it would need a mandatory checksum).</li>
+<li><code>COPY --from</code> an external image (use <code>FROM image AS name</code> and then <code>COPY --from=name</code>).</li>
+<li>Any other instruction or flag that <code>ctrsp build</code> does not run yet fails with an explicit &ldquo;not wired yet&rdquo; error and is never skipped silently. The current list is on the instructions page, which is generated from the language reference.</li>
+<li>No build cache, no multi-architecture index creation, no SBOM or signing, no tarball or local-daemon output.</li>
+</ul>

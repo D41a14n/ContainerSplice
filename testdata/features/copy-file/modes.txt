@@ -1,0 +1,2 @@
+0755 run.sh
+0600 private.txt

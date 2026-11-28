@@ -1,0 +1,5 @@
+# copy-heredoc
+Covers: `COPY <<EOF /path/file` with an unquoted delimiter (the body is expanded with the ARG, `\$` stays a literal dollar), a quoted delimiter `<<'EOF'` (no expansion), `<<-EOF` (leading tabs of the body removed) and an empty heredoc. One file each, destination is a file path.
+Size class: small
+Known differences from Docker: none known. ASSUMPTIONS to be confirmed by the gate (D-030): the file is created with mode 0644 and owner 0:0; the parent directories `/opt/heredoc` follow the COPY rule (D-021/D-027); mtime is fixed (not compared). ctrsp writes each body to a private temp file and then runs the normal COPY code, so everything not listed here is the COPY behaviour.
+KD-003 (open, D-025): the ENV of the BASE image is invisible to variable expansion, so an unquoted heredoc that uses a variable defined only in the base image's ENV expands it to empty (with a warning) where Docker would use the base value. This fixture only uses ARG/ENV declared in the Dockerfile. Raw output of the Docker 29.9.2 hand check: `handcheck-docker-29.9.2.txt` (not the gate; the gate runs 29.1.3).

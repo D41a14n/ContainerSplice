@@ -1,0 +1,45 @@
+name: fuzz
+# Fuzz smoke test, split out of security.yml (D-057 addendum, 2026-11-15): it takes about 3.5 min, so it runs only when
+# Go code or the module changes, plus weekly and on demand. Read-only token, no secrets; actions pinned by commit SHA.
+on:
+  pull_request:
+    paths: ["**/*.go", "go.mod", "go.sum", "**/testdata/fuzz/**", ".github/workflows/fuzz.yml"]
+  push:
+    branches: [main]
+    paths: ["**/*.go", "go.mod", "go.sum", "**/testdata/fuzz/**", ".github/workflows/fuzz.yml"]
+  schedule:
+    - cron: "43 4 * * 1" # weekly, 20 min after security.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fuzz-smoke:
+    # About 20 s per target. A failing input is uploaded as an artifact, never executed outside `go test`.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: go.mod
+      - name: fuzz each target for 20 s
+        run: |
+          set -eu
+          for spec in \
+            internal/dockerfile:FuzzParse internal/dockerfile:FuzzRunAlwaysRejected internal/dockerfile:FuzzIgnore \
+            internal/image:FuzzParseChmod internal/image:FuzzCleanDest internal/image:FuzzTarWriterHostileNames \
+            internal/image:FuzzCopyFromMerge internal/image:FuzzScanLayers cmd/ctrsp:FuzzCreatedDirMode; do
+            pkg="${spec%%:*}"; target="${spec##*:}"
+            echo "::group::$target"
+            go test "./$pkg" -run '^$' -fuzz "^${target}\$" -fuzztime 20s
+            echo "::endgroup::"
+          done
+      - name: keep failing inputs
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fuzz-failures
+          path: "**/testdata/fuzz/**"
+          if-no-files-found: ignore

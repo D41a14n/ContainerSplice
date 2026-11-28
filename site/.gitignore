@@ -1,0 +1,4 @@
+# Build output: regenerate with `python3 site/build.py`. Never commit it, so docs and site cannot drift.
+public/
+__pycache__/
+*.pyc

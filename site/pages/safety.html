@@ -1,0 +1,46 @@
+<!-- title: What the design removes, and what it does not -->
+<!-- description: Facts from the ContainerSplice threat model: which build-time risks the no-RUN design removes, which remain, and which are untested gaps. -->
+<h1>Safety: what the design removes, and what it does not</h1>
+<p>This page restates the project's threat model (version 0.1, a draft dated 2026-11-03) without adding to it. It was written by reading
+the code and tests; the tests were not run when it was written, nothing had been fuzzed or attacked at that point, and a gap that is
+not listed here is not thereby ruled out. Later hardening work (fuzz targets and adversarial tests) is still under review and is not
+reflected here. Treat it as a description of intent and of known gaps, not as a certification.</p>
+
+<h2>What the no-<code>RUN</code> design removes</h2>
+<ul>
+<li><strong>Build-time code execution.</strong> <code>RUN</code> and <code>ONBUILD RUN</code> are hard errors. The parser has an <code>AllowOnbuildRun</code> option for library callers; the <code>ctrsp</code> command does not set it. Rejection is covered by tests in the parser and the CLI.</li>
+<li><strong>Network use other than the registry.</strong> The only network use is registry access through go-containerregistry. <code>ADD</code> from a URL or git is not wired. <em>Assumed, not tested:</em> no other code path opens a connection; no test asserts it.</li>
+<li><strong>Package-manager drift.</strong> Nothing is installed, so no resolver or "latest" lookup happens at build time. The output depends on the base image, the context files and the Dockerfile.</li>
+</ul>
+
+<h2>What it does not remove</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Topic</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead>
+<tbody>
+<tr><td>Malicious or vulnerable base image</td><td>Not mitigated</td><td>Everything in the base, including setuid binaries, ends up in the result. The only mitigation is choosing a trusted base and pinning it. There is no scanning and no SBOM yet.</td></tr>
+<tr><td>Hostile files in the build context</td><td>Partly</td><td>Files you <code>COPY</code> are baked into the image, secrets included. <code>ctrsp</code> does not scan them for secrets. <code>.dockerignore</code> is supported.</td></tr>
+<tr><td>Symlink that points outside the context (<code>COPY link /x</code>)</td><td>Mitigated, tested, under review</td><td>Each source is resolved with symlink evaluation and rejected if it leaves the context root. How <code>.dockerignore</code> patterns apply to a symlinked source is being reviewed and is not covered by this row.</td></tr>
+<tr><td><code>..</code> or absolute <code>COPY</code> sources</td><td>Mitigated</td><td>Rejected. A <code>..</code> source is tested; an absolute-path source has no test of its own.</td></tr>
+<tr><td>Symlinks inside a copied directory</td><td>Mitigated</td><td>Stored as symlinks, never followed on the host. Link targets are stored verbatim and not validated, so an image can contain a symlink to any path.</td></tr>
+<tr><td><code>..</code> in a <code>COPY</code> destination; entries below a symlink in the same layer</td><td>Mitigated, tested</td><td>Rejected.</td></tr>
+<tr><td>Replacing a symlink or directory that exists only in the base image</td><td>Gap</td><td>By default the base is not inspected, so this is not detected. Whether a consumer's unpacker follows such a symlink depends on the runtime and was not verified.</td></tr>
+<tr><td><code>ONBUILD</code> triggers already present in the base image</td><td>Gap</td><td>They pass through uninspected and run in a downstream Docker build of the result. Warning or failing under <code>--strict</code> is a recommendation, not implemented.</td></tr>
+<tr><td>Unpinned <code>FROM</code></td><td>Opt-in</td><td>With <code>--strict</code> every external <code>FROM</code> must carry a digest. Without it the tag is resolved at build time and can change.</td></tr>
+<tr><td>Digest verification of the pulled base</td><td>Assumed</td><td>Relies on go-containerregistry. There is no ContainerSplice test for a mismatching digest.</td></tr>
+<tr><td>Plain HTTP to a registry</td><td>Opt-in</td><td>Only with <code>--insecure</code>, and only for non-localhost registries when asked. Credentials come from the default Docker keychain; there is no test that credentials are never sent over HTTP.</td></tr>
+<tr><td>File modes</td><td>Experimental</td><td>Setuid, setgid and sticky bits on context files are cleared unless set explicitly with <code>--chmod</code>. This differs from Docker on purpose and is documented on the instructions page.</td></tr>
+<tr><td>Resource exhaustion (huge contexts, many files)</td><td>Gap</td><td>Layers are streamed to a temporary file, but there are no limits on size or file count.</td></tr>
+<tr><td>Dependencies</td><td>Partly</td><td><code>go.sum</code> pins the modules; BuildKit brings a large module graph. A licence audit exists. There is no vulnerability scanning in CI yet.</td></tr>
+<tr><td>Identical output for identical inputs</td><td>Partly verified</td><td>The uncompressed layer identifier is pinned by a golden test. The compressed blob digest is stable only for one Go version and compression level. Identical output across different machines is untested.</td></tr>
+</tbody></table></div>
+
+<h2>Known limits of this page</h2>
+<ul>
+<li>Behaviour of container runtimes that unpack the resulting layers is outside the project's control and was not checked.</li>
+<li>The threat model was written before some later engine changes. Where this page and the <a href="instructions.html">instructions page</a> differ, the instructions page, which is generated from the language reference, is the more current.</li>
+<li>Nothing here compares ContainerSplice with any other tool.</li>
+</ul>
+
+<h2>Reporting a vulnerability</h2>
+<p>The project asks for private reports through GitHub security advisories rather than public issues. The process is described in
+<code>SECURITY.md</code> in the repository, which will be linked here once the repository is public.</p>

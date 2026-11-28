@@ -1,0 +1,11 @@
+ContainerSplice
+Copyright 2026 The ContainerSplice authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes software developed by third parties. Their licenses and
+notices are listed in THIRD_PARTY_NOTICES (generated from the Go module
+dependencies) and must be kept in distributions.
+
+"Docker" is a trademark of Docker, Inc. ContainerSplice is an independent project
+and is not affiliated with, sponsored by, or endorsed by Docker, Inc.

@@ -1,0 +1,5 @@
+# copy-from-dir-modes
+Covers: `COPY --from` of a directory tree and of a single file with `--chmod`. Stage 1 creates `/tree` (0755, created by COPY), `/tree/sub` (0700, kept), `/tree/a.txt` (0600) and `/tree/sub/b.txt`; stage 2 copies the tree to `/opt/tree` and one file with `--chmod=0640` to `/opt/chmod/a.txt`. ctrsp applies the context-COPY rule of D-027 to `COPY --from` (created `/opt/tree` is 0755, content keeps its modes, created parent `/opt/chmod` is 0640 & ~022 = 0640, the file exactly 0640). The probes behind D-027 covered context COPY only, so this is UNVERIFIED against Docker: the first gate result decides.
+Size class: small
+Known differences from Docker: none declared (no KNOWN lines on purpose). Gate: pending. Conformance runs with `--inspect-base` (D-025).
+Default mode (D-036, widened by D-048): the registry base is inspected by default (downloads the base layers it needs once per build), so the directories this instruction creates carry Docker's owner/mode without any flag; default-mode conformance must match (**Gate: pending (default-mode re-run needed)**).

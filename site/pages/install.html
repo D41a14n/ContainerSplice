@@ -1,0 +1,73 @@
+<!-- title: Install and status -->
+<!-- description: ContainerSplice has no release yet. What exists today, what is experimental, and how the source will be built once it is public. -->
+<h1>Install and status</h1>
+
+<div class="status" role="note">
+<p><strong>There is no release yet.</strong> No binaries, no packages, no container image and no tagged version exist, and the source
+code is not public yet. Nothing on this page can be installed today.</p>
+</div>
+
+<h2>Install (beta)</h2>
+<p>Beta builds for Linux (amd64, arm64) and Windows come from <code>https://get.beta.containersplice.org</code>. They are signed
+with <strong>beta keys</strong>; production releases will use new keys, which an update of these packages installs for you.
+Every binary can be rebuilt from the public source with the same bytes, and each release carries a GitHub attestation.</p>
+
+<h3>Any Linux: setup script</h3>
+<pre><code>curl -fsSL https://get.beta.containersplice.org/ctrsp-setup | sh</code></pre>
+<p>Installs to <code>/usr/local/bin</code> as root, else <code>~/.local/bin</code>, after checking the SHA-256 checksum.
+Options: <code>sh -s -- --version vX.Y.Z --dir DIR</code>.</p>
+
+<h3>Debian, Ubuntu (apt)</h3>
+<pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSL https://get.beta.containersplice.org/apt/containersplice-archive-keyring.pgp \
+  -o /etc/apt/keyrings/containersplice-archive-keyring.pgp
+sudo tee /etc/apt/sources.list.d/containersplice.sources &gt;/dev/null &lt;&lt;'EOF'
+Types: deb
+URIs: https://get.beta.containersplice.org/apt
+Suites: stable
+Components: main
+Signed-By: /etc/apt/keyrings/containersplice-archive-keyring.pgp
+EOF
+sudo apt-get update &amp;&amp; sudo apt-get install ctrsp</code></pre>
+
+<h3>Fedora, RHEL family, Amazon Linux, openSUSE (dnf, yum, zypper)</h3>
+<pre><code>sudo curl -fsSL https://get.beta.containersplice.org/rpm/containersplice.repo -o /etc/yum.repos.d/containersplice.repo
+sudo dnf install ctrsp</code></pre>
+
+<h3>Alpine (apk)</h3>
+<pre><code>wget -O /etc/apk/keys/containersplice-beta.rsa.pub https://get.beta.containersplice.org/apk/containersplice-beta.rsa.pub
+echo https://get.beta.containersplice.org/apk &gt;&gt; /etc/apk/repositories
+apk add ctrsp</code></pre>
+
+<h3>Windows (PowerShell)</h3>
+<pre><code>irm https://get.beta.containersplice.org/ctrsp-setup.ps1 | iex</code></pre>
+
+<h2>What exists</h2>
+<ul>
+<li>A parser and policy checker for the Dockerfile subset (<code>ctrsp check</code>).</li>
+<li>An image builder (<code>ctrsp build</code>) for one or more stages: <code>FROM</code> (registry, OCI layout, <code>scratch</code> or an earlier stage), <code>COPY</code> from the build context, and the metadata instructions. Output goes to an OCI layout directory or to a registry.</li>
+<li>Exit codes: <code>0</code> ok, <code>1</code> invalid or unsupported Dockerfile, <code>2</code> usage or I/O error.</li>
+</ul>
+
+<h2>What is experimental</h2>
+<p>Features marked <em>Experimental</em> on the <a href="instructions.html">instructions page</a> (for example multi-stage builds, file
+modes and <code>WORKDIR</code> directory entries) have not completed the project's conformance check against <code>docker buildx</code>.
+Other behaviour is listed there as differing from Docker. Do not rely on byte-for-byte equivalence with Docker output.</p>
+
+<h2>Platforms</h2>
+<p>Snapshot of 2026-11-03: the command-line tool is developed and tested on Linux. A Windows build of the CLI compiles and its tests
+run, with the symlink tests skipped. macOS has not been tested.</p>
+
+<h2>When the source is public</h2>
+<p>The plan is to build from source with a current Go toolchain (the version is named in <code>go.mod</code>):</p>
+<pre><code>go build -o ctrsp ./cmd/ctrsp
+./ctrsp check -f Dockerfile</code></pre>
+<p>The module path is <code>containersplice.org/containersplice</code>. Public source hosting and vanity-import routing are not configured, so a public <code>go install</code> command is not available yet.</p>
+
+<h2>Usage reports</h2>
+<p>ctrsp sends no usage reports unless you agree. What a report holds, how long it is kept and how to turn it off are in the
+<a href="privacy.html">privacy note</a>.</p>
+
+<h2>Licence and contributions</h2>
+<p>Apache License 2.0. Contributions will be accepted under the Developer Certificate of Origin once the repository is public.
+Vulnerabilities are to be reported privately; see <a href="safety.html">Safety</a>.</p>

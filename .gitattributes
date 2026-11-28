@@ -1,0 +1,15 @@
+* text=auto
+*.sh text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.go text eol=lf
+*.json text eol=lf
+*.env text eol=lf
+go.mod text eol=lf
+go.sum text eol=lf
+Dockerfile text eol=lf
+*.py text eol=lf
+tools/export-public/*.txt text eol=lf
+testdata/features/** text eol=lf
+infra/tofu/ci/*.sh text eol=lf

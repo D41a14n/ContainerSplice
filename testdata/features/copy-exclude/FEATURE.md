@@ -1,0 +1,5 @@
+# copy-exclude
+Covers: `COPY --exclude=PATTERN` (BuildKit 1.7+) with a directory source: `*.log` (does not cross `/`), `**/*.log` (any depth), a directory name (drops the subtree), `sub/deep`, several `--exclude` flags, a pattern in a source with a trailing slash, and a FILE source that is named by a pattern (still copied, as in Docker).
+Size class: small
+Known differences from Docker: none known. Semantics were measured by hand against Docker 29.9.2 on 23 patterns before this fixture was written (D-031): patterns are matched, with the `.dockerignore` matcher, against the path relative to the SOURCE directory; file sources are never filtered. Not covered (ctrsp refuses them): negated patterns (`!x`), patterns with a leading `/` or `./`, `..`, `--exclude` with `--parents`, `--from` or heredocs.
+Conformance is checked with `ctrsp build --inspect-base` (D-025). Since D-048 the default mode inspects the registry base and must create `/opt/a`, `/opt/b`, `/opt/c`, `/opt/d` as well (only `--no-inspect-base` omits them).

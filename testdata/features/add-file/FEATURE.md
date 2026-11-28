@@ -1,0 +1,5 @@
+# add-file
+Covers: `ADD` of a local file, of a directory with `--chown`, and of a file plus a wildcard (`assets/*.css`) into a directory destination. For local non-archive sources `ADD` takes the same code path as `COPY` (destination rules, wildcard expansion, `.dockerignore`, symlink-escape check, mode rules), so this fixture mirrors `copy-file` / `copy-dir` / `copy-wildcard`.
+Size class: small
+Known differences from Docker: same as the COPY fixtures (see copy-file and copy-wildcard, D-021/D-025/D-026): mtimes are fixed, a destination without trailing slash is a file path, implicit parent directories depend on `--inspect-base`. `ADD` of a local archive is covered by add-tar-extract, not here; URL/git sources and `--checksum`/`--keep-git-dir`/`--unpack` are not wired.
+Hand check (not the gate; Docker 29.9.2 in a cloud container, the gate runs 29.1.3): with `ctrsp build --inspect-base` (the command is now `ctrsp build`) the flattened `/opt` of this fixture equals Docker's (type, mode, uid:gid, size, content hash). Since D-048 the default mode inspects the registry base and must emit `/opt/add` and `/opt/add/multi` as well (Gate: pending for the default mode).

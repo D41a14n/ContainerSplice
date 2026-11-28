@@ -1,0 +1,6 @@
+# multistage-copy-from
+Covers: two stages; `COPY --from=<name>` and `COPY --from=<index>` of a directory (contents), a single file, a file that lives in the BASE layers of the source stage (`/etc/alpine-release`, `/etc/os-release`) and `--chown` with `--from`. Only the last stage ends up in the image; the build stage's layers are not part of the output.
+Size class: small
+Known differences from Docker (to be confirmed by the gate, none are claimed equivalent): (1) mtimes are fixed to the epoch (Docker keeps source mtimes); (2) over a non-empty base (this fixture uses alpine) ctrsp inspects the base since D-025: `/opt/app` is emitted when absent in the base (KD-002 fixed, prediction until the gate re-run); over `scratch` the destination directory would get the SOURCE directory's mode and owner (unverified); (3) source owners and modes are kept, except where `--chown`/`--chmod` override them.
+Not covered (fail loudly in ctrsp): wildcards, `--chmod` on a directory source, `--from=<external image>`, `--parents`/`--exclude`, devices/FIFOs/xattrs in the source stage.
+Conformance is checked with `ctrsp build --inspect-base` (D-025); since D-048 the default mode inspects the registry base too and must give the same result (only `--no-inspect-base` omits these directory entries; Gate: pending for the default mode).

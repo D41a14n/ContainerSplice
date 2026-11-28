@@ -1,0 +1,20 @@
+# Hand check, NOT the feature gate. Docker 29.9.2 (BuildKit, cloud container) vs ctrsp 57d973e (+ merged main with D-027) with --inspect-base.
+# Lines: kind mode uid:gid path size sha256[:12]; /opt and /srv only.
+## docker build
+d 0755 0:0 opt 0 e3b0c44298fc
+d 0755 0:0 opt/heredoc 0 e3b0c44298fc
+- 0644 0:0 opt/heredoc/dash.txt 21 805f5bbe54dc
+- 0644 0:0 opt/heredoc/empty.txt 0 e3b0c44298fc
+- 0644 0:0 opt/heredoc/quoted.txt 19 dcfa15c79e66
+- 0644 0:0 opt/heredoc/unquoted.txt 30 0bbb875f33a2
+d 0755 0:0 srv 0 e3b0c44298fc
+## ctrsp build --inspect-base
+d 0755 0:0 opt 0 e3b0c44298fc
+d 0755 0:0 opt/heredoc 0 e3b0c44298fc
+- 0644 0:0 opt/heredoc/dash.txt 21 805f5bbe54dc
+- 0644 0:0 opt/heredoc/empty.txt 0 e3b0c44298fc
+- 0644 0:0 opt/heredoc/quoted.txt 19 dcfa15c79e66
+- 0644 0:0 opt/heredoc/unquoted.txt 30 0bbb875f33a2
+d 0755 0:0 srv 0 e3b0c44298fc
+## diff
+IDENTICAL

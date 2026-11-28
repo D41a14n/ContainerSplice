@@ -1,0 +1,31 @@
+<!-- title: Verify a release -->
+<!-- description: How to check that a ctrsp download is the one the public release workflow built from the public source. -->
+<h1>Verify a release</h1>
+<p>Three independent checks; each one proves more than the one before. Replace <code>v0.1.0-beta.0</code> with the version you downloaded.</p>
+
+<h2>1. Checksum</h2>
+<pre><code>V=v0.1.0-beta.0
+curl -fsSLO https://get.beta.containersplice.org/ctrsp/$V/ctrsp-linux-amd64
+curl -fsSLO https://get.beta.containersplice.org/ctrsp/$V/SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS</code></pre>
+<p>This finds a damaged download. It does not prove who made the file: the checksum comes from the same host.</p>
+
+<h2>2. GitHub attestation</h2>
+<pre><code>gh attestation verify ctrsp-linux-amd64 --repo D41a14n/ContainerSplice</code></pre>
+<p>GitHub signed a statement, during the release workflow, that this exact file was built from a tagged commit of the public
+repository. The check needs the GitHub CLI and no account of ours.</p>
+
+<h2>3. Rebuild it yourself</h2>
+<p>Every release binary is built twice on two separate machines and must come out identical before it is published. You can
+make the same bytes. Use exactly the Go version named in <code>go.mod</code> (another version gives other bytes):</p>
+<pre><code>git clone --branch $V --depth 1 https://github.com/D41a14n/ContainerSplice
+cd ContainerSplice
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -buildvcs=false \
+  -ldflags "-s -w -buildid= -X main.version=$V" -o ctrsp-linux-amd64 ./cmd/ctrsp
+sha256sum ctrsp-linux-amd64</code></pre>
+<p>The result must equal the line for <code>ctrsp-linux-amd64</code> in <code>SHA256SUMS</code>. For the other files use
+<code>GOOS=windows</code> and <code>GOARCH=arm64</code> and add <code>.exe</code> on Windows.</p>
+
+<h2>Packages</h2>
+<p>apt, dnf and apk check the repository signature themselves with the beta key you installed (see <a href="install.html">Install</a>).
+The binary inside each package is the same file as the direct download.</p>

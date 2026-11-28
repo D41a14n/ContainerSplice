@@ -1,0 +1,4 @@
+go test fuzz v1
+[]byte("10x")
+byte('f')
+byte('b')

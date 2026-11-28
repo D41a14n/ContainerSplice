@@ -1,0 +1,5 @@
+# copy-file-large-base
+Covers: the D-048 default (registry base inspected) over a LARGE base: `WORKDIR` plus two small `COPY` steps on python:3.12 (7 layers, about 412 MB compressed, about 1 GB unpacked). `/srv` exists in the base, `/srv/app`, `/opt/new` and `/opt/new/dir` do not, so the inspection has to read every base layer once.
+Size class: large
+Known differences from Docker: none expected. Gate 2026-11-12 (D-050, source bb53bd5, m6i.2xlarge): conformance PASS in both modes, pull-back equal; verdict SLOWER (10.276 s against docker-nocache 6.393 s, docker-cold 26.067 s; `--no-inspect-base` 0.230 s). Second review pending (D-051). D-052 adds the base-layer index, which is expected to remove the download from every build after the first on a machine; not gated yet (run with `GATE_COLDINDEX=1`).
+Purpose: D-048 item 3. Gate runs up to run 6 only used the 3.7 MB alpine base; this fixture shows what the default inspection costs on a real base, against both Docker baselines, and (with `GATE_NOINSPECT=1`) against `--no-inspect-base`. A SLOWER verdict here is a finding about the D-048 default, not a harness error: it needs the second review of docs/FEATURE-GATE.md.

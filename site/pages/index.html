@@ -1,0 +1,42 @@
+<!-- title: ContainerSplice: file-only builds, from laptop to pipeline -->
+<!-- description: A focused alternative for file-only container builds on your machine and in CI/CD. Reuse approved bases, add application files, and assemble without RUN. -->
+<section class="hero" aria-labelledby="intro">
+<figure class="intro-art"><img src="files-to-image.png" width="1774" height="887" alt="Prepared local files and CI artifacts flow into ContainerSplice, which assembles a container image from files and metadata without RUN or a Docker daemon."></figure>
+<p class="eyebrow">On your machine. In your pipeline.</p>
+<h1 id="intro">Your files are ready.<br><span>Build the image.</span></h1>
+<p class="lead">A focused alternative to a full container build when all you need is to copy files and configure an image. ContainerSplice assembles prepared artifacts on your laptop or CI runner, without <code>RUN</code> or a Docker daemon.</p>
+<div class="image-actions explore-tab" aria-label="Explore ContainerSplice">
+<a href="#local" aria-label="Build locally"><img src="nav-local.png" width="1254" height="1254" alt=""><span class="explore-label" aria-hidden="true">Locally</span></a>
+<a href="#pipeline" aria-label="Pipeline assembly"><img src="nav-pipeline.png" width="1254" height="1254" alt=""><span class="explore-label" aria-hidden="true">Pipeline</span></a>
+<a href="#security" aria-label="Safety"><img src="nav-safety.png" width="1254" height="1254" alt=""><span class="explore-label" aria-hidden="true">Safety</span></a>
+</div>
+<p class="meta">Early development &middot; <code>ctrsp</code> &middot; Apache License 2.0 &middot; No public release yet</p>
+<figure class="hero-art"><img src="what-changes.png" width="1672" height="941" alt="Approved base layers plus local application files and image metadata become the final application image. Base layers remain unchanged; no RUN or package installs occur."><figcaption>Keep the foundation. Add the application.</figcaption></figure>
+</section>
+<nav class="use-nav" aria-label="Use cases"><a href="#local">01 / Local builds</a><a href="#pipeline">02 / Pipeline assembly</a><a href="#security">03 / Pipeline security</a></nav>
+<section id="local" aria-labelledby="local-title">
+<p class="eyebrow">01 / The local build loop</p>
+<h2 id="local-title">Simple image changes.<br>Without starting a build engine.</h2>
+<p class="lead">Compiled binary? Static site? Updated configuration? When your Dockerfile only needs files and metadata, use a tool built for that job.</p>
+<div class="split"><div><h3>A focused replacement for file-only builds</h3><p>Keep the supported parts of your Dockerfile: copy prepared files, set environment variables, choose a user and describe the startup command. Write an OCI layout or push an image to a registry.</p><p>The goal is fewer moving parts between your edit and the image. Build time depends on the files, base image, cache and output destination; try it on your own workload before switching.</p><p><a href="instructions.html">Check your Dockerfile against the supported subset &rarr;</a></p></div>
+<div class="terminal"><p class="terminal-label">A complete, data-only example</p><p>Create <code>hello.txt</code> and a <code>Dockerfile</code> in a new directory:</p><pre><code>FROM scratch
+COPY hello.txt /hello.txt
+LABEL org.example.note="assembled with ctrsp"</code></pre><p>With a local build of <code>ctrsp</code> on your path:</p><pre><code>ctrsp check -f Dockerfile
+ctrsp build -f Dockerfile -C . --layout ./image</code></pre><p class="meta">Produces <code>./image</code>. This image packages data; it has no startup command.</p></div></div>
+</section>
+<section id="pipeline" aria-labelledby="pipeline-title">
+<p class="eyebrow">02 / From artifact to image</p>
+<h2 id="pipeline-title">Replace the assembly stage.<br>Shorten the path to delivery.</h2>
+<p class="lead">Build and test your application once. Hand the resulting artifacts to ContainerSplice instead of repeating compilation or package installation inside the application-image build.</p>
+<figure><a href="cicd-workflow.png" aria-label="Open the full CI/CD workflow diagram"><img loading="lazy" src="cicd-workflow.png" width="1752" height="897" alt="Maintain and approve a digest-pinned base separately. The application pipeline builds artifacts, assembles them with ContainerSplice, runs security checks, pushes to a registry and deploys."></a><figcaption>ContainerSplice replaces image assembly. Your pipeline still owns compilation, tests, scanning, signing and deployment. Open the diagram for full detail.</figcaption></figure>
+<div class="feature-grid"><div><h3>Reuse prepared artifacts</h3><p>Feed the outputs of your existing compiler, test jobs or asset build directly into image assembly.</p></div><div><h3>Reuse an approved foundation</h3><p>Maintain OS packages and runtime libraries in a separate base-image workflow. Pin the selected base by digest.</p></div><div><h3>Target repeated work</h3><p>Identify repeated setup and installs in the current pipeline. The time saved must be measured for your pipeline; this is an architectural goal, not a universal timing promise.</p></div></div>
+</section>
+<section id="security" aria-labelledby="security-title">
+<p class="eyebrow">03 / A clearer security boundary</p>
+<h2 id="security-title">Fewer commands in assembly.<br>More explicit control of inputs.</h2>
+<p class="lead">Keep application-image assembly focused on files and configuration, with foundation maintenance and security checks as deliberate pipeline stages.</p>
+<div class="feature-grid"><div><h3>No RUN execution</h3><p>ContainerSplice rejects <code>RUN</code>. Image assembly does not execute Dockerfile shell commands or package installers. Earlier build jobs still execute code and need their own controls.</p></div><div><h3>Pin the foundation</h3><p>Use <code>--strict</code> to require digest-pinned external bases. Registry pulls and pushes can still use the network; digest pinning does not establish that a base is trustworthy.</p></div><div><h3>Keep checking the whole image</h3><p>Scan inputs and the final image, review dependencies, and sign or attest outputs with your existing tools. Base and application files can still contain vulnerabilities or secrets.</p></div></div>
+<figure><a href="benefits-at-a-glance.png" aria-label="Open the full ContainerSplice workflow benefits diagram"><img loading="lazy" src="benefits-at-a-glance.png" width="1536" height="1024" alt="File-only builds without RUN or a Docker daemon, reuse of digest-pinned golden images, separate application changes, and continued base-image and application checks."></a><figcaption>Approval, scanning and provenance verification belong to your workflow. ContainerSplice is the image assembler, not the scanner or policy authority.</figcaption></figure>
+<p><a href="safety.html">Read the assumptions and open gaps &rarr;</a></p>
+</section>
+<section class="next-steps" aria-labelledby="next-title"><p class="eyebrow">Start with the fit</p><h2 id="next-title">Does your image build need RUN?</h2><p>If it only copies files and sets metadata, explore ContainerSplice. If it compiles code or installs packages, prepare those artifacts or a base image first.</p><div class="actions"><a class="button" href="instructions.html">Explore supported instructions</a><a class="text-link" href="install.html">Source build and project status &rarr;</a></div><p class="meta">Private development preview. No public download yet. Supported features and known differences from Docker are listed in the instruction reference.</p></section>
