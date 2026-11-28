@@ -34,15 +34,18 @@ fi
 
 rm -rf "$work" && mkdir -p "$work/stage" "$work/repo"
 
-# apk versions: nFPM turns 0.0.1-test into 0.0.1_test (apk has no "~"). Released packages never change.
+# apk versions: nFPM turns 0.0.1-test into 0.0.1_test (apk has no "~"). apk also allows no dot inside a suffix:
+# "_beta.2" is invalid and sorts wrongly (above "_beta3"), so v0.1.0-beta.2 is packaged as 0.1.0_beta2.
+# Released packages never change.
 [[ "$version" != *+* ]] || { echo "refused: +build versions are not mapped to apk versions" >&2; exit 2; }
-apkv="${version#v}"; apkv="${apkv/-/_}"
+nfpmv="$(sed -E 's/^v//; s/-([a-z]+)\.([0-9]+)$/-\1\2/' <<<"$version")"
+apkv="${nfpmv/-/_}"
 if [[ "${DRY_RUN:-0}" != 1 ]]; then
   # An empty prefix makes `aws s3 ls` exit 1 with no output; any message on stderr is a real error.
   if ! listing="$(aws s3 ls "s3://$BUCKET/apk/" --recursive 2>"$work/ls.err")" && [[ -s "$work/ls.err" ]]; then
     echo "cannot list s3://$BUCKET/apk/: $(cat "$work/ls.err")" >&2; exit 1
   fi
-  existing="$(awk '{print $4}' <<<"$listing" | grep -F "/ctrsp-${apkv}" || true)"
+  existing="$(awk '{print $4}' <<<"$listing" | grep -E "/ctrsp-${apkv//./\\.}(-r[0-9]+)?\.apk$" || true)"
   [[ -z "$existing" ]] || { echo "refused: $version is already in the apk repository: $existing" >&2; exit 1; }
 fi
 
@@ -86,7 +89,7 @@ for pair in amd64:x86_64 arm64:aarch64; do
   goarch="${pair%%:*}" apkarch="${pair#*:}"
   mkdir -p "$work/repo/$apkarch"
   install -m 0755 "$bins/ctrsp-linux-$goarch" "$work/stage/ctrsp"
-  (cd "$work/stage" && ARCH="$goarch" VERSION="${version#v}" "$work/bin/nfpm" package \
+  (cd "$work/stage" && ARCH="$goarch" VERSION="$nfpmv" "$work/bin/nfpm" package \
     --config "$keys/nfpm.yaml" --packager apk --target "$work/new.apk")
   # apk downloads <name>-<pkgver>.apk with pkgver exactly as in the package (with -rN if nFPM ever adds one).
   pkgver="$(tar -xzOf "$work/new.apk" .PKGINFO 2>/dev/null | sed -n 's/^pkgver = //p')"
@@ -105,14 +108,18 @@ docker run --rm -v "$work/repo":/repo -v "$keys":/keys:ro "$ALPINE_IMAGE" sh -c 
   for a in x86_64 aarch64; do
     cd /repo/\$a
     rm -f APKINDEX.tar.gz
-    apk index -q --allow-untrusted --rewrite-arch \$a -o APKINDEX.tar.gz *.apk
+    # Only packages whose version apk accepts go into the index (v0.1.0-beta.0/.1/.2 were built as _beta.N).
+    set --
+    for f in ctrsp-*.apk; do v=\${f#ctrsp-}; v=\${v%.apk}; if apk version -c \"\$v\" >/dev/null; then set -- \"\$@\" \"\$f\"; fi; done
+    apk version -c $apkv >/dev/null || { echo \"new version $apkv is not a valid apk version\" >&2; exit 1; }
+    apk index -q --allow-untrusted --rewrite-arch \$a -o APKINDEX.tar.gz \"\$@\"
     abuild-sign -q -k /keys/key.pem -p $KEY_NAME APKINDEX.tar.gz
   done
   cp /keys/$KEY_NAME /etc/apk/keys/
   for a in x86_64 aarch64; do apk verify /repo/\$a/*.apk; done
   # The signed index must be accepted with only the committed key: 'apk update' exits 0 even for an unsigned index,
   # but 'add --simulate' fails when the index is untrusted (tested 2026-11-19).
-  apk --repositories-file /dev/null -X /repo add --simulate ctrsp >/dev/null"
+  apk --repositories-file /dev/null -X /repo add --simulate ctrsp | grep -F 'ctrsp ($pkgver)' >/dev/null || { echo 'apk would not pick $pkgver' >&2; exit 1; }"
 cp "$pubkey" "$work/repo/$KEY_NAME"
 
 if [[ "${DRY_RUN:-0}" == 1 ]]; then echo "DRY_RUN: repository in $work/repo, nothing uploaded"; exit 0; fi
