@@ -1,5 +1,5 @@
 #!/bin/sh
-# ctrsp-setup: install the ctrsp binary on Linux (amd64, arm64). D-075.
+# ctrsp-setup: install the ctrsp binary on Linux and macOS (amd64, arm64). D-075, D-119.
 #
 #   curl -fsSL https://get.beta.containersplice.org/ctrsp-setup | sh
 #   curl -fsSL https://get.beta.containersplice.org/ctrsp-setup | sh -s -- --version v0.1.0 --dir ~/bin
@@ -26,7 +26,11 @@ main() {
     esac
   done
 
-  [ "$(uname -s)" = Linux ] || die "only Linux is supported for now (this is $(uname -s))"
+  case "$(uname -s)" in
+    Linux) os=linux ;;
+    Darwin) os=darwin ;;
+    *) die "only Linux and macOS are supported by this script (this is $(uname -s)); on Windows use ctrsp-setup.ps1" ;;
+  esac
   case "$(uname -m)" in
     x86_64|amd64) arch=amd64 ;;
     aarch64|arm64) arch=arm64 ;;
@@ -69,9 +73,9 @@ main() {
   case "$version" in v[0-9]*) ;; *) die "bad version '$version' (expected vX.Y.Z)" ;; esac
   case "$version" in *[!A-Za-z0-9.+-]*) die "bad version '$version'" ;; esac
 
-  file="ctrsp-linux-$arch"
+  file="ctrsp-$os-$arch"
   url="$base/ctrsp/$version"
-  echo "ctrsp-setup: downloading ctrsp $version for linux/$arch"
+  echo "ctrsp-setup: downloading ctrsp $version for $os/$arch"
   fetch "$url/$file" "$tmp/$file" || die "download failed: $url/$file"
   fetch "$url/SHA256SUMS" "$tmp/SHA256SUMS" || die "download failed: $url/SHA256SUMS"
 

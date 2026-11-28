@@ -8,7 +8,8 @@
 #   DRY_RUN=1  release/linux/publish-downloads.sh v0.0.1-test   # build into ./out/downloads only
 #
 # Layout in s3://$BUCKET: ctrsp-setup, ctrsp-setup.ps1, ctrsp/latest,
-# ctrsp/<version>/{ctrsp-linux-amd64,ctrsp-linux-arm64,ctrsp-windows-amd64.exe,ctrsp-windows-arm64.exe,SHA256SUMS}.
+# ctrsp/<version>/{ctrsp-linux-amd64,ctrsp-linux-arm64,ctrsp-darwin-amd64,ctrsp-darwin-arm64,ctrsp-windows-amd64.exe,
+# ctrsp-windows-arm64.exe,SHA256SUMS}.
 # A version that is already uploaded with other bytes is refused (released files never change).
 # Needs Go, the AWS CLI and credentials that may write the bucket and invalidate the distribution.
 set -euo pipefail
@@ -32,7 +33,7 @@ echo "publishing $version from commit $(git -C "$root" rev-parse HEAD)"
 
 # Reproducible build: same commit and Go version give the same bytes (-trimpath, no build ID, no VCS stamp).
 files=()
-for os in linux windows; do
+for os in linux darwin windows; do
   for arch in amd64 arm64; do
     f="ctrsp-$os-$arch"; [[ "$os" == windows ]] && f="$f.exe"
     (cd "$root" && CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -buildvcs=false \

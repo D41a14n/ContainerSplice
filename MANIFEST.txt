@@ -1,10 +1,10 @@
 # ContainerSplice public export manifest
-source-commit: 4030085a743dc30ae3f019b5417c048f3afd843a
+source-commit: bc0ceae4dd862d03e0ddf255891adac9f74bc04c
 source-ref: origin/main
 allowlist-sha256: ec88e1d165594caa12cdbde16eab5cf77b0f38e1aa867d39eb6e8fdd25408f5d
 denylist-sha256: 75d5cf012b7027069187d21664b2cfb91724f8de03ec8f16fcd069e43d928077
 files: 449
-bytes: 1332773
+bytes: 1334666
 not-present-at-ref: none
 deny-scan: pass (hard 0, warnings 394)
 go-checks: pass
@@ -18,13 +18,13 @@ by-top-level:
   release        11
   site           13
   testdata       200
-tree-sha256: c587e02ab85a2be2b6d55bc00ab67488a57807543756c5c49c08ea6c74a72712   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+tree-sha256: a03c4a6164339a7f554ee3ae861f31004db705515909ebcf93b453c4dca9e269   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
 6c9ec79a2c9cdbb95a3ad918984153781096f133a4c3642416e70a0adfea4ed5  644  .github/workflows/ci.yml
 989cd2a4008faddaa5b4bdf0487b71f790e9ec96e52759d19e9a7d61620a537c  644  .github/workflows/codeql.yml
 bb9450cfe777e19a56d87553705648180bdc1e8ff26859cb28a4f991d08e9f6c  644  .github/workflows/fuzz.yml
-86da22330f748ce966eb46f99618b77006657bfe5509b9bb7aa15a8dc099ad9d  644  .github/workflows/release.yml
+0648844f88a3f48f73cf7326a2962277363ffa6e2dcd9a4d098a1aae2cc98cf6  644  .github/workflows/release.yml
 f6b1b35fff181e2c09ab3f12f8c5d50908a0b65ff817f37984030a41744ea66d  644  .github/workflows/scorecard.yml
 ace61e14a3ef6b6e419cb6a6ee1b914593d45c87fba497d41c20e65969824f38  644  .github/workflows/security.yml
 d7c16dbce3770759dcb9b9a99219e11410a60192b2be95cf791637b2d4adee6a  644  .gitignore
@@ -246,22 +246,22 @@ ee96d7db0740e0fa4359e2355067fa045a5e4013bc05f5d2e1fa840f325b0cad  644  internal/
 fa9558292afec481a9ba6c4094467e8f79b2aa8e9b29be0fc2b1f7e0a68076af  644  internal/image/testdata/fuzz/FuzzTarWriterHostileNames/fa9558292afec481
 fad25638c59cc0c52872bb2d3288e1784d52cb0137a3aaaf54f9323ec01224b3  644  internal/image/testdata/fuzz/FuzzTarWriterHostileNames/fad25638c59cc0c5
 ae71eda777515e407a0318b2256d8b3cdcf0b9339a031f243dbcf698e9f5020f  755  release/linux/build-apt-repo.sh
-9a2dde351803ffd87f2c90f1d76f65ee16bea23d8c18d9c777442cdd53cc1604  755  release/linux/ctrsp-setup.sh
+8e6a2d1b6e4e0c48ff44a08cb57d8f49af0f01752f431aeb7c15705fd044ab95  755  release/linux/ctrsp-setup.sh
 dbc465b181ee07a8271e122a0793baa7617b0d8a6c9aabd76eb0bcfea42e6c92  644  release/linux/keys/beta/containersplice-archive-keyring.asc
 de1ad1b4ffbede469ead626d547cf2ed70d5128f81b872b00fbc4960a5af1576  644  release/linux/keys/beta/containersplice-beta.rsa.pub
 3040d7c03b476ca8ff08ee24306ba04d89afc19d51794453a7896f1b963738a8  644  release/linux/keys/beta/containersplice-rpm.asc
 2e0413e31066166584cc60af5538030f48bb1b3be2084d5bf962a56eb5688080  644  release/linux/nfpm.yaml
 9eb777e97f362ea00c6b2d3f68659acf4c9fc8e3c13aa77d280f6a15020e28c6  755  release/linux/publish-apk.sh
 52c2efd35f7bfdea906618f459f949e769b2630a4d9835400af2567065ed1f9c  755  release/linux/publish-apt.sh
-7ca0f2c708e9bbd7c5c4e7acd450d06138ddbbe5abaa708b58eea23bf19e1965  755  release/linux/publish-downloads.sh
+3892e8126aacf09ba88bcf931a1a7c868849c9e568aea6af3a57fd6652b76aad  755  release/linux/publish-downloads.sh
 9e036ea01c8da4a149859f20ed1a7c87e9386d7c1e3748342e4f9044b409d99f  755  release/linux/publish-rpm.sh
 f285b3b82e4ac8c5a94f8de88167b9cd9b5d3ae8c6744353d5af425154e1cde4  644  release/windows/ctrsp-setup.ps1
 c1b52765b248f8b3f7c49b0df6fa1ece25e7b06b1e242be0db09d13be112f588  644  site/.gitignore
 c334efa0cfd06c6a7f451bfc51f3f5b58577d2d46bff841bc33a9ea45203b0b0  644  site/build.py
 0a6efc485d0fb3cd139d5ecf77357c64095fa77357cb04fd1993288a82c374c2  644  site/check.py
 d8589b7dbbe76c8d54e1853d8d7bf01f64bc12acc5535803c873e09ac302fc66  644  site/pages/404.html
-a8bc53dd89eaefcbe2c4df6517f4ff756c1fd07b2c2cda68c88d615932122c59  644  site/pages/index.html
-ea6f83185e3f5a2e5fbe856ef386f3717262a1db83ae6f260bc3f502c973b1f5  644  site/pages/install.html
+cd8fc7b0e0d6ba7163f9ba2286d849f6575d1fe2e4ec43da9d6d763e63d5cf98  644  site/pages/index.html
+363685927f2d038698e81aed5d2e86eba9ccc6c43c4ab4d43b686e2dbb78944b  644  site/pages/install.html
 bec0025fb58a3db1691dded1798b8fb9e0f615ddcb2ea19b4e370af052f25786  644  site/pages/never.html
 3b9c42cc602a82ebee66fa2c98dcd43808694f388ffa9f9f21bae8dff98a4693  644  site/pages/privacy.html
 5667b1211db262cfe02bc98cf8f28ac1da35e208f16264946f51dc57eb30fc67  644  site/pages/safety.html
