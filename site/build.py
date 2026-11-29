@@ -200,6 +200,16 @@ LAYOUT = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{description}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ContainerSplice">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{site_url}files-to-image.png">
+<meta property="og:image:width" content="1774">
+<meta property="og:image:height" content="887">
+<meta property="og:image:alt" content="Local files and CI artifacts flow into ContainerSplice, which assembles a container image.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="{root}style.css">
 </head>
 <body>
@@ -209,7 +219,7 @@ LAYOUT = """<!doctype html>
 <p class="brand"><a href="{root}index.html"><img src="{root}logo-header-540.png" srcset="{root}logo-header-240.png 240w, {root}logo-header-360.png 360w, {root}logo-header-540.png 540w, {root}logo-header-1080.png 1080w, {root}logo-header-2160.png 2160w" sizes="(min-width: 2000px) 540px, (min-width: 1400px) 360px, (min-width: 1000px) 270px, (min-width: 700px) 180px, 120px" alt="ContainerSplice" width="2160" height="720"></a></p>
 <nav aria-label="Main">
 {nav}
-<a href="https://github.com/D41a14n/ContainerSplice">Source on GitHub</a>
+<a href="https://github.com/D41a14n/ContainerSplice">GitHub</a>
 </nav>
 </header>
 <main id="main">
@@ -251,8 +261,13 @@ def strip_comments(page):
     return re.sub(r"[ \t]*<!--.*?-->[ \t]*\n?", "", page, flags=re.S)
 
 
+# Absolute address of the public site, for link previews (Open Graph); previews need absolute URLs.
+SITE_URL = "https://beta.containersplice.org/"
+
+
 def render(slug, src, meta, body, release, root=""):
-    return strip_comments(LAYOUT.format(
+    url = SITE_URL if slug == "index" else SITE_URL + slug + ".html"
+    return strip_comments(LAYOUT.format(url=url, site_url=SITE_URL,
         title=html.escape(meta["title"] if slug == "index" else meta["title"] + " | ContainerSplice"),
         description=html.escape(meta["description"]), root=root, src=src, nav=nav_html(slug, root),
         banner="" if release else DRAFT_BANNER + "\n", body=body, license=html.escape(LICENSE_LINE),

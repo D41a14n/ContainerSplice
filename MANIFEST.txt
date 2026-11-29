@@ -1,10 +1,10 @@
 # ContainerSplice public export manifest
-source-commit: f58d62379fd1152895ff001c6f73390040b62205
+source-commit: 6f6848bcb1d8e593eeacc09a76533ae41c7b69b5
 source-ref: origin/main
 allowlist-sha256: ec88e1d165594caa12cdbde16eab5cf77b0f38e1aa867d39eb6e8fdd25408f5d
 denylist-sha256: 75d5cf012b7027069187d21664b2cfb91724f8de03ec8f16fcd069e43d928077
 files: 449
-bytes: 1340945
+bytes: 1342487
 not-present-at-ref: none
 deny-scan: pass (hard 0, warnings 394)
 go-checks: pass
@@ -18,7 +18,7 @@ by-top-level:
   release        11
   site           13
   testdata       200
-tree-sha256: 9f2c9b67ef9205ac7dc5f267244df2db56c27349e0d542afa5aaaec15ca37b68   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+tree-sha256: 38c7468b5bbafbb4b1041e5e34ba5af33831df17002ee8d6026e786ae545328f   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
 6c9ec79a2c9cdbb95a3ad918984153781096f133a4c3642416e70a0adfea4ed5  644  .github/workflows/ci.yml
@@ -257,17 +257,17 @@ c47fcf7915725bb90cc26754d54055f722677d39c9c3fc5a016515431ebcaad3  755  release/l
 9e036ea01c8da4a149859f20ed1a7c87e9386d7c1e3748342e4f9044b409d99f  755  release/linux/publish-rpm.sh
 f285b3b82e4ac8c5a94f8de88167b9cd9b5d3ae8c6744353d5af425154e1cde4  644  release/windows/ctrsp-setup.ps1
 c1b52765b248f8b3f7c49b0df6fa1ece25e7b06b1e242be0db09d13be112f588  644  site/.gitignore
-98d2f067ee1785cae40366de00264e5f932adc1254f3b33dd5989d743653212c  644  site/build.py
+184d3db77d61de194eea3e5fb0830d06db7eaa50ea10275d215dfd62d2803881  644  site/build.py
 9d72994871336ad6c08f6969a93bb35962a9b3c4e4930d741a84409bb40c0a35  644  site/check.py
 d8589b7dbbe76c8d54e1853d8d7bf01f64bc12acc5535803c873e09ac302fc66  644  site/pages/404.html
 cd8fc7b0e0d6ba7163f9ba2286d849f6575d1fe2e4ec43da9d6d763e63d5cf98  644  site/pages/index.html
-610e0747830b5b6b97dece224b54ccd907b8321dedf56f0658dfa652aa580e3c  644  site/pages/install.html
+a15fb4bf9a7a19e905c90f03cf4b5c96ef9399427b5c747ae31b408b10739828  644  site/pages/install.html
 bec0025fb58a3db1691dded1798b8fb9e0f615ddcb2ea19b4e370af052f25786  644  site/pages/never.html
 3b9c42cc602a82ebee66fa2c98dcd43808694f388ffa9f9f21bae8dff98a4693  644  site/pages/privacy.html
 5667b1211db262cfe02bc98cf8f28ac1da35e208f16264946f51dc57eb30fc67  644  site/pages/safety.html
 0baa799ddaad765527128610ab7e868f271efced08a066399692664ef9fcd380  644  site/pages/verify.html
 16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95  644  site/static/robots.txt
-5e9b38dc6e02b25b926313502f803b316bf1ebe06618a5493357116d07caa0d7  644  site/static/style.css
+aec73a24f6260a856ad4f873eadbabfc6ba1e842a1e66ab827eafe8d041779d0  644  site/static/style.css
 aebcb69e922952bd9e80a9ac79f8841dbf04b4c50571e14a20b6b3940d75b63b  644  site/test_site.py
 a79691a93b46e49ce460c26ef22afcc03d6eca1e63bf2edbc20e96159510f6c9  644  testdata/dockerfile/.gitattributes
 fda52a296b896f51608b8b01461f316989ba16c201d06378f59e8a6581dfe494  644  testdata/dockerfile/add-url.Dockerfile
