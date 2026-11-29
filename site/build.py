@@ -209,13 +209,14 @@ LAYOUT = """<!doctype html>
 <p class="brand"><a href="{root}index.html"><img src="{root}logo-header-540.png" srcset="{root}logo-header-240.png 240w, {root}logo-header-360.png 360w, {root}logo-header-540.png 540w, {root}logo-header-1080.png 1080w, {root}logo-header-2160.png 2160w" sizes="(min-width: 2000px) 540px, (min-width: 1400px) 360px, (min-width: 1000px) 270px, (min-width: 700px) 180px, 120px" alt="ContainerSplice" width="2160" height="720"></a></p>
 <nav aria-label="Main">
 {nav}
+<a href="https://github.com/D41a14n/ContainerSplice">Source on GitHub</a>
 </nav>
 </header>
 <main id="main">
 {banner}{body}
 </main>
 <footer>
-<p>{license}</p>
+<p>{license} Source code: <a href="https://github.com/D41a14n/ContainerSplice">github.com/D41a14n/ContainerSplice</a>.</p>
 <p>{docker}</p>
 <p>{marks}</p>
 <p>{privacy} <a href="{root}privacy.html">Privacy note</a>.</p>

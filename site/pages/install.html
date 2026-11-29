@@ -30,9 +30,15 @@ Signed-By: /etc/apt/keyrings/containersplice-archive-keyring.pgp
 EOF
 sudo apt-get update &amp;&amp; sudo apt-get install ctrsp</code></pre>
 
-<h3>Fedora, RHEL family, Amazon Linux, openSUSE (dnf, yum, zypper)</h3>
+<h3>Fedora, RHEL family, Amazon Linux (dnf, yum)</h3>
 <pre><code>sudo curl -fsSL https://get.beta.containersplice.org/rpm/containersplice.repo -o /etc/yum.repos.d/containersplice.repo
 sudo dnf install ctrsp</code></pre>
+<p>On Amazon Linux 2 use <code>yum</code> instead of <code>dnf</code>. dnf asks once to trust the ContainerSplice beta key.</p>
+
+<h3>openSUSE (zypper)</h3>
+<pre><code>sudo zypper addrepo https://get.beta.containersplice.org/rpm/containersplice.repo
+sudo zypper install ctrsp</code></pre>
+<p>zypper asks once to trust the ContainerSplice beta key.</p>
 
 <h3>Alpine (apk)</h3>
 <pre><code>wget -O /etc/apk/keys/containersplice-beta.rsa.pub https://get.beta.containersplice.org/apk/containersplice-beta.rsa.pub
@@ -65,7 +71,7 @@ Other behaviour is listed there as differing from Docker. Do not rely on byte-fo
 run, with the symlink tests skipped. macOS has not been tested.</p>
 
 <h2>Build from source</h2>
-<p>The source is at <code>https://github.com/D41a14n/ContainerSplice</code>. Build it with the Go version named in <code>go.mod</code>:</p>
+<p>The source is at <a href="https://github.com/D41a14n/ContainerSplice">github.com/D41a14n/ContainerSplice</a>. Build it with the Go version named in <code>go.mod</code>:</p>
 <pre><code>git clone https://github.com/D41a14n/ContainerSplice
 cd ContainerSplice
 go build -o ctrsp ./cmd/ctrsp

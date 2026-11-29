@@ -222,6 +222,12 @@ def check_dir(out, strict=False):
             errors.append("%s: contains an external URL" % name)
         for tag, k, v in parser.links:
             v = v.strip()
+            # The one external link allowed: the public source repository (an <a href>, never a resource).
+            # No "." or ".." segment: a browser would resolve /ContainerSplice/../<other> to another repository.
+            if (tag == "a" and k == "href"
+                    and re.fullmatch(r"https://github\.com/D41a14n/ContainerSplice(/[A-Za-z0-9._-]+)*/?", v)
+                    and not re.search(r"/\.\.?(/|$)", v)):
+                continue
             if re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", v) or v.startswith("//"):
                 errors.append("%s: external or non-local reference %s=%r" % (name, k, v))
         # visible text rules (title and description included)
