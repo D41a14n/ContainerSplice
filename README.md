@@ -1,5 +1,11 @@
 # ContainerSplice
 
+[![CI](https://github.com/D41a14n/ContainerSplice/actions/workflows/ci.yml/badge.svg)](https://github.com/D41a14n/ContainerSplice/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/D41a14n/ContainerSplice/actions/workflows/codeql.yml/badge.svg)](https://github.com/D41a14n/ContainerSplice/actions/workflows/codeql.yml)
+[![Security](https://github.com/D41a14n/ContainerSplice/actions/workflows/security.yml/badge.svg)](https://github.com/D41a14n/ContainerSplice/actions/workflows/security.yml)
+[![Fuzz](https://github.com/D41a14n/ContainerSplice/actions/workflows/fuzz.yml/badge.svg)](https://github.com/D41a14n/ContainerSplice/actions/workflows/fuzz.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/D41a14n/ContainerSplice/badge)](https://scorecard.dev/viewer/?uri=github.com/D41a14n/ContainerSplice)
+
 ContainerSplice assembles container images from files and image metadata using
 the non-executing subset of the Dockerfile language. It uses go-containerregistry
 and never executes `RUN` instructions. The command is `ctrsp`.
@@ -87,8 +93,13 @@ bytes), see [Verify a release](https://beta.containersplice.org/verify.html).
 ctrsp check -f Dockerfile                          # is this Dockerfile supported?
 ctrsp build --layout ./image .                     # build into an OCI layout directory
 ctrsp build -t registry.example.com/app:1 --push . # build and push to a registry
+ctrsp build -t app:1 -o type=docker,dest=app.tar . # image archive for: docker load -i app.tar
 ctrsp build -h                                     # all options
 ```
+
+Log in to a registry without Docker: `echo "$TOKEN" | ctrsp login ghcr.io -u USER --password-stdin`. ctrsp uses the
+same credentials as `docker login` and `crane auth login` (`~/.docker/config.json`, including credential helpers), in
+both directions. See [Registry login](docs/language.md#registry-login-ctrsp-login).
 
 Supported instructions and known differences from Docker are listed in
 [the language reference](docs/language.md) and [the ONBUILD policy](docs/ONBUILD.md).
