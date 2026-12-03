@@ -1,16 +1,16 @@
 # ContainerSplice public export manifest
-source-commit: d6a73bd6344e5a1a36428855d1c5caa999c7f44c
+source-commit: 3413252fe0d91fa6ecdcccddb06cc6fbcf31fd10
 source-ref: origin/main
 allowlist-sha256: ec88e1d165594caa12cdbde16eab5cf77b0f38e1aa867d39eb6e8fdd25408f5d
 denylist-sha256: 75d5cf012b7027069187d21664b2cfb91724f8de03ec8f16fcd069e43d928077
-files: 451
-bytes: 1361811
+files: 452
+bytes: 1363041
 not-present-at-ref: none
 deny-scan: pass (hard 0, warnings 399)
 go-checks: pass
 by-top-level:
   (root files)   11
-  .github        6
+  .github        7
   bench          14
   cmd            52
   docs           4
@@ -18,9 +18,10 @@ by-top-level:
   release        11
   site           13
   testdata       200
-tree-sha256: 596a9af8d7fa90c3da18e2c83b10f99400e9c82132ffe0a26c0656bc5f916e20   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+tree-sha256: 4990f2c7a91e851872409a77efcaea7b54c01d63124573fb556dc172faf83bce   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
+61eb8fbe7f1e7c59c8cff660c9cee1a7721f91b2e1807c396ac6160f78e3480b  644  .github/dependabot.yml
 6c9ec79a2c9cdbb95a3ad918984153781096f133a4c3642416e70a0adfea4ed5  644  .github/workflows/ci.yml
 989cd2a4008faddaa5b4bdf0487b71f790e9ec96e52759d19e9a7d61620a537c  644  .github/workflows/codeql.yml
 bb9450cfe777e19a56d87553705648180bdc1e8ff26859cb28a4f991d08e9f6c  644  .github/workflows/fuzz.yml
@@ -33,7 +34,7 @@ da4254cca9644742b19741d4a8f78005de72f814b974ce9195e2284fe3a83d9e  644  CONTRIBUT
 acf8b052ec7534b8a12d44c957d89ec00055b77d12d3a2638acf1e6a1a04deeb  644  LICENSE
 70404f8b7aa44f6ed5c22bf0bc736b61f3457fc616e0faf31b853629736c67ec  644  NOTICE
 155e877760e29000420b500b453c49aa8255045f6ad6286e4fe3f7ca6344bfde  644  README.md
-efb7f0f964bb99a314e04b8349b16717aa9eeaadc5df2911d351091147385aa5  644  SECURITY.md
+125b45e5461a5c83ce9e3380630b627d3b7726b29e23dedc5bf2cbd134d87b0c  644  SECURITY.md
 edb90b6b411a2ef8eabd5a5908be2588810661d8b4c86e004762c02f68603d8a  644  THIRD_PARTY_NOTICES
 26f3a7c91356772f9c8bbfcba4f8ab1d1a21096676db568fe0d72328f40209c7  644  bench/features/README.md
 69ca08b18c334564193ce2c11d5f7689aa1e8fe421a6905d2bdd8e469f82d513  755  bench/features/conformance.py
@@ -45,10 +46,10 @@ edb90b6b411a2ef8eabd5a5908be2588810661d8b4c86e004762c02f68603d8a  644  THIRD_PAR
 4f800b9a2476b3a7c663c417a40d4a215d0fa6e24106a96a11447d8f922a2177  755  bench/features/test_conformance.py
 089e9e2af56473f1794f7049d41893cb5acf4b6e9f81193fcbdb44ad1fa514d6  755  bench/features/test_harness.py
 70f317b490a4e84f73db19c9cbb560d1b556056412258dc005439f335ed5dba7  644  bench/scenarios/gen-context.sh
-c69bfa5dd270cbdfa1448e3153eb519b81a8f43c7862ed67db9702700ea65a67  644  bench/scenarios/s1/Dockerfile
-b99d109317f76dcd417ebf2102928e2fc34295bfafad139590e97c0edee21de8  644  bench/scenarios/s2/Dockerfile
-7786b145956e2099e0caff8cf1d4c78df40002e75d402f242db4e75aa2a32d68  644  bench/scenarios/s3/Dockerfile
-275f2e7b33c692c685235131167adce19277b5153d7515083f2f4ca0083bb0b1  644  bench/scenarios/s4/Dockerfile
+fd3c3a432ca8cab41cd4991b32085cc9fba9ccd1821a81826dd85f31745a698a  644  bench/scenarios/s1/Dockerfile
+f22394504e9b4e2744400f15d16e1efc4db677848a0ceb02f8ec25734547f53f  644  bench/scenarios/s2/Dockerfile
+7b51d3b630f0bf5c4cf3a8bc001f2ee0cf73818386da2e5ec1b19ce9dc316681  644  bench/scenarios/s3/Dockerfile
+66b62f872ab6487d8fe24aeca48c81085c5ffa7a5708246396ffe637fd93d2ab  644  bench/scenarios/s4/Dockerfile
 e1b28c4b2c5aaea269da98a19dc82cc4fecfe30cac7d9b0d788cb3ead1435e62  644  cmd/ctrsp/add.go
 dbde55d3da20f26ed304882441292c93986c213290890ea244491fe47cd7f687  644  cmd/ctrsp/add_test.go
 ed8f20bacadb5e95458b57050cf2b731a7e533d1c37d0bf07337f0aa7e06835d  644  cmd/ctrsp/build.go
