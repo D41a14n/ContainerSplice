@@ -1,24 +1,24 @@
 # ContainerSplice public export manifest
-source-commit: 6f6848bcb1d8e593eeacc09a76533ae41c7b69b5
+source-commit: d6a73bd6344e5a1a36428855d1c5caa999c7f44c
 source-ref: origin/main
 allowlist-sha256: ec88e1d165594caa12cdbde16eab5cf77b0f38e1aa867d39eb6e8fdd25408f5d
 denylist-sha256: 75d5cf012b7027069187d21664b2cfb91724f8de03ec8f16fcd069e43d928077
-files: 449
-bytes: 1342487
+files: 451
+bytes: 1361811
 not-present-at-ref: none
-deny-scan: pass (hard 0, warnings 394)
+deny-scan: pass (hard 0, warnings 399)
 go-checks: pass
 by-top-level:
   (root files)   11
   .github        6
   bench          14
-  cmd            50
+  cmd            52
   docs           4
   internal       140
   release        11
   site           13
   testdata       200
-tree-sha256: 38c7468b5bbafbb4b1041e5e34ba5af33831df17002ee8d6026e786ae545328f   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+tree-sha256: 596a9af8d7fa90c3da18e2c83b10f99400e9c82132ffe0a26c0656bc5f916e20   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
 6c9ec79a2c9cdbb95a3ad918984153781096f133a4c3642416e70a0adfea4ed5  644  .github/workflows/ci.yml
@@ -32,7 +32,7 @@ d7c16dbce3770759dcb9b9a99219e11410a60192b2be95cf791637b2d4adee6a  644  .gitignor
 da4254cca9644742b19741d4a8f78005de72f814b974ce9195e2284fe3a83d9e  644  CONTRIBUTING.md
 acf8b052ec7534b8a12d44c957d89ec00055b77d12d3a2638acf1e6a1a04deeb  644  LICENSE
 70404f8b7aa44f6ed5c22bf0bc736b61f3457fc616e0faf31b853629736c67ec  644  NOTICE
-f9b0db9c319a0442c49064e1b0e58906091cebe75c914c753a4b7d7e2274711e  644  README.md
+155e877760e29000420b500b453c49aa8255045f6ad6286e4fe3f7ca6344bfde  644  README.md
 efb7f0f964bb99a314e04b8349b16717aa9eeaadc5df2911d351091147385aa5  644  SECURITY.md
 edb90b6b411a2ef8eabd5a5908be2588810661d8b4c86e004762c02f68603d8a  644  THIRD_PARTY_NOTICES
 26f3a7c91356772f9c8bbfcba4f8ab1d1a21096676db568fe0d72328f40209c7  644  bench/features/README.md
@@ -69,7 +69,9 @@ be6dcb2790ce1a3bf01374cfccce358e7d205286c7ae11d7e3bde6d72f68e8c3  644  cmd/ctrsp
 fc0e3e663a1364706d8a2d75daeaa1cccf20b960658cef5b20dfe05688a18b5e  644  cmd/ctrsp/heredoc_test.go
 d7870a643be75bd6e0e71d449a1e0ee287862c6a2e8388f54db3656fe3e89b0e  644  cmd/ctrsp/ignore_security_test.go
 54b21c5b90e960c0b03cf8ef2810aac5e47b2d35f72b9e8ca6733519998a62e3  644  cmd/ctrsp/layerindex_test.go
-0602d0fa41aa5bdcc4d498f02432f8c1c56c5bb592f98ed314a73837ebc448aa  644  cmd/ctrsp/main.go
+8eb44811fc6459b07b15d1a6c368ca8d6d3e0128cea77160d0eb14c791ec5e90  644  cmd/ctrsp/login.go
+b9f06af562bc8184dcce11d325a7eb178bba4ec3af997b373973686bd3a96731  644  cmd/ctrsp/login_test.go
+58bc73e50f46aad93f086b5fcd77aa09ff6568dcf2955c2c1fb2e36e07393a3b  644  cmd/ctrsp/main.go
 7673cd3f1d18b9001e4a3e65b4b66f25d5eb5109b523a85d253a7d0dd289730e  644  cmd/ctrsp/main_test.go
 1afde08b51d71c7d02ddd6b5a8a095690fac974b947ce48c5470c2ba1cb6603d  644  cmd/ctrsp/modes_fuzz_test.go
 9ba4b9f828edaee875fc1fd872a377bc5d868803f1b5e74fee994b3bd5d713c7  644  cmd/ctrsp/onbuild.go
@@ -101,9 +103,9 @@ f70c631ba5837c553ca616922768b5717d17747fb6eefd8b7c534aa53a964ae1  644  cmd/ctrsp
 fbd86668f341e2de8d6d7770caf7668ca41cb38f6e455c76f40960ba820c5d46  644  cmd/ctrsp/wire_test.go
 bd5962fe4bc09688dd5b4e14f5b4c0b8212756dc99d89daeafaa82d28d14b261  644  docs/FEATURE-GATE.md
 f91487044b218ddbc9c803d7c907ff45f9a0c5715c971db3d7ce3b6e452e75f1  644  docs/ONBUILD.md
-bc1e0c8f81014f5d34dc7121e8c07804b5be660c095487897b68b2b25169c40c  644  docs/language.md
+c0e3ffa943fdb7e88738ba92dc0e2faa11d5e0077b5f724cbd524966c27b0f2d  644  docs/language.md
 0aa482a0df6931a8e76be18fd4af6042c402eb7cc8c3bbde88ccbc458690bdbe  644  docs/privacy.md
-81bc73bc7ef7184129c9ea2f082204079d13ce6ebe06206217fdc204ca27fb65  644  go.mod
+4b9c26fdce80cd9f29709536e51194e7a075602335e07e02ec43e3b58a9634c8  644  go.mod
 0f9d3168d08ef48b65c51435127b9a9097ee1195fb870b58945aab90e89d7eb6  644  go.sum
 630ada168798989fb813eec237f34768d76ed2b8ca4a8c5072f0b4b63129e112  644  internal/dockerfile/errors.go
 cd27f8d3108faed304bedb9b12db0493f459d6a2197a6f66f0a2c6ab64279b48  644  internal/dockerfile/ignore.go
@@ -263,7 +265,7 @@ d8589b7dbbe76c8d54e1853d8d7bf01f64bc12acc5535803c873e09ac302fc66  644  site/page
 cd8fc7b0e0d6ba7163f9ba2286d849f6575d1fe2e4ec43da9d6d763e63d5cf98  644  site/pages/index.html
 a15fb4bf9a7a19e905c90f03cf4b5c96ef9399427b5c747ae31b408b10739828  644  site/pages/install.html
 bec0025fb58a3db1691dded1798b8fb9e0f615ddcb2ea19b4e370af052f25786  644  site/pages/never.html
-3b9c42cc602a82ebee66fa2c98dcd43808694f388ffa9f9f21bae8dff98a4693  644  site/pages/privacy.html
+c7f414aa7248f9e8c4034bd1dc84db983a3cc13e57a3ed9a1db1849c66a0fdd0  644  site/pages/privacy.html
 5667b1211db262cfe02bc98cf8f28ac1da35e208f16264946f51dc57eb30fc67  644  site/pages/safety.html
 0baa799ddaad765527128610ab7e868f271efced08a066399692664ef9fcd380  644  site/pages/verify.html
 16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95  644  site/static/robots.txt

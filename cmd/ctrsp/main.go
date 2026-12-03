@@ -130,6 +130,8 @@ commands:
   build     build an image from a Dockerfile (file operations + metadata)
   version   print the version, commit and Go and go-containerregistry versions
   telemetry on|off|show  opt-in anonymous usage reports (off by default; CTRSP_TELEMETRY=0 disables)
+  login     save registry credentials (as docker login; password from stdin)
+  logout    remove saved registry credentials
   feedback  print the discussion page; feedback --attach FILE sends a Dockerfile after asking
 
 Run "ctrsp <command> -h" (or "ctrsp help <command>") for the flags of a command.
@@ -277,6 +279,9 @@ func runCmd(args []string, stdout, stderr io.Writer) int {
 			case "build":
 				fmt.Fprint(stdout, buildUsage)
 				return exitOK
+			case "login", "logout":
+				fmt.Fprint(stdout, loginUsage)
+				return exitOK
 			case "version":
 				fmt.Fprint(stdout, "usage: ctrsp version\n")
 				return exitOK
@@ -297,6 +302,10 @@ func runCmd(args []string, stdout, stderr io.Writer) int {
 		return telemetryCmd(args[1:], stdout, stderr)
 	case "feedback":
 		return feedbackCmd(args[1:], stdout, stderr)
+	case "login":
+		return loginCmd(args[1:], stdout, stderr)
+	case "logout":
+		return logoutCmd(args[1:], stdout, stderr)
 	case "check", "build":
 	default:
 		fmt.Fprintf(stderr, "ctrsp: unknown command %q\n\n%s", args[0], usage)

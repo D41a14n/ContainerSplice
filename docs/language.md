@@ -308,6 +308,48 @@ T15/T16 as FAIL.
 - Environment: `CTRSP_CACHE_DIR`, `SOURCE_DATE_EPOCH`, `CTRSP_ADD_MAX_BYTES`, `CTRSP_FETCH_CACHE_MAX_LAYER_BYTES`,
   `CTRSP_FETCH_CACHE_MAX_TOTAL_BYTES`.
 
+### Registry login: `ctrsp login`
+
+`ctrsp login REGISTRY -u USER --password-stdin` checks the user name and the password (read from stdin, never from the
+command line, never printed) against the registry and saves them exactly as `docker login` does: in
+`$DOCKER_CONFIG/config.json` (default `~/.docker/config.json`, mode 0600), or in the credential helper named there
+(`credsStore`, `credHelpers`). The file is byte-identical to the one `docker login` writes, so ctrsp, `docker`,
+`buildx` and `crane` share logins in both directions. Nothing is saved when the registry rejects the login (exit 1).
+`ctrsp logout REGISTRY` removes the login. Docker Hub (`docker.io`, `index.docker.io`, `registry-1.docker.io`) is saved
+under `https://index.docker.io/v1/`, as docker does. ctrsp has no account of its own and no browser or SSO login; an
+account is created on the registry's website. Without credentials a push to a private registry fails with
+`401 Unauthorized`. Tested on 2026-12-02 against AWS ECR (`bench/login/ecr.sh`): logins made by ctrsp, docker and crane
+each work for `ctrsp build --push`, `crane` and `docker pull`.
+
+```
+# Docker Hub: use an access token (Account settings, Personal access tokens), not the password
+echo "$TOKEN" | ctrsp login docker.io -u USER --password-stdin
+ctrsp build -t docker.io/USER/myapp:1.0 --push .
+
+# AWS ECR: create the repository once (ECR does not create it on push), then log in; the token lasts 12 hours
+aws ecr create-repository --repository-name myapp --region us-east-1
+aws ecr get-login-password --region us-east-1 | ctrsp login ACCOUNT.dkr.ecr.us-east-1.amazonaws.com -u AWS --password-stdin
+ctrsp build -t ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/myapp:1.0 --push .
+
+# GitHub Container Registry: a token with the write:packages scope
+echo "$TOKEN" | ctrsp login ghcr.io -u USER --password-stdin
+ctrsp build -t ghcr.io/USER/myapp:1.0 --push .
+
+ctrsp logout ghcr.io
+```
+
+`docker login` and `crane auth login` keep working instead of `ctrsp login`.
+
+- **No expiry for ECR (CI, servers):** install Amazon's credential helper (`sudo apt install
+  amazon-ecr-credential-helper`, binary `docker-credential-ecr-login`) and add
+  `{ "credHelpers": { "ACCOUNT.dkr.ecr.us-east-1.amazonaws.com": "ecr-login" } }` to `config.json`. It then uses the
+  normal AWS credentials or the machine's IAM role on every pull and push; no login step. Tested on 2026-12-02.
+- **macOS and Windows:** Docker Desktop stores credentials in the system keychain (`"credsStore": "desktop"`); ctrsp
+  uses them through the same helper binary, which Docker Desktop installs.
+- **Another credentials file:** set `DOCKER_CONFIG=/path/to/dir` (the directory that holds `config.json`).
+- **Into Docker's local image store** instead of a registry: `-o type=docker,dest=FILE`, then `docker load -i FILE`
+  (`--load` is refused: ctrsp has no daemon). `-o type=tar` is not this: as in buildx it writes the image's files, not an image.
+
 ### Filesystem exports and annotations (D-082; Supported: checked against Docker 29.1.3 / buildx 0.30.1, probe 2026-11-18)
 
 Probe: `bench/probes/cli-flags/probe.sh` T25-T29, results in `bench/probes/cli-flags/results/20261118T232445Z/` (37 of 37,
