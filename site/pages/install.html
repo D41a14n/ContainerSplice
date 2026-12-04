@@ -62,9 +62,10 @@ blocked by macOS when it first starts.</p>
 </ul>
 
 <h2>What is experimental</h2>
-<p>Features marked <em>Experimental</em> on the <a href="instructions.html">instructions page</a> (for example multi-stage builds, file
-modes and <code>WORKDIR</code> directory entries) have not completed the project's conformance check against <code>docker buildx</code>.
-Other behaviour is listed there as differing from Docker. Do not rely on byte-for-byte equivalence with Docker output.</p>
+<p>Every feature on the <a href="instructions.html">instructions page</a> that has a conformance fixture passed the project's check
+against <code>docker buildx</code> on 2026-12-03. A few, such as <code>COPY --parents</code> and <code>COPY --link</code>, have no
+fixture yet; the instructions page names them. Three of the checked fixtures pass with a known difference from Docker, and
+other deliberate differences are described there too. Features added later start as <em>Experimental</em> until they pass.</p>
 
 <h2>Platforms</h2>
 <p>Snapshot of 2026-11-03: the command-line tool is developed and tested on Linux. A Windows build of the CLI compiles and its tests
