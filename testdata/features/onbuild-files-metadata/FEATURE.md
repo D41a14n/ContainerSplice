@@ -6,4 +6,4 @@ COPY uses the child build context; trigger ARG/ENV expand later triggers and chi
 labels. Consumed triggers must be absent from final metadata. No RUN is used.
 Size class: small
 Known differences from Docker: none expected with --inspect-base.
-Gate: PASS 2026-11-12 (D-050, source bb53bd5, m6i.2xlarge): conformance PASS in default and --inspect-base mode, pull-back equal, verdict FASTER.
+Gate: PASS 2026-12-03 (D-096; run 20261203T041209Z, source 3413252): conformance PASS in default mode, verdict FASTER; the first build with an empty base-layer index is also FASTER than docker-cold and gives the same digest as a later build.

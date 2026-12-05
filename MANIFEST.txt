@@ -1,12 +1,12 @@
 # ContainerSplice public export manifest
-source-commit: 3413252fe0d91fa6ecdcccddb06cc6fbcf31fd10
+source-commit: f38d58dad03be4e2e65ed619c86e6a948288b9b3
 source-ref: origin/main
 allowlist-sha256: ec88e1d165594caa12cdbde16eab5cf77b0f38e1aa867d39eb6e8fdd25408f5d
-denylist-sha256: 75d5cf012b7027069187d21664b2cfb91724f8de03ec8f16fcd069e43d928077
+denylist-sha256: 566c386038d52282a9f4d6b530bc9c929316ec9a58ffb62723eebb063f2e6fa6
 files: 452
-bytes: 1363041
+bytes: 1373194
 not-present-at-ref: none
-deny-scan: pass (hard 0, warnings 399)
+deny-scan: pass (hard 0, warnings 445)
 go-checks: pass
 by-top-level:
   (root files)   11
@@ -18,7 +18,7 @@ by-top-level:
   release        11
   site           13
   testdata       200
-tree-sha256: 4990f2c7a91e851872409a77efcaea7b54c01d63124573fb556dc172faf83bce   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+tree-sha256: 8a9b7284fd41f1c874e902ac84135897dfd3a33feff13c14c9f34303250144f2   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
 61eb8fbe7f1e7c59c8cff660c9cee1a7721f91b2e1807c396ac6160f78e3480b  644  .github/dependabot.yml
@@ -78,7 +78,7 @@ b9f06af562bc8184dcce11d325a7eb178bba4ec3af997b373973686bd3a96731  644  cmd/ctrsp
 9ba4b9f828edaee875fc1fd872a377bc5d868803f1b5e74fee994b3bd5d713c7  644  cmd/ctrsp/onbuild.go
 2df5f482eb188b7d03b0aa754de8697c50da7732a0348ec499d89719e9e746c9  644  cmd/ctrsp/onbuild_test.go
 f60749044a50a10418e0ca9ea188b77b5850a3f27f8ffa72dc1f52e6585f3e33  644  cmd/ctrsp/platform_test.go
-b3112deba59eee0396d21cbd2a16e458d14e07badbf8f049f85d8e65e50a8b02  644  cmd/ctrsp/provenance.go
+b1966897ef93e7a5cbda5f7c7718f440a200724069b3f348c6f06c7a0d5e1347  644  cmd/ctrsp/provenance.go
 0f152864b59bb35488f9c3364bd48de49db8858d12ed1ebd8f3eb57ae02a0874  644  cmd/ctrsp/provenance_test.go
 2eef6b8eb3255997ae67839a176b57887dc1859d534a5ae662f6fca53d64e196  644  cmd/ctrsp/registry_test.go
 91611353d125a0927268983b63b0da8da87d885e2d658633a54fcaff2ea42a65  644  cmd/ctrsp/result.go
@@ -99,12 +99,12 @@ d486898b6b2af4e098126ae417125f27a36c1ad5572969bd112da96030603d8b  644  cmd/ctrsp
 eeaff7df8171a9d83cd3ca3b3c6254789e3d771a487aac0799165c669d24ad23  644  cmd/ctrsp/testdata/fuzz/FuzzCreatedDirMode/eeaff7df8171a9d8
 f56c22d075371a86d2ffc0eaf35e4a5453ba635aff876354fad013baf78ea30f  644  cmd/ctrsp/testdata/fuzz/FuzzCreatedDirMode/f56c22d075371a86
 f70c631ba5837c553ca616922768b5717d17747fb6eefd8b7c534aa53a964ae1  644  cmd/ctrsp/testdata/fuzz/FuzzCreatedDirMode/f70c631ba5837c55
-1315d8d20a2bc8c5f3a5070e407e851c294c1880aa159416ad63a3e712a4bdb4  644  cmd/ctrsp/version.go
+fd2225bf888213f3a97b3bf9a4fb0690d54ce7e58149317c15ea98720bb3a87a  644  cmd/ctrsp/version.go
 7449c15049cbf318b8d694a7bbe2a660ad50c2cc182c7a53c528e2e164cb89c9  644  cmd/ctrsp/warn_test.go
 fbd86668f341e2de8d6d7770caf7668ca41cb38f6e455c76f40960ba820c5d46  644  cmd/ctrsp/wire_test.go
-bd5962fe4bc09688dd5b4e14f5b4c0b8212756dc99d89daeafaa82d28d14b261  644  docs/FEATURE-GATE.md
+b1eaa97da1316bbbfdfe5bbadf7bca68dc3538f5a00643f39fb8ef18543fc6cd  644  docs/FEATURE-GATE.md
 f91487044b218ddbc9c803d7c907ff45f9a0c5715c971db3d7ce3b6e452e75f1  644  docs/ONBUILD.md
-c0e3ffa943fdb7e88738ba92dc0e2faa11d5e0077b5f724cbd524966c27b0f2d  644  docs/language.md
+fcba0bc61a75c1fb31d0f674af1a3f73d9796297038cb9cf04314b8f70b31538  644  docs/language.md
 0aa482a0df6931a8e76be18fd4af6042c402eb7cc8c3bbde88ccbc458690bdbe  644  docs/privacy.md
 4b9c26fdce80cd9f29709536e51194e7a075602335e07e02ec43e3b58a9634c8  644  go.mod
 0f9d3168d08ef48b65c51435127b9a9097ee1195fb870b58945aab90e89d7eb6  644  go.sum
@@ -264,10 +264,10 @@ c1b52765b248f8b3f7c49b0df6fa1ece25e7b06b1e242be0db09d13be112f588  644  site/.git
 9d72994871336ad6c08f6969a93bb35962a9b3c4e4930d741a84409bb40c0a35  644  site/check.py
 d8589b7dbbe76c8d54e1853d8d7bf01f64bc12acc5535803c873e09ac302fc66  644  site/pages/404.html
 cd8fc7b0e0d6ba7163f9ba2286d849f6575d1fe2e4ec43da9d6d763e63d5cf98  644  site/pages/index.html
-a15fb4bf9a7a19e905c90f03cf4b5c96ef9399427b5c747ae31b408b10739828  644  site/pages/install.html
+3ed9a72e4c6d2b045bfad47e4915c76c69edfd21aa629a8c18db5f90efab2184  644  site/pages/install.html
 bec0025fb58a3db1691dded1798b8fb9e0f615ddcb2ea19b4e370af052f25786  644  site/pages/never.html
 c7f414aa7248f9e8c4034bd1dc84db983a3cc13e57a3ed9a1db1849c66a0fdd0  644  site/pages/privacy.html
-5667b1211db262cfe02bc98cf8f28ac1da35e208f16264946f51dc57eb30fc67  644  site/pages/safety.html
+04c392fafacd5919045000dfeb061f59e21948c413b284afd51f020e88248744  644  site/pages/safety.html
 0baa799ddaad765527128610ab7e868f271efced08a066399692664ef9fcd380  644  site/pages/verify.html
 16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95  644  site/static/robots.txt
 aec73a24f6260a856ad4f873eadbabfc6ba1e842a1e66ab827eafe8d041779d0  644  site/static/style.css
@@ -294,57 +294,57 @@ c9c230dea04a829bfd6d33a2cf0755907c4fd7d4b1b04fc293fb6ecf84b0d368  644  testdata/
 decd917af7ec6b0bdccb83a21f7e7b92da2d01cdf38c763ccae757e5a420f30c  644  testdata/features/BASES
 58ae6deff219920e4e3522753d4787ca889c11af63839a9e6ebd26bc2c3d463d  644  testdata/features/README.md
 27913edbcb620d15e159209ad5f84f5fe6a67410efc92f908d5e45d724e4d4d7  644  testdata/features/add-archive-owner/Dockerfile
-818a2f96e2182a90286f9fa501ead5d9c609f768faae52c2cbc115e97a9aba01  644  testdata/features/add-archive-owner/FEATURE.md
+dab3748ce0acfbf33ef733cfc7c8c50a06b30054fed348eb7a3d00afdba6bab9  644  testdata/features/add-archive-owner/FEATURE.md
 a3e5c995260c1c82a279bb2c55b8843de39e60aad15d32407dfb34f261ba0d54  755  testdata/features/add-archive-owner/gen.sh
 20914d322baf5dc3936fa84157bb6f9eb68644c1f41bfb3671ff0fde92087f30  644  testdata/features/add-file/Dockerfile
-87cf6af5fe979734ba893d547359dd631dd44a2e257339f9a62601b2c2c1a004  644  testdata/features/add-file/FEATURE.md
+88645cb19349d91272d21d58cf66fe142e9f32ca2c81e0e7c04f5a8cd867e936  644  testdata/features/add-file/FEATURE.md
 bb4263d9ed62ec8064343107746123e98499b5e2ba5beab54aff959fcc77e372  644  testdata/features/add-file/ctx/assets/a.css
 c2e78553799004b5b0aa0b2f4393a49cd4ce77790f1463758ea8c1a355936bf7  644  testdata/features/add-file/ctx/assets/b.css
 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac  644  testdata/features/add-file/ctx/assets/skip.txt
 af33f4d149217e9d87375f4a99398f3dd82ec79ecdf714501f39550f91c274da  644  testdata/features/add-file/ctx/conf/app.conf
 4dadc5616a80c70a9680ff5e99fa5f6a1ecfc4ba6f1ceb2c49035867db3b5569  644  testdata/features/add-file/ctx/hello.txt
 1fa87454aabf44d0708b29ce97ff3484aa8482c0f69e61b5bb9c6c993030ba81  644  testdata/features/add-heredoc/Dockerfile
-8e9357fd7cca12cd71a63575d75ac452e86e498723568c12e77683c6dd0b1112  644  testdata/features/add-heredoc/FEATURE.md
+d78b7f16a494129efaba50eac26eaded8a05ba3acfbc945a50d360f862bb9993  644  testdata/features/add-heredoc/FEATURE.md
 fa4275d588cd34f601f07dbe28b4589fe453f0fd8d335d32db6de57d0a1f8835  644  testdata/features/copy-chmod-dir-source/Dockerfile
-988615b7ce88c06928c6a73fa981334ba8be3e07e5ed38d2d11576bb1b7d9afb  644  testdata/features/copy-chmod-dir-source/FEATURE.md
+cb0ae1a464f52a3387566890ba2c2be0ff8809ee86475b84c62d0b2f79a5d91f  644  testdata/features/copy-chmod-dir-source/FEATURE.md
 a8076d3d28d21e02012b20eaf7dbf75409a6277134439025f282e368e3305abf  644  testdata/features/copy-chmod-dir-source/ctx/dirsrc/sub/exec.sh
 370a8c04b8a65bb4494275eec227f1b694db04c76da6b0b8ae88ed1ab19790a3  644  testdata/features/copy-chmod-dir-source/ctx/dirsrc/sub/nested.txt
 f7de2947c64cb6435e15fb2bef359d1ed5f6356b2aebb7b20535e3772904e6db  644  testdata/features/copy-chmod-dir-source/ctx/dirsrc/top.txt
 8e26ef8b4e66d580b5d29a380e1ca95081d2f6ac9d88afa2c3dd90cd9e6fb4bd  755  testdata/features/copy-chmod-dir-source/gen.sh
 0398bbaa3f1702a1fc9035b1179cb4c904c6752df970a0d672c7ac402dabbcd4  644  testdata/features/copy-chmod-special/Dockerfile
-eadccb2cf6b26014c8a9f79aa3e45f387cf817b62cafa84d4ec13ed9816bffb6  644  testdata/features/copy-chmod-special/FEATURE.md
+d025ac7c41e02313e0be212e8e43f563554c027febf8e43be27ae147e483c63c  644  testdata/features/copy-chmod-special/FEATURE.md
 3a52732e0c98263090a2cd2509e7d2244d7194bd65f78b29e6ef6448e8143666  644  testdata/features/copy-chmod-special/ctx/locked.txt
 dacf36547c7774a0a170806363b5d412991fbc0d6260b2c00b1d3a80a816c23f  644  testdata/features/copy-chmod-special/ctx/plain.txt
 58eaf5a78d580f5dbd49d31a5b733094169b31bfdf49055b74bcac2877d8f58c  644  testdata/features/copy-chmod-special/ctx/sgid.bin
 cf99975aa7995fad86fae7f3b0905143f30a52501944dff26002afc99c3b8419  644  testdata/features/copy-chmod-special/ctx/shared/note.txt
 58eaf5a78d580f5dbd49d31a5b733094169b31bfdf49055b74bcac2877d8f58c  644  testdata/features/copy-chmod-special/ctx/suid.bin
 1ee59b9671ff5089fd97d39d1e3189c93101384b424a0f5d660b957832d48f42  644  testdata/features/copy-chmod/Dockerfile
-0fd890f255552f868387ae0bdae8986d410fb7c4ec24a7bcc27496bd4f512e5e  644  testdata/features/copy-chmod/FEATURE.md
+576c192cb6ec97036912a3e281d6d88e623efc6cedb994e2bda6d4b46bbe0ead  644  testdata/features/copy-chmod/FEATURE.md
 a3a5e715f0cc574a73c3f9bebb6bc24f32ffd5b67b387244c2c909da779a1478  644  testdata/features/copy-chmod/ctx/data.txt
 87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7  644  testdata/features/copy-chmod/ctx/secret.txt
 0263829989b6fd954f72baaf2fc64bc2e2f01d692d4de72986ea808f6e99813f  644  testdata/features/copy-chmod/ctx/tool.sh
 2f41296f5dcb3ca742c0e6f48d518df4de1c7193c937a6c3b95bb0df8bfb6a9b  644  testdata/features/copy-chown/Dockerfile
-c633a3154998a77607d7a7d2db707fafa90a2ae89e430c563709b38a6fd1b7ff  644  testdata/features/copy-chown/FEATURE.md
+55596cc4e252e922728e022a9f67cd1fa05b04facafc5b385f3c64f690965296  644  testdata/features/copy-chown/FEATURE.md
 87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7  644  testdata/features/copy-chown/ctx/a.txt
 0263829989b6fd954f72baaf2fc64bc2e2f01d692d4de72986ea808f6e99813f  644  testdata/features/copy-chown/ctx/b.txt
 092fcfbbcfca3b5be7ae1b5e58538e92c35ab273ae13664fed0d67484c8e78a6  644  testdata/features/copy-chown/ctx/files/f.txt
 3004738056c62b0a97100528c675d21ca127b6f8e9f80541892b1cd6dc6365e9  644  testdata/features/copy-dest-no-slash/Dockerfile
-1b52c01f5697a69c5bf31eb6c2193a42483dd7a5c3a7f1903ac695f5f845eeef  644  testdata/features/copy-dest-no-slash/FEATURE.md
+091df9b9ba7543f461fc8ab7fe6f193fda33af00129831961ffcace4f8ba1054  644  testdata/features/copy-dest-no-slash/FEATURE.md
 5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  644  testdata/features/copy-dest-no-slash/ctx/hello.txt
 7af16ce76f1f7d44ca060dfc2793ede5dc7eb32378bdee527d080cf7a6b422b9  644  testdata/features/copy-dir-source-mode/Dockerfile
-8f69452eea5c569e2cf04fd66fddeacf77a6bab5f2ab73642aadece249fee2ec  644  testdata/features/copy-dir-source-mode/FEATURE.md
+1348fcd6eb1e345b23214ce3f6e36409c1e6de7107689aa7dd1f1a6ca08e01e3  644  testdata/features/copy-dir-source-mode/FEATURE.md
 87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7  644  testdata/features/copy-dir-source-mode/ctx/d/a.txt
 0263829989b6fd954f72baaf2fc64bc2e2f01d692d4de72986ea808f6e99813f  644  testdata/features/copy-dir-source-mode/ctx/d/sub/b.txt
 cdfcc9733069b323dc984b1e6efc63d32118a50ea2d4e404be40b472b93eaa32  644  testdata/features/copy-dir-source-mode/gen.sh
 208593ab41a9669cc2748d162943b83ac0e3771e9959e4398c1bf9f15d0e58d3  644  testdata/features/copy-dir/Dockerfile
-1ea57697aa1687fafb1ca993ada458875766257a918a0ca7c535daa8ee048f4c  644  testdata/features/copy-dir/FEATURE.md
+6c152d44b525a367e349b416512b238a303e31df88c5e59c4791e62768165c6b  644  testdata/features/copy-dir/FEATURE.md
 0942acb0c27e55c587d9eaa997458fa000dd4552dd767ba6dc6f69deaef5f1de  644  testdata/features/copy-dir/crane.txt
 87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7  644  testdata/features/copy-dir/ctx/app/a.txt
 0263829989b6fd954f72baaf2fc64bc2e2f01d692d4de72986ea808f6e99813f  644  testdata/features/copy-dir/ctx/app/sub/b.txt
 a3a5e715f0cc574a73c3f9bebb6bc24f32ffd5b67b387244c2c909da779a1478  644  testdata/features/copy-dir/ctx/app/sub/deeper/c.txt
 e968fb7a1de8a884705b250c2a8458ad1cbee7cdd78de4d17df666039d5fefd5  755  testdata/features/copy-dir/gen.sh
 185312c315fa4960c945ef134ce3a34ceb73237c372e8ff80afcda28a9671f3d  644  testdata/features/copy-dockerignore/Dockerfile
-824be5100514d034a4455683d9d3c1d65c4526648a392e43731763f1f54aa106  644  testdata/features/copy-dockerignore/FEATURE.md
+d4f9b924b336240eaa83ba4c7d34771e3e2241a465dc5ce17b1f1d2d4ad2e99a  644  testdata/features/copy-dockerignore/FEATURE.md
 c3e3a9a7288f089b3d4a638ca5c842c5a0f0f88faa437b96c73c10b4e2a6e926  644  testdata/features/copy-dockerignore/ctx/.dockerignore
 19732980d68fbd00358a0a4d98246c960400b87e4fa2a2e155db98be2b42ed6c  644  testdata/features/copy-dockerignore/ctx/cache/keep.me
 7427d152005f9ed0fa31c76ef9963cf4bb47dce6e2768111d9eb0edbfe59c704  644  testdata/features/copy-dockerignore/ctx/cache/other.bin
@@ -354,10 +354,10 @@ c3e3a9a7288f089b3d4a638ca5c842c5a0f0f88faa437b96c73c10b4e2a6e926  644  testdata/
 3bb2abb69ebb27fbfe63c7639624c6ec5e331b841a5bc8c3ebc10b9285e90877  644  testdata/features/copy-dockerignore/ctx/sub/y.log
 c865f6c5ab8d1b0bcd383a5e1e3879d22681c96bf462c269b7581d523fbe70ab  644  testdata/features/copy-dockerignore/ctx/sub/z.tmp
 43eb3860cacb80d8a3c8ec8ee0d111677cec80d84697b3591d0e8447cacb1468  644  testdata/features/copy-exclude-negated/Dockerfile
-3d6dd14564afd5d14850dd5d56fa2c30065323d5adb610197af81c49d6158164  644  testdata/features/copy-exclude-negated/FEATURE.md
+6d28b8068dd2131db88dd425bdd2f28c3471fbca785a9984c250ab397ceebf56  644  testdata/features/copy-exclude-negated/FEATURE.md
 87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7  644  testdata/features/copy-exclude-negated/ctx/src/a.txt
 f1607e7c7d80f413ea813b45270a7b4b673f1ca3c14c41b6d994b2870e735d9f  644  testdata/features/copy-exclude/Dockerfile
-2ccb3ec4c0e84e5e8d4c7804b2958553c184f506ef7d45d7b14166fcf1a3d75f  644  testdata/features/copy-exclude/FEATURE.md
+2d3c6b707c65e1fda9a32c7d037d48aa10d9c9cd1feb7d68f59677e8ed2b487c  644  testdata/features/copy-exclude/FEATURE.md
 d0919d5bb7576d4b1a495856f1e561985d1063a8e22c74dfb90a5267c165331d  644  testdata/features/copy-exclude/ctx/src/README.md
 9d15f839cee155520a4f8067f87684dccf98bccc51bbf33177ad207029e00728  644  testdata/features/copy-exclude/ctx/src/app.go.txt
 bf5b49608dd40b9cd0a404d2172a22ec86d06dfe0c8ef4223d3439d807bd8fac  644  testdata/features/copy-exclude/ctx/src/app_test.go.txt
@@ -369,99 +369,99 @@ b7c0a5998c450c7ab334cb867d0f067afa10fdf92fcf1a301773ab18345ed3b1  644  testdata/
 76e9ed7d1bd52962ab5c1c955603bce1d8683872604a7be18f746c87296ebcf1  644  testdata/features/copy-exclude/ctx/src/sub/lib.go.txt
 90c5ce1ce483ea57a5ded4999b6f28e3543b439a89c7a5dccaf7a0a16bd93b3f  644  testdata/features/copy-exclude/ctx/src/sub/lib.log
 ea7bad9f968752e22693151aa8c865e7212a95bd6ae4121a320f6440a2fde956  644  testdata/features/copy-file-large-base/Dockerfile
-fe94d9b0db870d5a1972407ee8fddb987612acd9b1307e30412dab3844bc8dad  644  testdata/features/copy-file-large-base/FEATURE.md
+c076e71f649b6c526b4a18940c19501a84c5e6f0583898c6f0d46d9fd8f6911a  644  testdata/features/copy-file-large-base/FEATURE.md
 14d9d32a9db153467190de21b3d10a65b650fe962aac316c2f047ea37c2288b5  644  testdata/features/copy-file-large-base/ctx/hello.txt
 b2fd9419136b9ce75586b86cff5ef994e83f3cc2bb9a0000195dd3f7fc01470d  644  testdata/features/copy-file/Dockerfile
-3bdb77253c38a83495d31bcbc7d0cd7d7bfdcc67f0a4cc08ae6066770ed4536f  644  testdata/features/copy-file/FEATURE.md
+ccb304cbbb1af1d259738a4fcfb4b4aabde5f9b705b43e431c9eec9b88cb5baf  644  testdata/features/copy-file/FEATURE.md
 670be1ec46cf624dcf3acf0d2140c1c14ffbce7b106f3fbbb0fedebb7581ffe7  644  testdata/features/copy-file/ctx/hello.txt
 b37e50cedcd3e3f1ff64f4afc0422084ae694253cf399326868e07a35f4a45fb  644  testdata/features/copy-file/ctx/private.txt
 299001868fb8c02fd431c336c6d058f5558c5dff5b5af5e6fe04b870a6a9cbba  644  testdata/features/copy-file/ctx/run.sh
 aec5c3e3435aa1cb1e66b9898537e95de8ec3bb3222e5aaefb0168163dee499e  644  testdata/features/copy-file/modes.txt
 e8489456bdc26c0d673d201822186209050e79edcce174a0107e7e896cc9aeae  644  testdata/features/copy-from-dir-modes/Dockerfile
-5dc62f9a2bc093168e8785fea0ee77bb2eb9adc009d8f21e76dc8987cbe17010  644  testdata/features/copy-from-dir-modes/FEATURE.md
+a180dbb1ebf680dbc18aef5567ec229e5174da337b3a6191d6c6ca58882c2146  644  testdata/features/copy-from-dir-modes/FEATURE.md
 87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7  644  testdata/features/copy-from-dir-modes/ctx/tree/a.txt
 0263829989b6fd954f72baaf2fc64bc2e2f01d692d4de72986ea808f6e99813f  644  testdata/features/copy-from-dir-modes/ctx/tree/sub/b.txt
 8541550e5fe387b91bd2cc62bf7d2efd84578035f015b27654e129c8ff9d8cf6  644  testdata/features/copy-from-dir-modes/gen.sh
 77c98bb977957248042b0bfd063fff199e6b5951afef8b82df38cd6329ea5a41  644  testdata/features/copy-from-image/Dockerfile
-72d15bce3642aff66eb9244e5865cd7345ee3c153e4c6471ed1be1d8c9bd10bf  644  testdata/features/copy-from-image/FEATURE.md
+7401b42e48c88ecd83ab66e568934a311fdcd49e110cb4608a169b60000c58a6  644  testdata/features/copy-from-image/FEATURE.md
 d795130232077e9e237319470d08b17dc1389dfd00e1010625985cc36026ab83  644  testdata/features/copy-from-setuid/Dockerfile
-e629dc4416c5f84311cf340843bca584361341f087e92daf4795b248511b9550  644  testdata/features/copy-from-setuid/FEATURE.md
+ffbf1679fca301734b11d918c53a14bc0afe7d01bd830701e5b9364a11cb7e18  644  testdata/features/copy-from-setuid/FEATURE.md
 bf664cf84f00f6ed76164c8457fdeaf8e4dee547226e9ffcf8274e2d2246fed9  644  testdata/features/copy-from-setuid/ctx/tool.sh
 f62b157b6c42dc51052089ee3df91efb9e8fdedac57e284aba6d468aece770e9  644  testdata/features/copy-heredoc-multi/Dockerfile
-b7f4971665a7f31746a0b472953c68348cdacb9a2f1e08b58da94ace7135c0c3  644  testdata/features/copy-heredoc-multi/FEATURE.md
+a4d6cfba807288daf3f04c4c60b5e1d52f846993ce5cfa09480e70630958df1b  644  testdata/features/copy-heredoc-multi/FEATURE.md
 6db485ea570fd9ac76974ef07cc140ae64f9624559d94f4cce3f73623487579d  644  testdata/features/copy-heredoc-multi/handcheck-docker-29.9.2.txt
 153bf375092511e10b38abd53ba51bcbb173cabab8319eb86598bd84c430a793  644  testdata/features/copy-heredoc/Dockerfile
-5aee79a92ec7c7a3fe5cd263fd5301861e20a181e872754a317e3951551734ce  644  testdata/features/copy-heredoc/FEATURE.md
+be02942421e334513e12da4ae1f1dfa0ae2e1955475aa34659598d2732dbd7d1  644  testdata/features/copy-heredoc/FEATURE.md
 d98e68785172503632f5049ac1bc52e3dd0b2d9d51592ebdeb23702aea87a517  644  testdata/features/copy-heredoc/handcheck-docker-29.9.2.txt
 208593ab41a9669cc2748d162943b83ac0e3771e9959e4398c1bf9f15d0e58d3  644  testdata/features/copy-large-context/Dockerfile
-c38643496039407b8206a4c29d775ce22dbdfeab4fb3e67c7ed2ec571cfd1ced  644  testdata/features/copy-large-context/FEATURE.md
+c788e3ded13225b612831e5e8f468c65bd4f65934c87c98257fb08fa47fcaeec  644  testdata/features/copy-large-context/FEATURE.md
 0942acb0c27e55c587d9eaa997458fa000dd4552dd767ba6dc6f69deaef5f1de  644  testdata/features/copy-large-context/crane.txt
 fbb9721da12d32c91aa99b1ac58452b9efecb251ef3a3ba331730a5f59c78589  755  testdata/features/copy-large-context/gen.sh
 df8feec8a1b6f62b9e4fc09f3320e22f60d0ee3ba0711ce01cb137e197b9d31c  644  testdata/features/copy-multi-source/Dockerfile
-16fd9c6e2c8853eb5657327a8f73a58af9df5ba09018866516829270acfcf727  644  testdata/features/copy-multi-source/FEATURE.md
+7896317fef0ba4c768eb6e1cb889d57296803f24cf131196a057d86b92a8b11c  644  testdata/features/copy-multi-source/FEATURE.md
 87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7  644  testdata/features/copy-multi-source/ctx/a.txt
 0263829989b6fd954f72baaf2fc64bc2e2f01d692d4de72986ea808f6e99813f  644  testdata/features/copy-multi-source/ctx/b.txt
 8d74beec1be996322ad76813bafb92d40839895d6dd7ee808b17ca201eac98be  644  testdata/features/copy-multi-source/ctx/d/d.txt
 2bbc72c7361c310a5c7d8f271fd5e8c7f5af209ce73012f4fc5444a892907293  644  testdata/features/copy-preserve-mode/Dockerfile
-295488f11365f871ebceedd097f6d3ef22bf17df8be59575de6ac3c7b058c8af  644  testdata/features/copy-preserve-mode/FEATURE.md
+18e9d6dc08928be0d98dfc0e52eaf05e9dbd96c776774222774aad9b90b5779e  644  testdata/features/copy-preserve-mode/FEATURE.md
 19732980d68fbd00358a0a4d98246c960400b87e4fa2a2e155db98be2b42ed6c  644  testdata/features/copy-preserve-mode/ctx/private/key
 e8556b2a4c237957175ab9e9f63a67b39feb54b8d33b2b27f7e3c9af0d323900  644  testdata/features/copy-preserve-mode/ctx/readonly.txt
 b5004f26a852b0d60ec1237432c1a33c2307ff2458c374d9d99749d045c7feb9  755  testdata/features/copy-preserve-mode/ctx/run.sh
 b37e50cedcd3e3f1ff64f4afc0422084ae694253cf399326868e07a35f4a45fb  644  testdata/features/copy-preserve-mode/ctx/secret.txt
 75e62c81c43f61bdf8f9b01efc2a8b91f4e0bee64542e75ffb29235a49264784  755  testdata/features/copy-preserve-mode/gen.sh
 5329ed60abe925cfe310e1ede22b2ba5d02dd665d5265927037cde64bb2ae20f  644  testdata/features/copy-symlink-source/Dockerfile
-98a7c22f31f0408ba908f3f5d3ee4b6df6b4a2e1bf806397bb0bc7f44b90f2d1  644  testdata/features/copy-symlink-source/FEATURE.md
+83c52f367b3378b16690b09fd962794a0912a4e6e44ee6f97723c953ddf2c76e  644  testdata/features/copy-symlink-source/FEATURE.md
 9e1fe97c167ed2ce9731346671caf23ed428ba645102b3d0c1cdde09980528e5  644  testdata/features/copy-symlink-source/ctx/real.txt
 f04bd551c7276ea88e152961ef7180ffd797269036f9d29f431c7067203cbfa3  755  testdata/features/copy-symlink-source/gen.sh
 993ca1fabef10e13f2d0d838e7d922f4493d5a0fe4d171e3175c7c4996b1f64e  644  testdata/features/copy-symlinked-source-dir/Dockerfile
-634d055309e14b5fdd9bbc97bd739a19b1476446bec946cbb9778dc73e3a5289  644  testdata/features/copy-symlinked-source-dir/FEATURE.md
+2add4a96b36652be2b3d58703e2ddd435cd0095c360b7d408ee3fb03db6d0812  644  testdata/features/copy-symlinked-source-dir/FEATURE.md
 87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7  644  testdata/features/copy-symlinked-source-dir/ctx/real/a.txt
 0263829989b6fd954f72baaf2fc64bc2e2f01d692d4de72986ea808f6e99813f  644  testdata/features/copy-symlinked-source-dir/ctx/real/sub/b.txt
 6e7ec773889c68c45e62c586b4e5fa86a1c4737ed8d4136e142ec3919e164ee5  755  testdata/features/copy-symlinked-source-dir/gen.sh
 11093d55a3945e1c25d166cbda074a7c85eb6d80e69617dd89f2e53d6b9968ae  644  testdata/features/copy-wildcard/Dockerfile
-ab650743ee8553a66b1fc8546ab3d766189177bc5819e62c33cea5677865f79c  644  testdata/features/copy-wildcard/FEATURE.md
+5342f3a86dfb0834605bc02cda13a853e1deccbd11109e79cb188341e938a7cf  644  testdata/features/copy-wildcard/FEATURE.md
 0111f7554519f7126c570c154b894f1fbcddf4faa126f6d644b974dab6c77411  644  testdata/features/copy-wildcard/ctx/a1.txt
 333d36c15ed252b52c66eda5bf9c1ad3e730b6d6eef9401a336db63ccf7558e7  644  testdata/features/copy-wildcard/ctx/a2.txt
 a56acf80bf2d726accdd95ff1ea450b017938094e4e8a316d0958c37a22b52a6  644  testdata/features/entrypoint-cmd/Dockerfile
-8ebc70a016f1d1044ab9188378958f5d7e9825960d300b5d5f2cc59f6eb08f94  644  testdata/features/entrypoint-cmd/FEATURE.md
+8bbf9b12dbeb76a8404467c5ab4afe66382531132102469ac64497217aba22af  644  testdata/features/entrypoint-cmd/FEATURE.md
 585ac10d5354c6dcadc0e7e0ebde2c7eaacfe3e0a3a802386b7b173229897977  644  testdata/features/env-base-expansion/Dockerfile
-2cb1f71c2602adf3f7b797c3b7a939ea7ac3e4aebe7e7fede36fa40846f7e593  644  testdata/features/env-base-expansion/FEATURE.md
+0e0de17b09f235266fff768ff749cb400f8d4f0cdff2b0ff86c1a5b2d60103bc  644  testdata/features/env-base-expansion/FEATURE.md
 53cc8c90f9a4182ea172723b0d186e91e497ea95ffe3c0323240211762d1c96e  644  testdata/features/env-base-no-path/Dockerfile
-b812e38befe6ab57a459f93da31acf71f2c5d288cda3040cb534e010ccef4a99  644  testdata/features/env-base-no-path/FEATURE.md
+42fadbe49b59843247d1c726c04fc0b8bb8cca268e5f254b475b81cda86b7275  644  testdata/features/env-base-no-path/FEATURE.md
 d4e8435dc746a307b45e5d4b4ae5c0aca9bd5a55da7f2d1d9169d2e256a3dc46  644  testdata/features/env-label-user/Dockerfile
-e38d296be810fca2aaa4d9fb1254520acaf52e085b2f32dfebba65fa3913c755  644  testdata/features/env-label-user/FEATURE.md
+fd7b0decb308bab3bbb5f768099bdbb2bce04af0d88416fec0853f520c3a7621  644  testdata/features/env-label-user/FEATURE.md
 5a8e383698eea06ddf1f9745347b29610a36bce555f283e693dc3004ac31817b  644  testdata/features/expose-volume-stopsignal/Dockerfile
-5ed14e8a43062971693758d9e5a0e8076a0d4b410fca4a0f7b37423ae1ff3af5  644  testdata/features/expose-volume-stopsignal/FEATURE.md
+40d230edd6e2d848aa5017ed8e5d434937655509a6864153300481f9eecc5181  644  testdata/features/expose-volume-stopsignal/FEATURE.md
 412f34d4143a871a81ca0172b3bcea1052c76c205ce8d0d451de52d52c7b83a8  644  testdata/features/from-scratch/Dockerfile
-4963877352ffc81278685f0a5178b34d7967fe2688b183d8f0bbed28caef57a5  644  testdata/features/from-scratch/FEATURE.md
+3c1e0386311dd3fc0623c9abd643bbeb7b1b67447dafb39102414daead5c92d3  644  testdata/features/from-scratch/FEATURE.md
 5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  644  testdata/features/from-scratch/ctx/hello.txt
 1bf76ebb68293ce5a9563c49e86b5e12db6fa6b28590a5f323b30f6729c73731  644  testdata/features/healthcheck/Dockerfile
-d9f55a3260e64ef74a531346fffed22f7c9d6f60a8b1e8147a5f6f6041483ad8  644  testdata/features/healthcheck/FEATURE.md
+db66c2b3918fdebdd86c99bcb0c44a911979753bdeeaa291a1cbf389eb693c1d  644  testdata/features/healthcheck/FEATURE.md
 a684511af0a1bff1712fa22c1fa7b170a5d83351752e5fa0d82d44b42cfbb840  644  testdata/features/multistage-copy-from/Dockerfile
-6465b35177c4fe7f4bbfb7b4e5565cf07929df7908b685ba2f0a35a5ce3ad5ad  644  testdata/features/multistage-copy-from/FEATURE.md
+5279efd97919a8c2c3d72cd93469f840716bd1fbedac3449a8f58829bac1d466  644  testdata/features/multistage-copy-from/FEATURE.md
 d5c5f09b69f25bf5059606bc891a4bdaac96e4ba058fc001cab9a8a4b9ee7c39  644  testdata/features/multistage-copy-from/ctx/app/conf/app.conf
 a8d360fe037c9e5141f7408440423578726a4d268cef783a532b389fbf709d58  644  testdata/features/multistage-copy-from/ctx/app/main.txt
 bf664cf84f00f6ed76164c8457fdeaf8e4dee547226e9ffcf8274e2d2246fed9  644  testdata/features/multistage-copy-from/ctx/bin/tool.sh
 e76431b66fd0df71c8f6a137a6227e2d4e429a779787f419e40c373a88e2eff0  644  testdata/features/onbuild-env/Dockerfile
-5a955814e8f9969fffb19d83c0746eaa44c42e3508e1d084496e7c27b944f6eb  644  testdata/features/onbuild-env/FEATURE.md
+8b82d825c6f59d7f40a8f0e2b11166b86cae43d809ffb528e32c520b819cf8b7  644  testdata/features/onbuild-env/FEATURE.md
 1ac59861bd7f14ee535802e73fbe3ecff0463baeb1f9fa0ccb5f365b895272a2  644  testdata/features/onbuild-files-metadata/Dockerfile
-2fc4c2a5a76a0c480f8cc7a0cf13598fd12cecd5f3c79e3c8cf1c09663b1a97e  644  testdata/features/onbuild-files-metadata/FEATURE.md
+a22477d4ee50404c412b65727885afbba2b1efac1535e85a5923077a1290df94  644  testdata/features/onbuild-files-metadata/FEATURE.md
 01911fe643c56e3a55004ef22767ae7286094d757dd790cc2f9ed99ae9eea45f  644  testdata/features/onbuild-files-metadata/ctx/payload.txt
 5d3c8e6c0b2ddf166a3d5e3b1a883ecb940158f81d88b0ebddbe3ffd98873d90  644  testdata/features/onbuild-scratch-env/Dockerfile
-d1ce79123b6a1237ac14f15357d0991f4c557509979ff2c36cb09fd7875839b2  644  testdata/features/onbuild-scratch-env/FEATURE.md
+d8c088b0d60b23d52308bf7e25bd6b8b2d0681df74cc9de913dad86fdb79a432  644  testdata/features/onbuild-scratch-env/FEATURE.md
 9c8d932125310b757a9b6d823e15bf853e4fc8154cb161755366d1c9988847eb  644  testdata/features/shell/Dockerfile
-719daaa6ac4127396c717bb58218a13f77fb8740d9fb6898fa87c0f95195de50  644  testdata/features/shell/FEATURE.md
+a2e91f69eca7ddef7f081581c44b6214ae491761b7115bbe31f16d33e3b893f9  644  testdata/features/shell/FEATURE.md
 a84742a64b144383bf893d353646ea97523e9091ac8b46036b89db1c6502a533  644  testdata/features/stage-as-base/Dockerfile
-e77fd44705c952c4c63e3b53f9217ab215a03b04ff13eac76de3a113ab287b3b  644  testdata/features/stage-as-base/FEATURE.md
+97e65f9e3f7eb2a22766d8125efc36d0bc7f99425030a17dcab388a5ed8c9996  644  testdata/features/stage-as-base/FEATURE.md
 ef26e60cbbf797c4bbbcc34fcb53f9afba1d0a658f33a915c6bb96ef03c93db6  644  testdata/features/stage-as-base/ctx/conf/app.conf
 5717e7c840171019a4eeab5b79a7f894a4986eaff93d04ec5b12c9a189f594bf  644  testdata/features/stage-as-base/ctx/version.txt
 981ba3960c32c3d453905a848bf17fbd36ed6dcfd302e22269121368dfdd0c6b  644  testdata/features/workdir-creates-dir/Dockerfile
-536ac924d11819ef73e17f482614ddaf986b6137a8dc1096e92922902c8f2d2d  644  testdata/features/workdir-creates-dir/FEATURE.md
+0a96405a0289de7a7a2d0be767005975a0ff13badae554b28fb83d548b58c17b  644  testdata/features/workdir-creates-dir/FEATURE.md
 5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  644  testdata/features/workdir-creates-dir/ctx/hello.txt
 29da1d1b48529a56e1e299355e74148edb8436bda26c59451a474ade4a555d27  644  testdata/features/workdir-empty/Dockerfile
-142f1b0b24373d0a037a6a0ee53c94af957b9eccc073a433bacfc24de178b76b  644  testdata/features/workdir-empty/FEATURE.md
+d94562cd397be8689910ed155966164ddae12a225981dbb64eb75367a753d8fe  644  testdata/features/workdir-empty/FEATURE.md
 4d068bf68a4515030b62d9b7298f291a3e138824f23f0160028eac4ad069585e  644  testdata/features/workdir-relative/Dockerfile
-f0ff90f56470953e70b8ddb7da1563491cb82622f49bed0370fdde7664410a42  644  testdata/features/workdir-relative/FEATURE.md
+139383f790ad9c681c4e82f363ad560ed9762bc5959ad3234a071de7679bbb33  644  testdata/features/workdir-relative/FEATURE.md
 87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7  644  testdata/features/workdir-relative/ctx/a.txt
 0263829989b6fd954f72baaf2fc64bc2e2f01d692d4de72986ea808f6e99813f  644  testdata/features/workdir-relative/ctx/b.txt
 3822b1fd8698f4fe8424e5aab96f4447292e9baa40d9980d4eaef3ced1fd8e83  644  testdata/security/.gitattributes
