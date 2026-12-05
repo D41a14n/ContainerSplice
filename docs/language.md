@@ -11,18 +11,32 @@ Dockerfile (or a failed build), `2` usage or I/O error. The command line is desc
 
 A feature marked **Experimental** has not passed the gate yet. The gate compares each supported feature with
 `docker buildx` (same Dockerfile, same base, image contents compared) and times both builds; a feature leaves Experimental
-only when it passes. See [the gate](FEATURE-GATE.md).
+only when it passes. See [the gate](FEATURE-GATE.md). In the gate run of 2026-12-03 (D-096) every feature that has a
+gate fixture passed: the image of each fixture matches `docker buildx` 0.30.1, for the first build on a machine as well as
+for a later one. A few things have no gate fixture yet and are not covered by that statement: `MAINTAINER`, the
+`# escape=` and `# syntax=` directives, `COPY --parents` and `COPY --link`; multi-platform builds are checked by their own
+probe (see "Multi-platform builds" below). Three gated fixtures pass with a known, documented difference from Docker;
+other deliberate differences are described in the sections below:
+
+- **KD-017** (`ADD` of a local archive, intentional): setuid, setgid and sticky bits of entries extracted from an archive
+  are cleared (a 1777 directory becomes 0777). An archive is treated as untrusted input; set special bits explicitly with
+  `--chmod` if they are needed.
+- **KD-011** (`COPY --chmod`, intentional): when the `--chmod` mode gives the owner no permission at all (for example
+  `000`, `007` or `070`), a directory that COPY creates (an implicit parent or the destination directory) gets 0755.
+  Docker applies the mode to those directories too, which would make a directory such as `/etc` unusable.
+- **KD-009** (base image without `PATH`, low): BuildKit adds the default `PATH` to the config of a base image that has
+  none; ctrsp leaves the base image's config as it is.
 
 ## Statement table
 
 | Statement / feature | Status | Notes |
 |---|---|---|
 | `FROM image[@sha256:...]`, `FROM scratch`, `FROM stage` | Supported v1 | `--platform=` (and `ctrsp build --platform a,b`, D-064), `AS name`, variables from pre-FROM `ARG` are expanded. `--strict` (`Options.Strict`) requires external images to be digest-pinned. |
-| Multi-stage builds | Supported v1 (`ctrsp build`: **Experimental**, gate pending) | Stage names are case-insensitive; duplicates are an error. `ENV` is inherited when a stage uses an earlier stage as base; `ARG` is not (as in Docker). |
-| `COPY src... dest` (build context) | Supported v1 | `--chown`, `--chmod`, `--link`, `--parents`, `--exclude` (`ctrsp build`: `--exclude` **Experimental**, gate pending); heredoc sources (`COPY <<EOF /path`). |
-| `COPY --from=<stage name or index>` | Supported v1 (`ctrsp build`: **Experimental**, gate pending) | Must name an *earlier* stage. See "Multi-stage in `ctrsp build`" below. |
+| Multi-stage builds | Supported v1 (gated 2026-12-03, D-096) | Stage names are case-insensitive; duplicates are an error. `ENV` is inherited when a stage uses an earlier stage as base; `ARG` is not (as in Docker). |
+| `COPY src... dest` (build context) | Supported v1 | `--chown`, `--chmod`, `--link`, `--parents`, `--exclude` (`--exclude` gated 2026-12-03, D-096); heredoc sources (`COPY <<EOF /path`). |
+| `COPY --from=<stage name or index>` | Supported v1 (gated 2026-12-03, D-096) | Must name an *earlier* stage. See "Multi-stage in `ctrsp build`" below. |
 | `COPY --from=<external image>` | Supported v1 (gate PASS: `bench/features/results/2026-11-19-copy-from-image/`; D-090) | Reads the image's merged filesystem for the target platform (as BuildKit; each platform of a multi-platform build reads its own), as for a stage. A value that looks like a path (`/...`, `./...`) is refused (use `--build-context NAME=oci-layout://DIR`), and so is `--from=scratch`. As for `FROM`, a bare name that is also an OCI layout directory in the working directory (`tools/` holding an `index.json`) is read from that directory, not from the registry (follow-up: registry only for `COPY --from`). `--parents`/`--exclude` with `--from` are refused, as before. `--strict` requires a digest. A name that matches a stage defined later is an error, as in BuildKit. |
-| `ADD` local sources | Supported v1 (`ctrsp build`: **Experimental**, gate pending) | Files, directories and wildcards behave like `COPY`; a local tar archive (plain, gzip, bzip2, xz, recognised by content) is extracted into the destination directory. See "ADD in `ctrsp build`" below. |
+| `ADD` local sources | Supported v1 (gated 2026-12-03, D-096; known difference KD-017, see below) | Files, directories and wildcards behave like `COPY`; a local tar archive (plain, gzip, bzip2, xz, recognised by content) is extracted into the destination directory. See "ADD in `ctrsp build`" below. |
 | `ADD` URL / git source, `--checksum`, `--keep-git-dir`, `--unpack` | Planned | Needs network at build time and a mandatory checksum, so the result would depend on what a server returns. Download and verify the file yourself, then `COPY` it. |
 | `WORKDIR`, `ENV`, `LABEL`, `USER`, `EXPOSE`, `VOLUME`, `STOPSIGNAL` | Supported v1 | Variables expanded with ARG and ENV (ENV wins). |
 | `ENTRYPOINT`, `CMD` | Supported v1 | Exec and shell form; shell form is recorded (`Shell: true`), never executed. Not variable-expanded at build time (Docker leaves this to the runtime shell). |
@@ -50,7 +64,7 @@ parser accepts but the engine cannot do yet (`COPY --parents`/`--exclude`, wildc
 parser accepts but the engine cannot do yet (`COPY` heredocs/`--parents`, `COPY --exclude` with `--from`, wildcards in `COPY --from`,
   `MAINTAINER`) fails with an explicit "not wired yet" error; nothing is skipped silently.
 
-### Multi-stage in `ctrsp build` (Experimental: not yet through the feature gate, D-024)
+### Multi-stage in `ctrsp build` (Supported: gate passed 2026-12-03, D-024, D-096)
 
 - Stages are built in file order; the **last stage is the output** (library callers can pick another with a target stage name;
   there is no `--target` flag yet). A stage that the output does not need, directly or through `FROM <stage>` and
@@ -82,7 +96,7 @@ parser accepts but the engine cannot do yet (`COPY` heredocs/`--parents`, `COPY 
   that sit below a symlink or file, `..` in layer entry names, `--chmod` on a directory source, wildcards, `--parents`,
   `--exclude`.
 
-### ADD in `ctrsp build` (Experimental: not yet through the feature gate, D-028)
+### ADD in `ctrsp build` (Supported: gate passed 2026-12-03 with known difference KD-017, D-028, D-096)
 
 - **Files, directories, wildcards:** exactly the code path of `COPY` (destination rules, `.dockerignore`, symlink-escape check,
   `--chown`, `--chmod` and the mode rules), so they cannot drift apart. Error messages say `ADD`.
@@ -102,7 +116,7 @@ parser accepts but the engine cannot do yet (`COPY` heredocs/`--parents`, `COPY 
   with an archive source (Docker ignores it for extracted entries in the version we tried; not copied until the gate decides),
   zstd archives, an `ADD` that mixes archives and other sources.
 
-### Heredoc sources in `ctrsp build` (Experimental: not yet through the feature gate, D-030)
+### Heredoc sources in `ctrsp build` (Supported: gate passed 2026-12-03, D-030, D-096)
 
 `COPY <<EOF /path/file`, `COPY <<-EOF`, `COPY <<'EOF'` and `ADD <<EOF` (also several heredocs in one instruction, with `--chmod`
 and `--chown`). BuildKit's parser does the language work: `<<-` strips the leading tabs of the body, an **unquoted** delimiter
@@ -119,7 +133,7 @@ body verbatim; CRLF and NUL bytes in the body are kept as written; the body of a
 - Refused: a total body over 16 MiB, two heredocs whose delimiters differ at most by case, a delimiter that cannot be a file name (contains `/`,
   `\`, NUL or a wildcard character), heredocs mixed with file sources, `--exclude`, `--parents` and `--from`.
 
-### `COPY --exclude` in `ctrsp build` (Experimental: not yet through the feature gate, D-031)
+### `COPY --exclude` in `ctrsp build` (Supported: gate passed 2026-12-03, D-031, D-096)
 
 `COPY --exclude=PATTERN [--exclude=...] src... dest` for sources from the build context. Measured against Docker 29.9.2 (23
 patterns, by hand, not the gate): a pattern is matched with the `.dockerignore` matcher against the path **relative to the
@@ -156,7 +170,7 @@ flags add up, and the build context's `.dockerignore` still applies first. Refus
   inside an excluded directory, the file is copied and its parent directories are created implicitly as `root:root 0755`
   (the excluded directory entry itself is not copied, so it loses its own mode). Patterns match the path as written in the
   Dockerfile (the context path), not a symlink-resolved path. Not verified against `docker buildx`.
-- **Modes** (Experimental, Gate: pending, D-021). `--chmod` takes octal `0`-`7777`: setuid/setgid/sticky (`4755`, `2755`, `1777`)
+- **Modes** (Supported: gate passed 2026-12-03 with known difference KD-011, D-021, D-096). `--chmod` takes octal `0`-`7777`: setuid/setgid/sticky (`4755`, `2755`, `1777`)
   and `000` are written to the tar header as given; symbolic modes (`u+x`) fail with an error. The Docker rule for directories
   (D-027, measured on Docker 29.1.3 in `bench/probes/chmod-dir`): directories that COPY **creates above** the copied content
   (implicit parents, and the destination directory of a directory COPY) get `M & 0777 & ~022` with the special bits dropped, or 0755
@@ -174,7 +188,7 @@ flags add up, and the build context's `.dockerignore` still applies first. Refus
   setgid and sticky bits on context files and directories are NOT copied into the image unless set explicitly with `--chmod`;
   this is a deliberate safety deviation from Docker, which preserves them. `--chown` takes numeric `uid[:gid]` only.
 - **`--link`** is accepted (every COPY already produces an independent layer). `--checksum` is not wired.
-- **`WORKDIR`** (Experimental, Gate: pending, D-025) sets the image config and creates the directory like Docker: a layer with the
+- **`WORKDIR`** (Supported: gate passed 2026-12-03, D-025, D-096) sets the image config and creates the directory like Docker: a layer with the
   directory and any missing parents as `root:root 0755`, only if the directory does not already exist in the base (an existing
   directory is never touched and no layer is added). If a `USER` is set, Docker/BuildKit may own the new directory by that user;
   ctrsp always uses root (UNVERIFIED). Over `scratch` no base inspection is needed. Without inspection (`--no-inspect-base`)
@@ -192,12 +206,13 @@ flags add up, and the build context's `.dockerignore` still applies first. Refus
   the whole base once; a metadata-only build (`ENV`, `LABEL`, `CMD`, ...) reads nothing. On a large base without the index, this download
   is most of the build time (D-051).
   `--inspect-base` is still accepted as an explicit spelling of the default (no note), but is no longer in the help (D-073).
-  **Base-layer index (D-052, Experimental, Gate: pending).** The inspection only needs each layer's listing: which paths it
+  **Base-layer index (D-052; Supported: gate passed 2026-12-03, D-096).** The inspection only needs each layer's listing: which paths it
   holds, whether each is a directory, its whiteouts and opaque directories. After a registry layer was read to its end, that
   listing is stored in `$CTRSP_CACHE_DIR/layer-index/v1/sha256/<layer digest>` (default: the user cache directory plus
   `ctrsp`), small (213 KB for the seven layers of python:3.12 in a local smoke run), no file contents. The key is the layer digest of the manifest, so an entry
   never goes stale and is shared by every image that contains the layer. A later build on the same machine downloads no base
-  layer for inspection, and the result does not change. A damaged or unreadable index file is ignored (the layer is read again);
+  layer for inspection, and the result does not change. The first build on a machine fills the index, so it reads each base layer once; with a large
+  base that first build takes noticeably longer than later ones. The first and later builds give the same digest. A damaged or unreadable index file is ignored (the layer is read again);
   a cache directory that cannot be written never fails a build. `--no-base-index` neither reads nor writes the index. The
   index is not used for local OCI-layout bases and does not avoid transfers that move layer bytes (push to another registry,
   `--layout`, `COPY --from` of a registry image). A layer that is not indexed yet is read and verified to its end even when the answer is
@@ -255,7 +270,7 @@ Exactly one output is required: `--layout`, `--push` or `-o`.
 ### Command line (D-073, D-074; Supported: checked against Docker 29.1.3 / buildx 0.30.1, probe 2026-11-18)
 
 Probe: `bench/probes/cli-flags/probe.sh` T10-T19, results in `bench/probes/cli-flags/results/20261118T184650Z/` (26 of 26
-pass, run on cs-runner-1). The same arguments were given to `docker buildx build` and `ctrsp build`, and the images
+pass, run on a Linux test machine). The same arguments were given to `docker buildx build` and `ctrsp build`, and the images
 compared (conformance PASS): context first, no `-f` with a different Dockerfile in the working directory, `-f -`,
 `--file` outside the context, `--pull --no-cache --progress=plain`, `-q`. Pushing with `-t A -t B --push` and
 `-o type=registry,name=REF` works with both tools; the ctrsp image runs with `docker run`. The first run
@@ -316,7 +331,7 @@ command line, never printed) against the registry and saves them exactly as `doc
 (`credsStore`, `credHelpers`). The file is byte-identical to the one `docker login` writes, so ctrsp, `docker`,
 `buildx` and `crane` share logins in both directions. Nothing is saved when the registry rejects the login (exit 1).
 `ctrsp logout REGISTRY` removes the login. Docker Hub (`docker.io`, `index.docker.io`, `registry-1.docker.io`) is saved
-under `https://index.docker.io/v1/`, as docker does. ctrsp has no account of its own and no browser or SSO login; an
+under the same key as docker uses for it (the `index.docker.io` v1 address). ctrsp has no account of its own and no browser or SSO login; an
 account is created on the registry's website. Without credentials a push to a private registry fails with
 `401 Unauthorized`. Tested on 2026-12-02 against AWS ECR (`bench/login/ecr.sh`): logins made by ctrsp, docker and crane
 each work for `ctrsp build --push`, `crane` and `docker pull`.
@@ -353,7 +368,7 @@ ctrsp logout ghcr.io
 ### Filesystem exports and annotations (D-082; Supported: checked against Docker 29.1.3 / buildx 0.30.1, probe 2026-11-18)
 
 Probe: `bench/probes/cli-flags/probe.sh` T25-T29, results in `bench/probes/cli-flags/results/20261118T232445Z/` (37 of 37,
-run on cs-runner-1, after the review fixes; hard links compared too). The exports of both tools were compared entry by entry with `bench/probes/cli-flags/fscompare.py`
+run on a Linux test machine, after the review fixes; hard links compared too). The exports of both tools were compared entry by entry with `bench/probes/cli-flags/fscompare.py`
 (type, mode with special bits, content, link target; not times and owners): 518 of 518 entries equal on the alpine
 fixture, for one platform and for two.
 
@@ -380,7 +395,7 @@ fixture, for one platform and for two.
 
 ### Named build contexts: `--build-context` (D-086; Supported: checked against Docker 29.1.3 / buildx 0.30.1, probe 2026-11-19)
 
-Probe: `bench/probes/cli-flags/probe.sh` T30-T38, run on cs-runner-1 (conformance PASS for every case). On the final code:
+Probe: `bench/probes/cli-flags/probe.sh` T30-T38, run on a Linux test machine (conformance PASS for every case). On the final code:
 run `20261119T042523Z` passes everything except T37, whose first version could not succeed in Docker (that failure showed
 the case rule below); run `20261119T042615Z`, with T37 fixed, passes everything except T36, which hit Docker Hub's
 pull rate limit (T36 passed in the two runs before it). Run `20261119T041757Z` found the `WorkingDir` rule below.
@@ -410,7 +425,7 @@ pull rate limit (T36 passed in the two runs before it). Run `20261119T041757Z` f
 ### Provenance: `--provenance` (D-088; Supported: checked against Docker 29.1.3 / buildx 0.30.1, probe 2026-11-19)
 
 Probe: `bench/probes/cli-flags/probe.sh` T40-T45, results in `bench/probes/cli-flags/results/20261119T123138Z/` (55 of 55,
-run on cs-runner-1, with a local registry and no Docker Hub pulls).
+run on a Linux test machine, with a local registry and no Docker Hub pulls).
 
 - `--provenance`, `--provenance=true` and `--provenance=mode=min` attach an SLSA provenance v1 statement (in-toto
   Statement v1) to every image; `mode=max` also records the build args (`build-arg:K`) and the Dockerfile's digest;

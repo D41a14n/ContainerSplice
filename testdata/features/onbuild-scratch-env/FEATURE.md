@@ -4,4 +4,4 @@ Covers: a parent built FROM scratch has a platform-default PATH; its inherited
 ONBUILD ENV must see that PATH before expanding the child's LABEL.
 Size class: small
 Known differences from Docker: none expected.
-Gate: PASS 2026-11-12 (D-050, source bb53bd5, m6i.2xlarge): conformance PASS in default and --inspect-base mode, pull-back equal, verdict FASTER. Conformance from the untimed re-check after the comparator fix for images without layers.
+Gate: PASS 2026-12-03 (D-096; run 20261203T041209Z, source 3413252): conformance PASS in default mode, verdict FASTER; the first build with an empty base-layer index is also FASTER than docker-cold and gives the same digest as a later build.

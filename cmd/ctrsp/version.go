@@ -16,7 +16,7 @@ var version = ""
 // "-X main.commit=$(git describe --always --dirty --abbrev=40)" (the "-dirty"
 // suffix marks a modified tree). Needed in a git worktree, where Go
 // only recognises a .git directory, walks up to the main checkout and stamps
-// ITS commit and modified state (seen on cs-runner-1, D-074).
+// ITS commit and modified state (seen on the CI machine, D-074).
 var commit = ""
 
 // versionText is the output of "ctrsp version": the ctrsp version, the VCS

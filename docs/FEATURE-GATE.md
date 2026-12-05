@@ -42,6 +42,12 @@ For each feature:
    - `SLOWER`: the ctrsp median is above either Docker median by more than 10%, or still above either median after the re-run:
      the feature stays Experimental until the cause is explained in writing or fixed, and a second reviewer agrees.
    - Every `PARITY`, `NOISE-ZONE` and `SLOWER` row is re-run once at n=10; both runs are recorded in GATE.md and the verdict comes from the re-run.
+   - **First build on a machine (D-096).** ctrsp keeps an index of the base-image layers it has read. The verdict compares
+     like with like: a later ctrsp build (warm index) against `docker-nocache` (base present), and a first ctrsp build
+     (empty index, `GATE_COLDINDEX=1`, series `ctrsp-coldindex`) against `docker-cold`. Both must pass. A first build that is
+     slower than `docker-nocache` (a large base the index has not seen) is reported next to the feature, not a failure. The
+     first and a later build must give the same image digest. Until the report generator prints these first-build verdicts in GATE.md, the run's
+     NOTE.md carries them, computed from `speed/*.tsv`.
 5. Output: a `GATE.md` table per run (feature, conformance, ctrsp median, docker-cold, docker-nocache, verdict). Run results are kept
    privately for now; they will be published together with any future speed claim.
 
