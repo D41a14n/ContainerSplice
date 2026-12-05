@@ -270,7 +270,7 @@ Exactly one output is required: `--layout`, `--push` or `-o`.
 ### Command line (D-073, D-074; Supported: checked against Docker 29.1.3 / buildx 0.30.1, probe 2026-11-18)
 
 Probe: `bench/probes/cli-flags/probe.sh` T10-T19, results in `bench/probes/cli-flags/results/20261118T184650Z/` (26 of 26
-pass, run on cs-runner-1). The same arguments were given to `docker buildx build` and `ctrsp build`, and the images
+pass, run on a Linux test machine). The same arguments were given to `docker buildx build` and `ctrsp build`, and the images
 compared (conformance PASS): context first, no `-f` with a different Dockerfile in the working directory, `-f -`,
 `--file` outside the context, `--pull --no-cache --progress=plain`, `-q`. Pushing with `-t A -t B --push` and
 `-o type=registry,name=REF` works with both tools; the ctrsp image runs with `docker run`. The first run
@@ -368,7 +368,7 @@ ctrsp logout ghcr.io
 ### Filesystem exports and annotations (D-082; Supported: checked against Docker 29.1.3 / buildx 0.30.1, probe 2026-11-18)
 
 Probe: `bench/probes/cli-flags/probe.sh` T25-T29, results in `bench/probes/cli-flags/results/20261118T232445Z/` (37 of 37,
-run on cs-runner-1, after the review fixes; hard links compared too). The exports of both tools were compared entry by entry with `bench/probes/cli-flags/fscompare.py`
+run on a Linux test machine, after the review fixes; hard links compared too). The exports of both tools were compared entry by entry with `bench/probes/cli-flags/fscompare.py`
 (type, mode with special bits, content, link target; not times and owners): 518 of 518 entries equal on the alpine
 fixture, for one platform and for two.
 
@@ -395,7 +395,7 @@ fixture, for one platform and for two.
 
 ### Named build contexts: `--build-context` (D-086; Supported: checked against Docker 29.1.3 / buildx 0.30.1, probe 2026-11-19)
 
-Probe: `bench/probes/cli-flags/probe.sh` T30-T38, run on cs-runner-1 (conformance PASS for every case). On the final code:
+Probe: `bench/probes/cli-flags/probe.sh` T30-T38, run on a Linux test machine (conformance PASS for every case). On the final code:
 run `20261119T042523Z` passes everything except T37, whose first version could not succeed in Docker (that failure showed
 the case rule below); run `20261119T042615Z`, with T37 fixed, passes everything except T36, which hit Docker Hub's
 pull rate limit (T36 passed in the two runs before it). Run `20261119T041757Z` found the `WorkingDir` rule below.
@@ -425,7 +425,7 @@ pull rate limit (T36 passed in the two runs before it). Run `20261119T041757Z` f
 ### Provenance: `--provenance` (D-088; Supported: checked against Docker 29.1.3 / buildx 0.30.1, probe 2026-11-19)
 
 Probe: `bench/probes/cli-flags/probe.sh` T40-T45, results in `bench/probes/cli-flags/results/20261119T123138Z/` (55 of 55,
-run on cs-runner-1, with a local registry and no Docker Hub pulls).
+run on a Linux test machine, with a local registry and no Docker Hub pulls).
 
 - `--provenance`, `--provenance=true` and `--provenance=mode=min` attach an SLSA provenance v1 statement (in-toto
   Statement v1) to every image; `mode=max` also records the build args (`build-arg:K`) and the Dockerfile's digest;

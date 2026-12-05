@@ -20,7 +20,7 @@ import (
 
 // SLSA provenance (--provenance, D-088). The statement has the shape docker
 // buildx 0.30.1 writes (in-toto Statement v1, SLSA provenance v1, measured on
-// cs-runner-1), but its buildType and builder id are ctrsp's own: it never
+// the CI machine), but its buildType and builder id are ctrsp's own: it never
 // claims to be BuildKit. It holds no timestamps and no invocation id, so the
 // same inputs give the same statement and the same index digest (ctrsp's
 // reproducibility claim); buildx records startedOn/finishedOn.
