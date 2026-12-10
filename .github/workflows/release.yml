@@ -45,7 +45,8 @@ jobs:
           git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG" refs/heads/main:refs/remotes/origin/main
           [ "$(git cat-file -t "refs/tags/$TAG")" = tag ] || { echo "::error::$TAG is not an annotated tag"; exit 1; }
           commit=$(git rev-parse "refs/tags/$TAG^{commit}")
-          git rev-list --first-parent origin/main | grep -qx "$commit" || { echo "::error::$TAG is not on main"; exit 1; }
+          # No grep -q: it exits at the first match, git then dies of SIGPIPE and pipefail fails a correct tag (beta.5).
+          git rev-list --first-parent origin/main | grep -x "$commit" >/dev/null || { echo "::error::$TAG is not on main"; exit 1; }
           # The tree must be exactly what the private export's MANIFEST.txt lists (no file added by hand).
           # Content and mode of every file are compared, not only the names. (Signed tags: before production.)
           git show "$commit:MANIFEST.txt" | sed -n '/^---$/,$p' | tail -n +2 | LC_ALL=C sort -k3 > "$RUNNER_TEMP/want.txt"
