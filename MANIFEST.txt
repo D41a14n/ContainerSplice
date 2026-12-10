@@ -1,24 +1,24 @@
 # ContainerSplice public export manifest
-source-commit: f38d58dad03be4e2e65ed619c86e6a948288b9b3
+source-commit: 94f12d809929f309a57e32b64f1c7f1080947f4c
 source-ref: origin/main
 allowlist-sha256: ec88e1d165594caa12cdbde16eab5cf77b0f38e1aa867d39eb6e8fdd25408f5d
 denylist-sha256: 566c386038d52282a9f4d6b530bc9c929316ec9a58ffb62723eebb063f2e6fa6
-files: 452
-bytes: 1373194
+files: 484
+bytes: 1414585
 not-present-at-ref: none
-deny-scan: pass (hard 0, warnings 445)
+deny-scan: pass (hard 0, warnings 451)
 go-checks: pass
 by-top-level:
   (root files)   11
   .github        7
   bench          14
-  cmd            52
+  cmd            53
   docs           4
   internal       140
   release        11
-  site           13
-  testdata       200
-tree-sha256: 8a9b7284fd41f1c874e902ac84135897dfd3a33feff13c14c9f34303250144f2   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+  site           14
+  testdata       230
+tree-sha256: a435f1d70d45cdd840b8bbd39adf5b7a48893a500594ee1c57795bafbe48d09e   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
 61eb8fbe7f1e7c59c8cff660c9cee1a7721f91b2e1807c396ac6160f78e3480b  644  .github/dependabot.yml
@@ -33,30 +33,30 @@ d7c16dbce3770759dcb9b9a99219e11410a60192b2be95cf791637b2d4adee6a  644  .gitignor
 da4254cca9644742b19741d4a8f78005de72f814b974ce9195e2284fe3a83d9e  644  CONTRIBUTING.md
 acf8b052ec7534b8a12d44c957d89ec00055b77d12d3a2638acf1e6a1a04deeb  644  LICENSE
 70404f8b7aa44f6ed5c22bf0bc736b61f3457fc616e0faf31b853629736c67ec  644  NOTICE
-155e877760e29000420b500b453c49aa8255045f6ad6286e4fe3f7ca6344bfde  644  README.md
+4d389a38d8580827d40c6fe27f2b6243d8af113c95394451ac3f02c96b7c7b8e  644  README.md
 125b45e5461a5c83ce9e3380630b627d3b7726b29e23dedc5bf2cbd134d87b0c  644  SECURITY.md
 edb90b6b411a2ef8eabd5a5908be2588810661d8b4c86e004762c02f68603d8a  644  THIRD_PARTY_NOTICES
 26f3a7c91356772f9c8bbfcba4f8ab1d1a21096676db568fe0d72328f40209c7  644  bench/features/README.md
-69ca08b18c334564193ce2c11d5f7689aa1e8fe421a6905d2bdd8e469f82d513  755  bench/features/conformance.py
+47189231dfd8bf6bdf6d640ead8d2334cdaf58dcf296801380e9c2247e6aeba4  755  bench/features/conformance.py
 8fc5db3a388325eade0066171b524d54a468f2015cab61ad7b4e131f63437da5  644  bench/features/pullback.py
 094756e51561a772cd1f319eafcedb5a9ab9aff0fd8c7afb0efdd61dc5f7741d  644  bench/features/reevaluate.py
 7c5f7c9485372bd5e0e6aa310197284661b2e7639a0f0bb28f60d5442b57cb1a  755  bench/features/regcount.py
 3e49755fbc64e3af2f5fbf8e09d03524008484ad1c15cc3e088cfcf35e3945cb  755  bench/features/report.py
 42fcf41d4fe4aff21f2730eb9153e84cf8e8c18fd512b48905e180343f5b92a4  755  bench/features/run-gate.sh
-4f800b9a2476b3a7c663c417a40d4a215d0fa6e24106a96a11447d8f922a2177  755  bench/features/test_conformance.py
+8826f269674860d9d7bc438fe02fca63892c27e4b8a7eb18eb81046fc357bc83  755  bench/features/test_conformance.py
 089e9e2af56473f1794f7049d41893cb5acf4b6e9f81193fcbdb44ad1fa514d6  755  bench/features/test_harness.py
 70f317b490a4e84f73db19c9cbb560d1b556056412258dc005439f335ed5dba7  644  bench/scenarios/gen-context.sh
 fd3c3a432ca8cab41cd4991b32085cc9fba9ccd1821a81826dd85f31745a698a  644  bench/scenarios/s1/Dockerfile
 f22394504e9b4e2744400f15d16e1efc4db677848a0ceb02f8ec25734547f53f  644  bench/scenarios/s2/Dockerfile
 7b51d3b630f0bf5c4cf3a8bc001f2ee0cf73818386da2e5ec1b19ce9dc316681  644  bench/scenarios/s3/Dockerfile
 66b62f872ab6487d8fe24aeca48c81085c5ffa7a5708246396ffe637fd93d2ab  644  bench/scenarios/s4/Dockerfile
-e1b28c4b2c5aaea269da98a19dc82cc4fecfe30cac7d9b0d788cb3ead1435e62  644  cmd/ctrsp/add.go
+9b0537654ba56fad5598c63077ec512eee5e668f3149f8468415538fdadfd28a  644  cmd/ctrsp/add.go
 dbde55d3da20f26ed304882441292c93986c213290890ea244491fe47cd7f687  644  cmd/ctrsp/add_test.go
-ed8f20bacadb5e95458b57050cf2b731a7e533d1c37d0bf07337f0aa7e06835d  644  cmd/ctrsp/build.go
+17adcf417bdddad4fe27ce244ca0609d2819260922cc0db3d188365fbedf1932  644  cmd/ctrsp/build.go
 c906e2ec1ea468ab00376a3ae9c2039abfa3b21285bf47b1f49e58c5515462e1  644  cmd/ctrsp/build_test.go
 a68fb60200370fb2bd4177db81859e6ca89cc653a54f9a1dde8146179a99e5ae  644  cmd/ctrsp/buildctx_test.go
 df0f8ce2cefe57ccb039e0a50343738be0a0271be25bfbb02a71b3ea2998745e  644  cmd/ctrsp/cli_test.go
-243143f6b651e32ab584ac46631d62990bca5594ae7531583e6cbe41997c93e0  644  cmd/ctrsp/copy.go
+68830ba838f58550213dffb37b4c60ebd58dceb08ad21d1dba67f37ec272b228  644  cmd/ctrsp/copy.go
 aac48a9453a93bd8545fd6ad5d9a0ad4719b7db9a19f8e780861b68fcc696722  644  cmd/ctrsp/copy_security_test.go
 ac9bdc179e1e42aac470b70b800d0acbbeaa91e1c7503c17f65b7308684c992e  644  cmd/ctrsp/copy_test.go
 bb0a4eaf821ec405e7bb5031bad3f67971e63b0d6a73f2cf51624ca33285881e  644  cmd/ctrsp/copyfromimage_test.go
@@ -66,7 +66,7 @@ be6dcb2790ce1a3bf01374cfccce358e7d205286c7ae11d7e3bde6d72f68e8c3  644  cmd/ctrsp
 91e17d9e9c21f5a5fc28a73e0a4beee25d0704bd81f96a547a091f5753506032  644  cmd/ctrsp/fetchcache_test.go
 1134e363a4521bfc25e4cb1faef1f83e97b4045094d6fd2fc74a24f8c7ca4368  644  cmd/ctrsp/flags_test.go
 2782cdd5e5de7f788808cc6540fea1335c227d0153dcbde03d4fc48f3289e1d7  644  cmd/ctrsp/gate3_test.go
-6c61deea52aa2fa4576f86e7a4e6156e56349a0b0c41f99e1fdb8145d7143699  644  cmd/ctrsp/heredoc.go
+5ba65b2ba802f3c29057ea5ec9c329733f7563cebc7e0a2a14fa1a0ed88e221e  644  cmd/ctrsp/heredoc.go
 fc0e3e663a1364706d8a2d75daeaa1cccf20b960658cef5b20dfe05688a18b5e  644  cmd/ctrsp/heredoc_test.go
 d7870a643be75bd6e0e71d449a1e0ee287862c6a2e8388f54db3656fe3e89b0e  644  cmd/ctrsp/ignore_security_test.go
 54b21c5b90e960c0b03cf8ef2810aac5e47b2d35f72b9e8ca6733519998a62e3  644  cmd/ctrsp/layerindex_test.go
@@ -77,13 +77,14 @@ b9f06af562bc8184dcce11d325a7eb178bba4ec3af997b373973686bd3a96731  644  cmd/ctrsp
 1afde08b51d71c7d02ddd6b5a8a095690fac974b947ce48c5470c2ba1cb6603d  644  cmd/ctrsp/modes_fuzz_test.go
 9ba4b9f828edaee875fc1fd872a377bc5d868803f1b5e74fee994b3bd5d713c7  644  cmd/ctrsp/onbuild.go
 2df5f482eb188b7d03b0aa754de8697c50da7732a0348ec499d89719e9e746c9  644  cmd/ctrsp/onbuild_test.go
+1399ba8a40d11a797b8938102694d0c07923aac5499b6969133f7d81b54f2f79  644  cmd/ctrsp/parents_test.go
 f60749044a50a10418e0ca9ea188b77b5850a3f27f8ffa72dc1f52e6585f3e33  644  cmd/ctrsp/platform_test.go
 b1966897ef93e7a5cbda5f7c7718f440a200724069b3f348c6f06c7a0d5e1347  644  cmd/ctrsp/provenance.go
 0f152864b59bb35488f9c3364bd48de49db8858d12ed1ebd8f3eb57ae02a0874  644  cmd/ctrsp/provenance_test.go
 2eef6b8eb3255997ae67839a176b57887dc1859d534a5ae662f6fca53d64e196  644  cmd/ctrsp/registry_test.go
 91611353d125a0927268983b63b0da8da87d885e2d658633a54fcaff2ea42a65  644  cmd/ctrsp/result.go
 bf7c49f1f3542ae55a54d4cecb412ceb31bef6b978e05b98ecf258d208ea5bc8  644  cmd/ctrsp/stagepush_test.go
-616602715c5a657ec34c971d976a25a7f237c9e6867903d535b5e937330afed7  644  cmd/ctrsp/stages.go
+87a194c4f490af62f29aa561410fda32b8df0efa02fea78e8f5fa621edcbc18f  644  cmd/ctrsp/stages.go
 f4330329d6335169316b4bb797674c2bee2af930b41e478e6e32dd35af812d74  644  cmd/ctrsp/stages_test.go
 f2bb1395d3d7febe4872c3ce84eb2fb6392f7e14dbd3be508ca8bd26f77476a1  644  cmd/ctrsp/telemetry.go
 4725800847e06de554fdc4a530fac5202833959840fa3a8e6ad0d1ac799c8c33  644  cmd/ctrsp/telemetry_test.go
@@ -103,8 +104,8 @@ fd2225bf888213f3a97b3bf9a4fb0690d54ce7e58149317c15ea98720bb3a87a  644  cmd/ctrsp
 7449c15049cbf318b8d694a7bbe2a660ad50c2cc182c7a53c528e2e164cb89c9  644  cmd/ctrsp/warn_test.go
 fbd86668f341e2de8d6d7770caf7668ca41cb38f6e455c76f40960ba820c5d46  644  cmd/ctrsp/wire_test.go
 b1eaa97da1316bbbfdfe5bbadf7bca68dc3538f5a00643f39fb8ef18543fc6cd  644  docs/FEATURE-GATE.md
-f91487044b218ddbc9c803d7c907ff45f9a0c5715c971db3d7ce3b6e452e75f1  644  docs/ONBUILD.md
-fcba0bc61a75c1fb31d0f674af1a3f73d9796297038cb9cf04314b8f70b31538  644  docs/language.md
+935b8de3ab61a27c364998bac97bccfb0f5d04882c8ef8edf7b49e8a0bc03956  644  docs/ONBUILD.md
+90ea4b4c2824d0ed53b93596368d5a0e67f7f2382d741fab7daf842fd93bdbb2  644  docs/language.md
 0aa482a0df6931a8e76be18fd4af6042c402eb7cc8c3bbde88ccbc458690bdbe  644  docs/privacy.md
 4b9c26fdce80cd9f29709536e51194e7a075602335e07e02ec43e3b58a9634c8  644  go.mod
 0f9d3168d08ef48b65c51435127b9a9097ee1195fb870b58945aab90e89d7eb6  644  go.sum
@@ -163,7 +164,7 @@ f471aef26db2888cf6abbedbe7bc9f808fa937e2c96ecd985a14a7147cac818c  644  internal/
 dfb50affdee06be2174e3de8d69db1536681b86a0c7df81a678ecc46b46d2604  644  internal/image/autoinspect_test.go
 d575de5e30b3279b7e457b773bfd385349d2841fc7976b7b28a6cda00e35c75f  644  internal/image/bench_inspect_test.go
 2c843a8801b028fea6fdc4541dae0e97b12a73f31a5492236299b67e9406b262  644  internal/image/bench_test.go
-435e1403fb9d7bed40b0d8bd8eff149e55402f526c8cc8120d1cf0c4ee4326ae  644  internal/image/copyfrom.go
+9a243d26bdb0b1b0df180e37eef930cfc5a5325414ae19ee66085ae3a2c28176  644  internal/image/copyfrom.go
 077a6af7dc6c1e4a47b02fb28e2f7546dbcc8ac8a9832f53feea7cce19f32c2d  644  internal/image/copyfrom_fuzz_test.go
 122818d0042c4efd38402dbb6fa6bce991c4bc63b304233be64774a481bb530a  644  internal/image/copyfrom_test.go
 aa7cfb624b63772f5a34eb386dd312e87cd65de5207902d15880aa6c06f54266  644  internal/image/export.go
@@ -175,15 +176,15 @@ f1e752018c73e2c00f31b1a9e133a2292f37378b26383ff51a600a2ab368400c  644  internal/
 f1cded2ce6d60e50c74d46e38acf3fb9248a441d9296f4a20c3d21199e0d725a  644  internal/image/image_test.go
 180d891b83b4595c48604422f3fa93a9d9f73317a95867fef6345f1a7d36a8cb  644  internal/image/index.go
 514bbb84f3923e6f0d07e6fbe45c68123b1636a61bda7fb820bd181b2bcac6aa  644  internal/image/inspect_test.go
-86e010257c105a5a75057d4259d36e002e924ceabbf8738fe3a1453b7077e9f7  644  internal/image/layer.go
+8b357b3de9c0ff7ec71cf975f8309fa7ee87ca88464d852a7b8e76517e1365d1  644  internal/image/layer.go
 ff2ab92e655076ea2da0c1537046ad4a97f8443d3798ea894a238d44abceaee0  644  internal/image/layer_fuzz_test.go
 ad899876b9a8e39b4120bf1cd2f4f37890e40a2fd474996c83eeed632e9da2a7  644  internal/image/layer_security_test.go
 040d9c58524a82c47c861b85efce39078547891b4fd4a7bc9f784955c357773f  644  internal/image/layer_test.go
 176be4eb18194f694bde070ca22ac958aa7c778203cd716c5fffe86367e132ee  644  internal/image/layerindex.go
 a3c5e864c9737c97e54ea1f928eef6a94558c91886e972593c3fd01bfb52b9b0  644  internal/image/layerindex_test.go
-c7ff160d2594e994bf9c6d31c51d2db1435efbfc4afcbe595a6507e60d8cbc9d  644  internal/image/modes.go
+68bbf88cd0a79891d80704be9ab3220593b4f6a43d18b1114ed7a802a3b2f5bc  644  internal/image/modes.go
 df0d9545c64507a6f680a633bd0c1f82a1b82519c9fdc4adf0001cb9ba803352  644  internal/image/modes_fuzz_test.go
-0fa7c13a572d54bc7ea651ba389192ef7959ef7e161cededba273abedcca76c2  644  internal/image/mutate.go
+6bae0d6f35af09e1bfca4deae03d24d91e9fd08331d97698877c295f99c0d02d  644  internal/image/mutate.go
 81138e4d5e4db4bd784a830ff36e08fea5f0deff79126207671683bead099d0f  644  internal/image/open.go
 f1ab0e9b5924112f304a4cbd13c2e9fe2e41857f999f990cfb06559eeb513f3c  644  internal/image/release.go
 e78e196f537ef61202e8b592712525c4002595f88d20ae1ba704a52c79e762fb  644  internal/image/scan_fuzz_test.go
@@ -260,18 +261,19 @@ c47fcf7915725bb90cc26754d54055f722677d39c9c3fc5a016515431ebcaad3  755  release/l
 9e036ea01c8da4a149859f20ed1a7c87e9386d7c1e3748342e4f9044b409d99f  755  release/linux/publish-rpm.sh
 f285b3b82e4ac8c5a94f8de88167b9cd9b5d3ae8c6744353d5af425154e1cde4  644  release/windows/ctrsp-setup.ps1
 c1b52765b248f8b3f7c49b0df6fa1ece25e7b06b1e242be0db09d13be112f588  644  site/.gitignore
-184d3db77d61de194eea3e5fb0830d06db7eaa50ea10275d215dfd62d2803881  644  site/build.py
-9d72994871336ad6c08f6969a93bb35962a9b3c4e4930d741a84409bb40c0a35  644  site/check.py
+63e1a87518dc2da6cebd1f65426d64221b9b4e9281396edd5d5baac9770efd03  644  site/blog/dockerfile-without-daemon.md
+edc9912d3d8e64f2664820051ce06b256bf3d9e589435fbd9a1ab5640cadb5b2  644  site/build.py
+2346da4ac9959ae6afdb81a3bc9714ec99ff7d7d457b86649ff46575567b51ae  644  site/check.py
 d8589b7dbbe76c8d54e1853d8d7bf01f64bc12acc5535803c873e09ac302fc66  644  site/pages/404.html
-cd8fc7b0e0d6ba7163f9ba2286d849f6575d1fe2e4ec43da9d6d763e63d5cf98  644  site/pages/index.html
-3ed9a72e4c6d2b045bfad47e4915c76c69edfd21aa629a8c18db5f90efab2184  644  site/pages/install.html
+8911a7f03d25221ff30cb517e4694fc69507793df8adc7fd6ec348eed9b47660  644  site/pages/index.html
+872572fc6eb40020bc7ddd8b1b5226647a32d10f43c679f894c23b3b88aadc1f  644  site/pages/install.html
 bec0025fb58a3db1691dded1798b8fb9e0f615ddcb2ea19b4e370af052f25786  644  site/pages/never.html
 c7f414aa7248f9e8c4034bd1dc84db983a3cc13e57a3ed9a1db1849c66a0fdd0  644  site/pages/privacy.html
-04c392fafacd5919045000dfeb061f59e21948c413b284afd51f020e88248744  644  site/pages/safety.html
+8b2ac773cdfcae3de1af5b2b019d298b838b677994bd8b5cc52f0dbe1a5662c1  644  site/pages/safety.html
 0baa799ddaad765527128610ab7e868f271efced08a066399692664ef9fcd380  644  site/pages/verify.html
 16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95  644  site/static/robots.txt
 aec73a24f6260a856ad4f873eadbabfc6ba1e842a1e66ab827eafe8d041779d0  644  site/static/style.css
-aebcb69e922952bd9e80a9ac79f8841dbf04b4c50571e14a20b6b3940d75b63b  644  site/test_site.py
+dd3f2c859ed1438e2bba461eb6d93e878c9f72251103066634eec132b3e02b39  644  site/test_site.py
 a79691a93b46e49ce460c26ef22afcc03d6eca1e63bf2edbc20e96159510f6c9  644  testdata/dockerfile/.gitattributes
 fda52a296b896f51608b8b01461f316989ba16c201d06378f59e8a6581dfe494  644  testdata/dockerfile/add-url.Dockerfile
 eb5e778151941b3119c953421da888e6bd01f90b29ccca4a0f108cee8e36a188  644  testdata/dockerfile/bad-flag.Dockerfile
@@ -397,11 +399,32 @@ d98e68785172503632f5049ac1bc52e3dd0b2d9d51592ebdeb23702aea87a517  644  testdata/
 c788e3ded13225b612831e5e8f468c65bd4f65934c87c98257fb08fa47fcaeec  644  testdata/features/copy-large-context/FEATURE.md
 0942acb0c27e55c587d9eaa997458fa000dd4552dd767ba6dc6f69deaef5f1de  644  testdata/features/copy-large-context/crane.txt
 fbb9721da12d32c91aa99b1ac58452b9efecb251ef3a3ba331730a5f59c78589  755  testdata/features/copy-large-context/gen.sh
+73ee30bab309c488acc971735b044c6bd83774f1c85ae4b6cbd2f5c00fb0afeb  644  testdata/features/copy-link/Dockerfile
+82d79b91d9245a2a9f302a75d1b85fb9be69d2b6c21acafbcd095c8440175977  644  testdata/features/copy-link/FEATURE.md
+87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7  644  testdata/features/copy-link/ctx/a.txt
+0263829989b6fd954f72baaf2fc64bc2e2f01d692d4de72986ea808f6e99813f  644  testdata/features/copy-link/ctx/d/b.txt
+a3a5e715f0cc574a73c3f9bebb6bc24f32ffd5b67b387244c2c909da779a1478  644  testdata/features/copy-link/ctx/d/sub/c.txt
+a095fb4c032f834870b07290333c1342915c3b0d10f0f90043bb0983d32f7fa4  644  testdata/features/copy-link/gen.sh
 df8feec8a1b6f62b9e4fc09f3320e22f60d0ee3ba0711ce01cb137e197b9d31c  644  testdata/features/copy-multi-source/Dockerfile
 7896317fef0ba4c768eb6e1cb889d57296803f24cf131196a057d86b92a8b11c  644  testdata/features/copy-multi-source/FEATURE.md
 87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7  644  testdata/features/copy-multi-source/ctx/a.txt
 0263829989b6fd954f72baaf2fc64bc2e2f01d692d4de72986ea808f6e99813f  644  testdata/features/copy-multi-source/ctx/b.txt
 8d74beec1be996322ad76813bafb92d40839895d6dd7ee808b17ca201eac98be  644  testdata/features/copy-multi-source/ctx/d/d.txt
+6da0a94efa36c0a299a4e5466d59d4cd0079594cbe2b2dc5e10c1de79b7468a8  644  testdata/features/copy-parents-base-dir/Dockerfile
+371e6effeeba72a6e316e81e97d6e4041cb37f1c78c13fb0a1ae414dccaf7dab  644  testdata/features/copy-parents-base-dir/FEATURE.md
+40ac730b26f0a164a78eff3478a4e8ef0f1e48470e84535d7987fe3483588ce5  644  testdata/features/copy-parents-base-dir/ctx/etc/app/conf
+29c790ae9bc74d51f3fa1b3bacbe4d0f30ad4a66f30225953d51c8fa2820317b  644  testdata/features/copy-parents-base-dir/gen.sh
+55bb8f8f9224bace1a8ccd0482181034f48bcb183074d4af410fc2cd638481ac  644  testdata/features/copy-parents/Dockerfile
+8828eae6d38afab00f6b7a264186c502fe4b6e40e2521d895cdb10c5ec7817cd  644  testdata/features/copy-parents/FEATURE.md
+c0ab0a0de9724a4fbf0b3a4cd23b6a347bbd29703ff1c3379d0710d3fe6a754e  644  testdata/features/copy-parents/ctx/.dockerignore
+d690916cdea320e620748799a2051a0f4e07d6d0c3e2bc199ea3c69e0c0b5e4f  644  testdata/features/copy-parents/ctx/a/b/c/f1.txt
+b9a294f298d0ed2b65ca4488a42b473ff5f75d0b9843cbea84e1b472f9a514d1  644  testdata/features/copy-parents/ctx/a/b/c/f2.txt
+768c71d785bf6bbbf8c4d6af6582041f2659027140a962cd0c55b11eddfd5e3d  644  testdata/features/copy-parents/ctx/a/b/g.txt
+355f3c228007ad997a7fa03ea7b42d8f6f49b93f9aed41bbba87e2ddb6580b4e  644  testdata/features/copy-parents/ctx/a/b/skip.txt
+092fcfbbcfca3b5be7ae1b5e58538e92c35ab273ae13664fed0d67484c8e78a6  644  testdata/features/copy-parents/ctx/p/s/f
+768c71d785bf6bbbf8c4d6af6582041f2659027140a962cd0c55b11eddfd5e3d  644  testdata/features/copy-parents/ctx/q/s/g
+91ee5e9f42ba3d34e414443b36a27b797a56a47aad6bb1e4c1769e69c77ce0ca  644  testdata/features/copy-parents/ctx/x/y/h.txt
+f5e68c2cb4211db2d5ebe343e6b903922954a6bdd87c649db8fbe87d2c8c6b95  644  testdata/features/copy-parents/gen.sh
 2bbc72c7361c310a5c7d8f271fd5e8c7f5af209ce73012f4fc5444a892907293  644  testdata/features/copy-preserve-mode/Dockerfile
 18e9d6dc08928be0d98dfc0e52eaf05e9dbd96c776774222774aad9b90b5779e  644  testdata/features/copy-preserve-mode/FEATURE.md
 19732980d68fbd00358a0a4d98246c960400b87e4fa2a2e155db98be2b42ed6c  644  testdata/features/copy-preserve-mode/ctx/private/key
@@ -430,6 +453,9 @@ a56acf80bf2d726accdd95ff1ea450b017938094e4e8a316d0958c37a22b52a6  644  testdata/
 42fadbe49b59843247d1c726c04fc0b8bb8cca268e5f254b475b81cda86b7275  644  testdata/features/env-base-no-path/FEATURE.md
 d4e8435dc746a307b45e5d4b4ae5c0aca9bd5a55da7f2d1d9169d2e256a3dc46  644  testdata/features/env-label-user/Dockerfile
 fd7b0decb308bab3bbb5f768099bdbb2bce04af0d88416fec0853f520c3a7621  644  testdata/features/env-label-user/FEATURE.md
+995e0d3586c203e38985b8f0234b3331de9c698f5dce0e718465734c306e35a9  644  testdata/features/escape-directive/Dockerfile
+2d2643c777dff2edc846c103f473756aa2020c68b7c88211209ea21f38b2a659  644  testdata/features/escape-directive/FEATURE.md
+87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7  644  testdata/features/escape-directive/ctx/a.txt
 5a8e383698eea06ddf1f9745347b29610a36bce555f283e693dc3004ac31817b  644  testdata/features/expose-volume-stopsignal/Dockerfile
 40d230edd6e2d848aa5017ed8e5d434937655509a6864153300481f9eecc5181  644  testdata/features/expose-volume-stopsignal/FEATURE.md
 412f34d4143a871a81ca0172b3bcea1052c76c205ce8d0d451de52d52c7b83a8  644  testdata/features/from-scratch/Dockerfile
@@ -437,6 +463,9 @@ fd7b0decb308bab3bbb5f768099bdbb2bce04af0d88416fec0853f520c3a7621  644  testdata/
 5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  644  testdata/features/from-scratch/ctx/hello.txt
 1bf76ebb68293ce5a9563c49e86b5e12db6fa6b28590a5f323b30f6729c73731  644  testdata/features/healthcheck/Dockerfile
 db66c2b3918fdebdd86c99bcb0c44a911979753bdeeaa291a1cbf389eb693c1d  644  testdata/features/healthcheck/FEATURE.md
+f3dbe8b9e0dc1883411697e4f0623409ed39918c8ba3de1dd26325929e58a805  644  testdata/features/maintainer/Dockerfile
+3ea24271952f16e0fa86c86a876708bfcebb6b788549e09bb25b9e73d76a46e7  644  testdata/features/maintainer/FEATURE.md
+98ea6e4f216f2fb4b69fff9b3a44842c38686ca685f3f55dc48c5d3fb1107be4  644  testdata/features/maintainer/ctx/a.txt
 a684511af0a1bff1712fa22c1fa7b170a5d83351752e5fa0d82d44b42cfbb840  644  testdata/features/multistage-copy-from/Dockerfile
 5279efd97919a8c2c3d72cd93469f840716bd1fbedac3449a8f58829bac1d466  644  testdata/features/multistage-copy-from/FEATURE.md
 d5c5f09b69f25bf5059606bc891a4bdaac96e4ba058fc001cab9a8a4b9ee7c39  644  testdata/features/multistage-copy-from/ctx/app/conf/app.conf
@@ -455,6 +484,9 @@ a84742a64b144383bf893d353646ea97523e9091ac8b46036b89db1c6502a533  644  testdata/
 97e65f9e3f7eb2a22766d8125efc36d0bc7f99425030a17dcab388a5ed8c9996  644  testdata/features/stage-as-base/FEATURE.md
 ef26e60cbbf797c4bbbcc34fcb53f9afba1d0a658f33a915c6bb96ef03c93db6  644  testdata/features/stage-as-base/ctx/conf/app.conf
 5717e7c840171019a4eeab5b79a7f894a4986eaff93d04ec5b12c9a189f594bf  644  testdata/features/stage-as-base/ctx/version.txt
+344e5d7c757485266bf069e0b42278a2f1adbd93cb78bc55bd0c90e05805d691  644  testdata/features/syntax-directive/Dockerfile
+e56934119b3864ee66a0769c1f4047cbd60cc0b4c0363e517e4c8176eb81a1e1  644  testdata/features/syntax-directive/FEATURE.md
+87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7  644  testdata/features/syntax-directive/ctx/a.txt
 981ba3960c32c3d453905a848bf17fbd36ed6dcfd302e22269121368dfdd0c6b  644  testdata/features/workdir-creates-dir/Dockerfile
 0a96405a0289de7a7a2d0be767005975a0ff13badae554b28fb83d548b58c17b  644  testdata/features/workdir-creates-dir/FEATURE.md
 5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  644  testdata/features/workdir-creates-dir/ctx/hello.txt

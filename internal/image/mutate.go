@@ -26,6 +26,7 @@ type ConfigChange struct {
 	ClearEntrypoint bool     // unset the base entrypoint (when Entrypoint is empty)
 	ClearCmd        bool     // unset the base cmd (when Cmd is empty)
 	OnBuild         []string // append newly authored downstream triggers (never executed here)
+	Author          string   // MAINTAINER: the config's top-level "author"
 }
 
 // Mutate returns img with the config changes applied. Layers are unchanged.
@@ -97,6 +98,9 @@ func Mutate(img v1.Image, c ConfigChange) (v1.Image, error) {
 	}
 	if len(c.OnBuild) > 0 {
 		cfg.OnBuild = append(cfg.OnBuild, c.OnBuild...)
+	}
+	if c.Author != "" {
+		cf.Author = c.Author
 	}
 	cf.Config = cfg
 	return mutate.ConfigFile(img, cf)

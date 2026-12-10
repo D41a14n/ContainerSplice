@@ -13,9 +13,10 @@ A feature marked **Experimental** has not passed the gate yet. The gate compares
 `docker buildx` (same Dockerfile, same base, image contents compared) and times both builds; a feature leaves Experimental
 only when it passes. See [the gate](FEATURE-GATE.md). In the gate run of 2026-12-03 (D-096) every feature that has a
 gate fixture passed: the image of each fixture matches `docker buildx` 0.30.1, for the first build on a machine as well as
-for a later one. A few things have no gate fixture yet and are not covered by that statement: `MAINTAINER`, the
-`# escape=` and `# syntax=` directives, `COPY --parents` and `COPY --link`; multi-platform builds are checked by their own
-probe (see "Multi-platform builds" below). Three gated fixtures pass with a known, documented difference from Docker;
+for a later one. `MAINTAINER`, the `# escape=` and `# syntax=` directives, `COPY --parents` and `COPY --link` passed their own gate run on
+2026-12-08 (fixtures `maintainer`, `escape-directive`, `syntax-directive`, `copy-parents`, `copy-parents-base-dir`, `copy-link`;
+`bench/features/results/2026-12-08-2/`), on the same terms. Multi-platform builds are checked by
+their own probe (see "Multi-platform builds" below). Three gated fixtures pass with a known, documented difference from Docker;
 other deliberate differences are described in the sections below:
 
 - **KD-017** (`ADD` of a local archive, intentional): setuid, setgid and sticky bits of entries extracted from an archive
@@ -33,7 +34,7 @@ other deliberate differences are described in the sections below:
 |---|---|---|
 | `FROM image[@sha256:...]`, `FROM scratch`, `FROM stage` | Supported v1 | `--platform=` (and `ctrsp build --platform a,b`, D-064), `AS name`, variables from pre-FROM `ARG` are expanded. `--strict` (`Options.Strict`) requires external images to be digest-pinned. |
 | Multi-stage builds | Supported v1 (gated 2026-12-03, D-096) | Stage names are case-insensitive; duplicates are an error. `ENV` is inherited when a stage uses an earlier stage as base; `ARG` is not (as in Docker). |
-| `COPY src... dest` (build context) | Supported v1 | `--chown`, `--chmod`, `--link`, `--parents`, `--exclude` (`--exclude` gated 2026-12-03, D-096); heredoc sources (`COPY <<EOF /path`). |
+| `COPY src... dest` (build context) | Supported v1 | `--chown`, `--chmod`, `--link`, `--parents`, `--exclude` (`--exclude` gated 2026-12-03, D-096; `--link` and `--parents` gated 2026-12-08); heredoc sources (`COPY <<EOF /path`). |
 | `COPY --from=<stage name or index>` | Supported v1 (gated 2026-12-03, D-096) | Must name an *earlier* stage. See "Multi-stage in `ctrsp build`" below. |
 | `COPY --from=<external image>` | Supported v1 (gate PASS: `bench/features/results/2026-11-19-copy-from-image/`; D-090) | Reads the image's merged filesystem for the target platform (as BuildKit; each platform of a multi-platform build reads its own), as for a stage. A value that looks like a path (`/...`, `./...`) is refused (use `--build-context NAME=oci-layout://DIR`), and so is `--from=scratch`. As for `FROM`, a bare name that is also an OCI layout directory in the working directory (`tools/` holding an `index.json`) is read from that directory, not from the registry (follow-up: registry only for `COPY --from`). `--parents`/`--exclude` with `--from` are refused, as before. `--strict` requires a digest. A name that matches a stage defined later is an error, as in BuildKit. |
 | `ADD` local sources | Supported v1 (gated 2026-12-03, D-096; known difference KD-017, see below) | Files, directories and wildcards behave like `COPY`; a local tar archive (plain, gzip, bzip2, xz, recognised by content) is extracted into the destination directory. See "ADD in `ctrsp build`" below. |
@@ -41,11 +42,11 @@ other deliberate differences are described in the sections below:
 | `WORKDIR`, `ENV`, `LABEL`, `USER`, `EXPOSE`, `VOLUME`, `STOPSIGNAL` | Supported v1 | Variables expanded with ARG and ENV (ENV wins). |
 | `ENTRYPOINT`, `CMD` | Supported v1 | Exec and shell form; shell form is recorded (`Shell: true`), never executed. Not variable-expanded at build time (Docker leaves this to the runtime shell). |
 | `ARG name[=default]` | Supported v1 | Before the first `FROM` (global) and inside stages. `--build-arg` overrides defaults; `ARG x` with no default inherits the global value; predefined `BUILDPLATFORM`, `TARGETPLATFORM`, `TARGETOS`, `TARGETARCH`, `TARGETVARIANT` (+`BUILD*`) are available. Undefined variables expand to empty with a warning. |
-| `SHELL`, `HEALTHCHECK`, `MAINTAINER` | Supported v1 | Metadata only. `MAINTAINER` warns (deprecated). `HEALTHCHECK` is never run. |
+| `SHELL`, `HEALTHCHECK`, `MAINTAINER` | Supported v1 (`MAINTAINER`: gate passed 2026-12-08) | Metadata only. `MAINTAINER` warns (deprecated) and sets the config's `author` field, as Docker does (no label). `HEALTHCHECK` is never run. |
 | `ONBUILD <instruction>` | Supported v1 (gate passed 2026-11-12, D-051; inherited `RUN` triggers are refused or explicitly skipped) | Stores non-RUN triggers. Supported inherited triggers are applied before child instructions; skip modes warn explicitly. See [ONBUILD policy](ONBUILD.md). |
 | `ONBUILD RUN ...` | **Rejected** | Hard error (class `run-not-supported`): the image would run code in every downstream Docker build. The parser option `AllowOnbuildRun` exists for library callers but `ctrsp` does not expose it. |
-| `# escape=` directive | Supported v1 | Applied. |
-| `# syntax=` directive | Supported v1 | Recorded in `Plan.Syntax` with a warning; no external frontend is ever fetched. |
+| `# escape=` directive | Supported v1 (gate passed 2026-12-08) | Applied. |
+| `# syntax=` directive | Supported v1 (gate passed 2026-12-08) | Recorded in `Plan.Syntax` with a warning; no external frontend is ever fetched. |
 | `.dockerignore` | Supported v1 | `ParseIgnore` / `LoadIgnore` use Docker's own pattern matcher; `<Dockerfile>.dockerignore` is preferred over `<context>/.dockerignore`. |
 | `RUN` (any form: shell, exec, heredoc, `--mount`, `--network`, ...) | **Rejected** | See below. |
 | Unknown instructions | **Rejected** | Error names the instruction and a "did you mean" hint when close to a real one. |
@@ -57,12 +58,10 @@ execute them.
 ## What `ctrsp build` executes today
 
 `ctrsp build [flags] [CONTEXT]` (output: `--layout DIR`, `-t REF --push`, `--push=REF` or `-o`; see "Command line" below) builds a Dockerfile of one or more stages: `FROM` (registry, OCI layout,
-`scratch` or an earlier stage), `COPY` and local `ADD` from the build context (literal paths and wildcards; `.dockerignore` applied; numeric `--chown`, octal `--chmod`), and the metadata
-instructions `ENV LABEL USER WORKDIR ENTRYPOINT CMD EXPOSE VOLUME STOPSIGNAL SHELL HEALTHCHECK ARG`. Anything the
-parser accepts but the engine cannot do yet (`COPY --parents`/`--exclude`, wildcards in `COPY --from`,
-
-parser accepts but the engine cannot do yet (`COPY` heredocs/`--parents`, `COPY --exclude` with `--from`, wildcards in `COPY --from`,
-  `MAINTAINER`) fails with an explicit "not wired yet" error; nothing is skipped silently.
+`scratch` or an earlier stage), `COPY` and local `ADD` from the build context (literal paths and wildcards; `.dockerignore` applied; numeric `--chown`, octal `--chmod`, `--parents`, `--link`), and the metadata
+instructions `ENV LABEL USER WORKDIR ENTRYPOINT CMD EXPOSE VOLUME STOPSIGNAL SHELL HEALTHCHECK ARG MAINTAINER`. Anything the
+parser accepts but the engine cannot do yet (`COPY --parents` or `--exclude` together with `--from` or heredoc sources,
+  `COPY --parents` with `--exclude`, wildcards in `COPY --from`) fails with an explicit "not wired yet" error; nothing is skipped silently.
 
 ### Multi-stage in `ctrsp build` (Supported: gate passed 2026-12-03, D-024, D-096)
 
@@ -176,7 +175,7 @@ flags add up, and the build context's `.dockerignore` still applies first. Refus
   (implicit parents, and the destination directory of a directory COPY) get `M & 0777 & ~022` with the special bits dropped, or 0755
   `root:root` (the `--chown` owner) without `--chmod`; the destination directory never takes the source directory's mode (a 0700
   source directory gives a 0755 destination). **Inside** the copied tree, files and subdirectories get exactly `M` (special bits kept,
-  no umask); a single file gets exactly `M`. Existing base directories are never emitted (D-025). Deviation KD-011
+  no umask); a single file gets exactly `M`. Existing base directories are not emitted (D-025), except with `--link` and `--parents` (below). Deviation KD-011
   (intentional): when `M & 0777 & ~022` leaves **no owner bit at all** (for example `--chmod=000`, `0007`, `0070`), the created
   directory (implicit parent or destination) stays `0755`; Docker gives that unusable mode exactly. Everything else, `0644` included,
   follows Docker. `COPY --from` handles directories by the same rule (created destination directory 0755, source owner kept) but this
@@ -187,7 +186,26 @@ flags add up, and the build context's `.dockerignore` still applies first. Refus
   undetectable), so there files are always normalised to 0644/0755, flag or not. **Special bits are cleared** (D-023, KD-007): setuid,
   setgid and sticky bits on context files and directories are NOT copied into the image unless set explicitly with `--chmod`;
   this is a deliberate safety deviation from Docker, which preserves them. `--chown` takes numeric `uid[:gid]` only.
-- **`--link`** is accepted (every COPY already produces an independent layer). `--checksum` is not wired.
+- **`--link`** (Supported: gate passed 2026-12-08; measured on docker buildx 0.30.1, 2026-12-07/08). BuildKit builds a `--link` layer on
+  an empty base, so the layer holds every implicit parent and destination directory (0755, the `--chown` owner) and these **replace
+  the base directories of the same name**: `COPY --link --chown=1000 a.txt /etc/x/a.txt` makes the image's `/etc` owned by 1000.
+  ctrsp does the same, for COPY from the build context, a directory context, a stage or an image, heredoc sources and `ADD` (files
+  and archives; an implicit directory inside an archive stays root:root). With `--chmod`, Docker's result is that of a plain COPY,
+  and so is ctrsp's. **The base is not checked** for such a layer, as in Docker:
+  `COPY --link a.txt /etc` replaces the directory `/etc` with a file, and a destination below a base symlink (`/var/run/x`) replaces
+  the symlink with a directory; without `--link` both stop the build. The gate fixture `copy-link` covers COPY from the build context and from a stage, a heredoc and an `ADD`
+  archive; COPY from a directory context or an external image and `ADD` of a file were compared with Docker by hand (probes d1, i1,
+  a1, 2026-12-08), not in the gate. `--checksum` is not wired.
+- **`--parents`** (Supported: gate passed 2026-12-08; measured on docker buildx 0.30.1, 2026-12-07). Each source keeps its path in the
+  build context below the destination (`COPY --parents a/b/f.txt /out/` gives `/out/a/b/f.txt`); with a `/./` pivot only the part
+  after it is kept (`./a/./b/f.txt` gives `/out/b/f.txt`; with two markers Docker pivots on the first). The destination is always a directory, with or without a trailing slash.
+  The copied parent directories (and a copied directory itself) take the **context directory's mode**, or exactly the `--chmod`
+  value, and the `--chown` owner; the destination directory follows the usual rule for created directories. **Trap, as in Docker:**
+  a copied parent replaces the base directory of the same name, so `COPY --parents etc/app/conf /` with a 0700 `etc` in the
+  context makes the image's `/etc` 0700. A parent shared by several sources takes the attributes of the last one. Wildcards,
+  several sources and `.dockerignore` work as for COPY. Refused: a source that keeps no path (`.` or `a/./`, refused by Docker
+  too), wildcards before a `/./` pivot, `--parents` with `--exclude`, `--from` or heredoc sources. KD-011 applies to the destination
+  directory.
 - **`WORKDIR`** (Supported: gate passed 2026-12-03, D-025, D-096) sets the image config and creates the directory like Docker: a layer with the
   directory and any missing parents as `root:root 0755`, only if the directory does not already exist in the base (an existing
   directory is never touched and no layer is added). If a `USER` is set, Docker/BuildKit may own the new directory by that user;
@@ -222,12 +240,14 @@ flags add up, and the build context's `.dockerignore` still applies first. Refus
   Docker-identical directory entries: WORKDIR directories and implicit parent directories are then not emitted over a real base
   (the runtime creates missing parents as `root:root 0755`; KD-002, now only under this flag), and one note per build says so.
   `--inspect-base` and `--no-inspect-base` exclude each other.
-- **Created directories with `--chown`/`--chmod` (D-036, D-027).** Docker applies the owner and the `--chmod` mask to the directories a COPY/ADD/heredoc creates above its content. With the default inspection (D-048) ctrsp knows which directories exist: existing ones are left alone, absent ones are created with the owner and mode Docker gives them. Directories created by earlier steps of the same stage (WORKDIR, parents of an earlier COPY) count as existing and are never re-emitted. `ADD --chown` of an archive is covered too. `--no-inspect-base` opts out: such directories are then `root:root 0755`, and a note says so for every step that loses an owner or mode this way.
+- **Created directories with `--chown`/`--chmod` (D-036, D-027).** Docker applies the owner and the `--chmod` mask to the directories a COPY/ADD/heredoc creates above its content. With the default inspection (D-048) ctrsp knows which directories exist: existing ones are left alone (except with `--link` without `--chmod`, and the directories `--parents` copies), absent ones are created with the owner and mode Docker gives them. Directories created by earlier steps of the same stage (WORKDIR, parents of an earlier COPY) count as existing and are never re-emitted. `ADD --chown` of an archive is covered too. `--no-inspect-base` opts out: such directories are then `root:root 0755`, and a note says so for every step that loses an owner or mode this way.
 - **Directory entries** (D-021, D-025). Missing parent directories of copied files, and the destination directory of a directory
   source, are emitted (parents `root:root 0755`, destination with the source directory's mode and owner or `--chown`/`--chmod`)
   exactly when they are absent in the base; an existing base directory's metadata is never overwritten. A file whose destination
   is an existing base directory, or any path below a base file or symlink, fails loudly. Subdirectories of a copied tree are
-  emitted with their source metadata even if the base already has them. Over `scratch` nothing is looked up.
+  emitted with their source metadata even if the base already has them. Over `scratch` nothing is looked up. **Exceptions, as in
+  Docker (see `--link` and `--parents` above):** a `--link` layer without `--chmod` does not look at the base, so it replaces
+  existing directories and neither check applies; the directories that `--parents` copies replace base directories of the same name.
 - **`FROM scratch`** (D-025) writes `os`/`architecture` (default `linux/amd64`, or `--platform`), `WorkingDir` `/` and
   `PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin` into the config, as Docker does (to be confirmed by the gate).
 - **Media types.** A new layer (context COPY, `COPY --from`, WORKDIR) uses OCI media types over an OCI base and Docker types
@@ -328,7 +348,7 @@ T15/T16 as FAIL.
 `ctrsp login REGISTRY -u USER --password-stdin` checks the user name and the password (read from stdin, never from the
 command line, never printed) against the registry and saves them exactly as `docker login` does: in
 `$DOCKER_CONFIG/config.json` (default `~/.docker/config.json`, mode 0600), or in the credential helper named there
-(`credsStore`, `credHelpers`). The file is byte-identical to the one `docker login` writes, so ctrsp, `docker`,
+(`credsStore`, `credHelpers`). The file has the same format as the one `docker login` writes, so ctrsp, `docker`,
 `buildx` and `crane` share logins in both directions. Nothing is saved when the registry rejects the login (exit 1).
 `ctrsp logout REGISTRY` removes the login. Docker Hub (`docker.io`, `index.docker.io`, `registry-1.docker.io`) is saved
 under the same key as docker uses for it (the `index.docker.io` v1 address). ctrsp has no account of its own and no browser or SSO login; an

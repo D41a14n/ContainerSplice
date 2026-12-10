@@ -262,5 +262,67 @@ class CheckTests(Tmp):
         self.assertEqual(check.main([]), 0)  # builds from the sources and checks
 
 
+class BlogTests(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.saved = build.BLOG_DIR
+        build.BLOG_DIR = self.dir
+
+    def tearDown(self):
+        build.BLOG_DIR = self.saved
+        shutil.rmtree(self.dir)
+
+    def post(self, name, status="published", date="2026-12-08", body="# T\n\nSee [verify](verify.html).\n"):
+        (self.dir / name).write_text("---\ntitle: T %s\ndescription: D\ndate: %s\nstatus: %s\n---\n\n%s" % (
+            name, date, status, body), encoding="utf-8")
+
+    def test_published_posts_are_built_newest_first_and_drafts_skipped(self):
+        self.post("a.md", date="2026-01-01")
+        self.post("b.md", date="2026-02-01")
+        self.post("c.md", status="draft")
+        posts = build.read_posts()
+        self.assertEqual([p["slug"] for p in posts], ["blog-b", "blog-a"])
+
+    def test_links_and_images_only_in_posts(self):
+        self.assertEqual(build.inline("[x](y.html)"), "[x](y.html)")
+        self.assertEqual(build.inline("[x](y.html) ![a](b.gif)", links=True),
+                         '<a href="y.html">x</a> <img src="b.gif" alt="a" loading="lazy">')
+        self.assertEqual(build.inline("`[x](y)`", links=True), "<code>[x](y)</code>")
+
+    def test_no_posts_no_blog_page_or_nav(self):
+        out = Path(tempfile.mkdtemp())
+        try:
+            build.build(out)
+            self.assertFalse((out / "blog.html").exists())
+            self.assertNotIn('href="blog.html"', (out / "index.html").read_text(encoding="utf-8"))
+        finally:
+            shutil.rmtree(out)
+
+    def test_blog_builds_and_checks_clean(self):
+        self.post("hello.md")
+        out = Path(tempfile.mkdtemp())
+        try:
+            build.build(out)
+            self.assertIn('href="blog.html"', (out / "index.html").read_text(encoding="utf-8"))
+            self.assertIn('<a href="verify.html">verify</a>', (out / "blog-hello.html").read_text(encoding="utf-8"))
+            errors, _, _ = check.check_dir(out)
+            self.assertEqual(errors, [])
+        finally:
+            shutil.rmtree(out)
+
+    def test_link_target_with_parentheses(self):
+        self.assertEqual(build.inline("[x](a(b).html)", links=True), '<a href="a(b).html">x</a>')
+
+    def test_post_without_heading_fails(self):
+        self.post("x.md", body="no heading\n")
+        with self.assertRaises(SystemExit):
+            build.read_posts()
+
+    def test_missing_front_matter_fails(self):
+        (self.dir / "x.md").write_text("# no front matter\n", encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            build.read_posts()
+
+
 if __name__ == "__main__":
     unittest.main()

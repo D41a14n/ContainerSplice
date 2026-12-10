@@ -153,6 +153,11 @@ class Conformance(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("config.Cmd", self.keys(res))
 
+    def test_author_is_compared(self):  # MAINTAINER sets the top-level config "author"
+        d = {"architecture": "amd64", "os": "linux", "author": "Jane", "config": {}}
+        self.assertNotEqual(C.config_view(d), C.config_view(dict(d, author="John")))
+        self.assertEqual(C.config_view(dict(d, author="")), C.config_view({k: v for k, v in d.items() if k != "author"}))
+
     def test_empty_values_are_equal(self):
         code, res = self.run_pair([BASE, app()], [BASE, app()], dcfg={"Env": ["A=1"], "Cmd": ["/bin/true"], "Labels": {}},
                                   ccfg={"Env": ["A=1"], "Cmd": ["/bin/true"], "Volumes": None})

@@ -47,6 +47,16 @@ type FileSpec struct {
 	// because it must not touch a directory that already exists in the base. If
 	// nothing remains to add, AppendFiles returns the base unchanged.
 	Mkdir bool
+	// Replace, with Mkdir, emits the directory even when it already exists in
+	// the base, replacing its mode and owner (COPY --parents copies the context's
+	// parent directories this way, as Docker does). It needs no InspectBase;
+	// with InspectBase a file or symlink in the base at that path still fails,
+	// without it (--no-inspect-base) that check is lost, as for every directory
+	// entry in that mode.
+	// If Src is set and DirMode is not, the mode is that of the directory Src
+	// (0755 with NormalizeModes).
+	// Parents created above it get createdDirMode of this spec.
+	Replace bool
 	// UID and GID own every entry from this spec (explicit, default 0:0).
 	UID, GID int
 	// Exclude, if set, is asked about every entry found below a directory Src
@@ -78,6 +88,15 @@ type AppendOptions struct {
 	// COPY (D-021). On Windows hosts the source mode is synthetic (the
 	// execute bit is undetectable), so normalisation is always used there.
 	NormalizeModes bool
+	// Link builds the layer as if the base were empty, as BuildKit does for
+	// COPY --link: every implicit parent and destination directory is emitted
+	// (0755 or the created-directory mode, the spec's owner) and replaces a base
+	// directory of the same name. The base is not inspected, so the checks for a
+	// file or symlink in the base on the way to an entry are skipped on purpose:
+	// Docker's --link layer does not see the base either (checked in the review
+	// of PR #249: a file over the base /etc and a path through /var/run give
+	// Docker's image).
+	Link bool
 	// InspectBase streams the base layers' tar headers (top layer first,
 	// whiteouts honoured) so the engine knows which destination directories
 	// already exist. It reads and decompresses base layers, so it is OFF by
@@ -127,6 +146,7 @@ type entry struct {
 	pmode      int64
 	puid, pgid int
 	mkdir      bool // Mkdir spec
+	replace    bool // Mkdir spec that overwrites an existing base directory
 }
 
 // AppendFiles adds ONE layer holding all specs on top of base and returns the
@@ -143,7 +163,8 @@ type entry struct {
 //     destination root directory of a directory source is emitted only when the
 //     spec explicitly sets DirMode/UID/GID; Mkdir specs fail loudly;
 //   - non-empty base, InspectBase=true: parents, destination directories and
-//     Mkdir directories are emitted only if absent in the base; a destination
+//     Mkdir directories are emitted only if absent in the base (Mkdir+Replace
+//     directories always are); a destination
 //     that is a symlink or file in the base, a file replacing a base directory,
 //     or an entry below a base symlink/file fails loudly.
 //
@@ -248,8 +269,21 @@ func collect(entries map[string]*entry, s FileSpec, norm bool) error {
 		if dest == "" {
 			return fmt.Errorf("cannot replace the image root")
 		}
-		e := &entry{name: dest, typ: tar.TypeDir, uid: s.UID, gid: s.GID, mode: 0o755, mkdir: true,
+		e := &entry{name: dest, typ: tar.TypeDir, uid: s.UID, gid: s.GID, mode: 0o755, mkdir: true, replace: s.Replace,
 			pmode: createdDirMode(FileSpec{}, true), puid: s.UID, pgid: s.GID}
+		if s.Replace {
+			e.pmode = createdDirMode(s, true)
+			if s.Src != "" && !(s.DirModeSet || s.DirMode != 0) && !norm {
+				st, err := os.Stat(s.Src)
+				if err != nil {
+					return err
+				}
+				if !st.IsDir() {
+					return fmt.Errorf("%s is not a directory", s.Src)
+				}
+				e.mode = tarMode(st.Mode() &^ specialBits)
+			}
+		}
 		if s.DirModeSet || s.DirMode != 0 {
 			e.mode = tarMode(s.DirMode)
 		}

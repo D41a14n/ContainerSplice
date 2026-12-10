@@ -80,7 +80,7 @@ func resolveDirs(base v1.Image, entries map[string]*entry, opts AppendOptions) e
 	if err != nil {
 		return err
 	}
-	hasBase := len(layers) > 0
+	hasBase := len(layers) > 0 && !opts.Link // --link: directories as over an empty base
 	// candidate implicit parents, created with the attributes of the spec of the
 	// sorted-first entry below them (D-027: mode rule, --chown owner)
 	parents := map[string]*entry{}
@@ -133,7 +133,7 @@ func resolveDirs(base v1.Image, entries map[string]*entry, opts AppendOptions) e
 	}
 	if !opts.InspectBase {
 		for _, e := range entries {
-			if e.mkdir {
+			if e.mkdir && !e.replace {
 				return fmt.Errorf("creating directory %q needs InspectBase: the base is not empty and an existing directory must not be overwritten", e.name)
 			}
 		}
@@ -182,6 +182,8 @@ func resolveDirs(base v1.Image, entries map[string]*entry, opts AppendOptions) e
 			}
 		case st == stOther:
 			return fmt.Errorf("%q is a file or symlink in the base image but a directory here", n)
+		case e.replace:
+			// COPY --parents: the context directory replaces the base one, like Docker
 		case e.root || e.mkdir:
 			delete(entries, n) // existing base dir: leave its metadata alone
 		}

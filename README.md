@@ -10,6 +10,9 @@ ContainerSplice assembles container images from files and image metadata using
 the non-executing subset of the Dockerfile language. It uses go-containerregistry
 and never executes `RUN` instructions. The command is `ctrsp`.
 
+It runs on Linux, macOS and Windows. On Windows it builds Linux container images directly: no Docker, no WSL,
+no virtual machine.
+
 **Website:** https://beta.containersplice.org (install, supported instructions, safety, how to verify a release).
 
 **Status: public beta.** Builds are signed with beta keys; production releases will use new keys, which an update
