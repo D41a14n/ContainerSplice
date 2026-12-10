@@ -202,8 +202,8 @@ func (sc *stageSet) copyFrom(img v1.Image, s dockerfile.CopyStep, workdir string
 	case s.FromStage < 0:
 		return nil, fmt.Errorf("COPY --from=%s: only earlier stages can be copied from", s.From)
 	}
-	// --link only changes how Docker stacks the layer; every COPY here is already an independent layer.
 	opts := bo.fromOpts(s.Text(), inspect)
+	opts.Link = linkLayer(s.FileOp)
 	if s.Chmod != "" {
 		m, err := strconv.ParseUint(s.Chmod, 8, 32)
 		if err != nil {

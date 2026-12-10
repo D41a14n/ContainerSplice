@@ -431,6 +431,15 @@ type FromOptions struct {
 	OwnedDirs bool
 	// KnownDirs: as AppendOptions.KnownDirs.
 	KnownDirs map[string]bool
+	// Link: as AppendOptions.Link (COPY/ADD --link): directories are emitted as
+	// over an empty base and replace base directories of the same name.
+	Link bool
+	// AboveDest / AboveOwner: when Owner is nil (ADD of an archive, whose
+	// entries were chowned during extraction), directories the engine creates at
+	// AboveDest or above it get AboveOwner. Implicit directories inside the
+	// archive keep root:root. Used for ADD --link --chown (measured, PR #249).
+	AboveDest  string
+	AboveOwner *[2]int
 
 	// keepBaseDirs is set by AppendFrom over a non-empty base: directory
 	// entries the engine cannot see in the base are not emitted (D-021), i.e.
@@ -476,7 +485,7 @@ func AppendFrom(base v1.Image, v *View, specs []FromSpec, opts FromOptions) (v1.
 	out := map[string]*outEnt{}
 	if bl, err := base.Layers(); err != nil {
 		return nil, err
-	} else if len(bl) > 0 {
+	} else if len(bl) > 0 && !opts.Link {
 		opts.keepBaseDirs = true // D-021: never overwrite base directories we cannot see
 	}
 	if opts.keepBaseDirs && !opts.InspectBase && (opts.AutoInspect || opts.NoteOnly) && (opts.OwnedDirs || opts.Owner != nil && (opts.Owner[0] != 0 || opts.Owner[1] != 0) || createdDirMode(FileSpec{DirMode: opts.Mode}, true) != 0o755) {
@@ -938,6 +947,10 @@ func newParentDir(name string, opts FromOptions) *outEnt {
 	e := &outEnt{name: name, typ: tar.TypeDir, mode: createdDirMode(FileSpec{DirMode: opts.Mode}, true)}
 	if opts.Owner != nil {
 		e.uid, e.gid = opts.Owner[0], opts.Owner[1]
+	} else if opts.AboveOwner != nil {
+		if d := strings.Trim(opts.AboveDest, "/"); name == d || strings.HasPrefix(d, name+"/") {
+			e.uid, e.gid = opts.AboveOwner[0], opts.AboveOwner[1]
+		}
 	}
 	return e
 }

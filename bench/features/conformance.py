@@ -10,7 +10,8 @@ DOCKER_OCI / CTRSP_OCI are either an OCI layout directory (ctrsp build --layout)
 Normalised away: created, history, media types, layer compression, tar mtimes, attestation manifests.
 Compared (merged view: all layers of each image are flattened, so base content cancels out and only real differences remain):
   config   Env, User, WorkingDir, Entrypoint, Cmd, Labels, ExposedPorts, Volumes, StopSignal, Healthcheck, Shell, OnBuild
-           (plus architecture and os). Empty values (null, [], {}, "") are equal.
+           (plus architecture, os and the top-level author that MAINTAINER sets, key config.author).
+           Empty values (null, [], {}, "") are equal.
   layers   every layer of each image is flattened (later layer wins, whiteouts applied) and the merged trees are compared per path:
            type, mode (permission bits incl. setuid/setgid/sticky), uid, gid, size, sha256 of content, symlink target.
            A base directory re-emitted by Docker with the same mode/owner is therefore not a difference; with a different mode/owner it is.
@@ -142,6 +143,7 @@ def config_view(cfg):
     out = {f: norm_empty(c.get(f)) for f in CONFIG_FIELDS}
     out["architecture"] = cfg.get("architecture")
     out["os"] = cfg.get("os")
+    out["author"] = norm_empty(cfg.get("author"))
     return out
 
 

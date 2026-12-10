@@ -25,6 +25,11 @@ import (
 //     the context in sorted order; a wildcard matching nothing is an error;
 //   - .dockerignore (ig) removes entries from the context before matching: an
 //     ignored source is an error, ignored files below a directory are skipped;
+//   - --parents keeps each source's context path below the destination (or the
+//     part after a "/./" pivot); the destination is then always a directory and
+//     the copied parent directories take the context directories' modes (or the
+//     --chmod value) and the --chown owner, replacing a base directory of the
+//     same name, as Docker does (measured, buildx 0.30.1);
 //   - anything the engine cannot do exactly fails loudly.
 func copySpecs(s dockerfile.CopyStep, ctxDir, workdir string, ig *dockerfile.Ignore) ([]image.FileSpec, error) {
 	switch {
@@ -32,10 +37,10 @@ func copySpecs(s dockerfile.CopyStep, ctxDir, workdir string, ig *dockerfile.Ign
 		return nil, fmt.Errorf("COPY --from is not wired into 'ctrsp build' yet")
 	case len(s.Inline) > 0:
 		return nil, fmt.Errorf("COPY heredoc sources are not wired into 'ctrsp build' yet")
-	case s.Parents || len(s.Exclude) > 0:
-		return nil, fmt.Errorf("COPY --parents/--exclude are not wired into 'ctrsp build' yet")
+	case len(s.Exclude) > 0:
+		return nil, fmt.Errorf("internal error: COPY --exclude goes through copySpecsExclude")
 	}
-	// --link only changes how Docker stacks the layer; every COPY here is already an independent layer.
+	// --link is applied by the caller (AppendOptions.Link): it changes the directory entries, not the sources.
 	var mode fs.FileMode
 	hasChmod := false
 	if s.Chmod != "" {
@@ -60,7 +65,7 @@ func copySpecs(s dockerfile.CopyStep, ctxDir, workdir string, ig *dockerfile.Ign
 	}
 	rawDest := s.Dest
 	destIsDir := strings.HasSuffix(rawDest, "/") || rawDest == "." || rawDest == ".." ||
-		strings.HasSuffix(rawDest, "/.") || strings.HasSuffix(rawDest, "/..")
+		strings.HasSuffix(rawDest, "/.") || strings.HasSuffix(rawDest, "/..") || s.Parents
 	dest := rawDest
 	if !path.IsAbs(dest) {
 		dest = path.Join(workdir, dest)
@@ -72,16 +77,30 @@ func copySpecs(s dockerfile.CopyStep, ctxDir, workdir string, ig *dockerfile.Ign
 	}
 	root, _ = filepath.Abs(root)
 	var names []string // context-relative, cleaned, slash-separated
+	// --parents: per entry of names, the context directory its kept path starts
+	// from. Kept per entry, not per name: one name can come from two sources with
+	// different pivots (review of PR #249).
+	var pivotOf []string
 	for _, src := range s.Sources {
 		if strings.Contains(src, "**") {
 			return nil, fmt.Errorf("COPY source %q: '**' is not supported by COPY (Docker does not support it either); use a directory source", src)
 		}
+		pivot := "."
+		// Docker pivots on the FIRST "/./" (measured in the review of PR #249)
+		if i := strings.Index(src, "/./"); s.Parents && i >= 0 {
+			pivot = path.Clean(src[:i])
+			if strings.ContainsAny(pivot, "*?[") {
+				return nil, fmt.Errorf("COPY --parents source %q: wildcards before the /./ pivot are not supported", src)
+			}
+		}
+		first := len(names)
 		clean := filepath.Clean(filepath.FromSlash(src))
 		if filepath.IsAbs(clean) || clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) {
 			return nil, fmt.Errorf("COPY source %q is outside the build context", src)
 		}
 		if !strings.ContainsAny(src, "*?[") {
 			names = append(names, filepath.ToSlash(clean))
+			pivotOf = append(pivotOf, pivot)
 			continue
 		}
 		matches, err := globContext(root, filepath.ToSlash(clean))
@@ -103,12 +122,15 @@ func copySpecs(s dockerfile.CopyStep, ctxDir, workdir string, ig *dockerfile.Ign
 			return nil, fmt.Errorf("COPY source %q: all %d matches are excluded by .dockerignore", src, len(matches))
 		}
 		names = append(names, kept...)
+		for range names[first:] {
+			pivotOf = append(pivotOf, pivot)
+		}
 	}
 	if len(names) > 1 && !destIsDir {
 		return nil, fmt.Errorf("COPY with several sources needs a destination ending in / (got %q)", rawDest)
 	}
 	var out []image.FileSpec
-	for _, name := range names {
+	for ni, name := range names {
 		clean := filepath.FromSlash(name)
 		real, err := filepath.EvalSymlinks(filepath.Join(root, clean))
 		if err != nil {
@@ -125,6 +147,38 @@ func copySpecs(s dockerfile.CopyStep, ctxDir, workdir string, ig *dockerfile.Ign
 		sp := image.FileSpec{Src: real, UID: uid, GID: gid, Dest: dest}
 		// Docker applies --chmod to files and directories alike.
 		sp.Mode, sp.ModeSet, sp.DirMode, sp.DirModeSet = mode, hasChmod, mode, hasChmod
+		kept := ""
+		if s.Parents {
+			kept = name
+			pv := pivotOf[ni]
+			if pv != "." {
+				if name == pv {
+					kept = "."
+				} else if !strings.HasPrefix(name, pv+"/") {
+					return nil, fmt.Errorf("COPY --parents source %q is not below its pivot %q", name, pv)
+				} else {
+					kept = strings.TrimPrefix(name, pv+"/")
+				}
+			}
+			if kept == "." {
+				// Docker refuses these too (--parents . /out/, --parents a/./ /out/)
+				return nil, fmt.Errorf("COPY --parents source %q keeps no path below the destination; name a path in the build context", name)
+			}
+			sp.Dest = path.Join(dest, kept)
+			var dirs []string
+			for d := path.Dir(kept); d != "." && d != "/"; d = path.Dir(d) {
+				dirs = append(dirs, d)
+			}
+			// No dedupe: a parent shared by several sources takes the attributes of
+			// the LAST one, as in Docker; later specs win in the engine.
+			for i := len(dirs) - 1; i >= 0; i-- {
+				d := dirs[i]
+				pd := path.Join(dest, d)
+				ctxPath := filepath.Join(root, filepath.FromSlash(path.Join(pv, d)))
+				out = append(out, image.FileSpec{Mkdir: true, Replace: true, Src: ctxPath, Dest: pd, UID: uid, GID: gid,
+					DirMode: mode, DirModeSet: hasChmod})
+			}
+		}
 		excluded, err := ig.Excluded(name)
 		if err != nil {
 			return nil, fmt.Errorf(".dockerignore: %w", err)
@@ -149,11 +203,17 @@ func copySpecs(s dockerfile.CopyStep, ctxDir, workdir string, ig *dockerfile.Ign
 			if excluded {
 				return nil, fmt.Errorf("COPY source %q is excluded by .dockerignore", name)
 			}
-			if destIsDir {
+			if destIsDir && !s.Parents {
 				sp.Dest = path.Join(dest, filepath.Base(clean))
 			}
 		}
 		out = append(out, sp)
+		if s.Parents && st.IsDir() && kept != "." {
+			// the copied directory is part of the kept path: it keeps its context mode
+			// (or exactly --chmod) like the parents above it (measured, probe q4)
+			out = append(out, image.FileSpec{Mkdir: true, Replace: true, Src: real, Dest: sp.Dest, UID: uid, GID: gid,
+				DirMode: mode, DirModeSet: hasChmod})
+		}
 	}
 	return out, nil
 }

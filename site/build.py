@@ -85,12 +85,23 @@ def slugify(text, seen):
     return s
 
 
-def inline(text):
-    """Escape HTML and render `code`, **bold** and *italic*. Code spans are protected from the other rules."""
+INLINE_RE = re.compile(r"`([^`]+)`")
+# Blog posts only (links=True): ![alt](src) and [text](href). docs/language.md keeps its links as plain text.
+INLINE_LINKS_RE = re.compile(r"`([^`]+)`|(!?)\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)")
+
+
+def inline(text, links=False):
+    """Escape HTML and render `code`, **bold** and *italic*; with links=True also [text](href) and ![alt](src).
+    Code spans are protected from the other rules."""
     out, pos = [], 0
-    for m in re.finditer(r"`([^`]+)`", text):
+    for m in (INLINE_LINKS_RE if links else INLINE_RE).finditer(text):
         out.append(_emphasis(html.escape(text[pos:m.start()], quote=False)))
-        out.append("<code>%s</code>" % html.escape(m.group(1), quote=False))
+        if m.group(1) is not None:
+            out.append("<code>%s</code>" % html.escape(m.group(1), quote=False))
+        elif m.group(2):
+            out.append('<img src="%s" alt="%s" loading="lazy">' % (html.escape(m.group(4)), html.escape(m.group(3))))
+        else:
+            out.append('<a href="%s">%s</a>' % (html.escape(m.group(4)), _emphasis(html.escape(m.group(3), quote=False))))
         pos = m.end()
     out.append(_emphasis(html.escape(text[pos:], quote=False)))
     return "".join(out)
@@ -124,7 +135,7 @@ LIST_RE = re.compile(r"^(\s*)([-*]|\d+\.)\s+(.*)$")
 TABLE_SEP_RE = re.compile(r"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
 
 
-def md_to_html(text, first_heading_level=1):
+def md_to_html(text, first_heading_level=1, links=False):
     lines = text.split("\n")
     out, seen_ids, i = [], set(), 0
 
@@ -151,7 +162,7 @@ def md_to_html(text, first_heading_level=1):
             level = len(ln) - len(ln.lstrip("#"))
             title = ln[level:].strip()
             hid = slugify(inline(title), seen_ids)
-            out.append('<h%d id="%s">%s</h%d>' % (level, hid, inline(title), level))
+            out.append('<h%d id="%s">%s</h%d>' % (level, hid, inline(title, links), level))
             i += 1
         elif ln.startswith("|") and i + 1 < len(lines) and TABLE_SEP_RE.match(lines[i + 1]):
             head = split_row(ln)
@@ -181,13 +192,13 @@ def md_to_html(text, first_heading_level=1):
                 else:
                     break
                 i += 1
-            out.append("<%s>%s</%s>" % (tag, "".join("<li>%s</li>" % inline(" ".join(it)) for it in items), tag))
+            out.append("<%s>%s</%s>" % (tag, "".join("<li>%s</li>" % inline(" ".join(it), links) for it in items), tag))
         else:
             buf = []
             while i < len(lines) and lines[i].strip() and not (buf and is_block_start(i)):
                 buf.append(lines[i].strip())
                 i += 1
-            out.append("<p>%s</p>" % inline(" ".join(buf)))
+            out.append("<p>%s</p>" % inline(" ".join(buf), links))
     return "\n".join(out)
 
 
@@ -245,9 +256,9 @@ def read_fragment(path):
     return meta, body.strip()
 
 
-def nav_html(current, root):
+def nav_html(current, root, pages=None):
     items = []
-    for slug, label in PAGES:
+    for slug, label in (pages or PAGES):
         if slug == current:
             items.append('<a href="%s%s.html" aria-current="page">%s</a>' % (root, slug, html.escape(label)))
         else:
@@ -265,11 +276,11 @@ def strip_comments(page):
 SITE_URL = "https://beta.containersplice.org/"
 
 
-def render(slug, src, meta, body, release, root=""):
+def render(slug, src, meta, body, release, root="", pages=None, current=None):
     url = SITE_URL if slug == "index" else SITE_URL + slug + ".html"
     return strip_comments(LAYOUT.format(url=url, site_url=SITE_URL,
         title=html.escape(meta["title"] if slug == "index" else meta["title"] + " | ContainerSplice"),
-        description=html.escape(meta["description"]), root=root, src=src, nav=nav_html(slug, root),
+        description=html.escape(meta["description"]), root=root, src=src, nav=nav_html(current or slug, root, pages),
         banner="" if release else DRAFT_BANNER + "\n", body=body, license=html.escape(LICENSE_LINE),
         docker=html.escape(DOCKER_DISCLAIMER), marks=html.escape(OTHER_MARKS), privacy=html.escape(PRIVACY_LINE)))
 
@@ -290,12 +301,64 @@ def instructions_body():
     return body
 
 
+BLOG_DIR = SITE / "blog"
+FRONT_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
+
+
+def read_posts():
+    """site/blog/*.md with front matter (title, description, date YYYY-MM-DD, status published|draft).
+    Only published posts are built; newest first. The file name without .md is the slug (blog-<slug>.html)."""
+    posts = []
+    if not BLOG_DIR.is_dir():
+        return posts
+    for f in sorted(BLOG_DIR.glob("*.md")):
+        raw = f.read_text(encoding="utf-8")
+        m = FRONT_RE.match(raw)
+        if not m:
+            raise SystemExit("%s: needs a --- front matter block" % f)
+        meta = dict(re.findall(r"^(\w+):\s*(.*?)\s*$", m.group(1), re.M))
+        for k in ("title", "description", "date", "status"):
+            if k not in meta:
+                raise SystemExit("%s: front matter lacks %s" % (f, k))
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", meta["date"]) or meta["status"] not in ("published", "draft"):
+            raise SystemExit("%s: date must be YYYY-MM-DD and status published or draft" % f)
+        if meta["status"] != "published":
+            continue
+        try:
+            body = md_to_html(raw[m.end():], links=True)
+        except MarkdownError as e:
+            raise SystemExit("%s cannot be rendered: %s" % (f, e))
+        if "</h1>" not in body:
+            raise SystemExit("%s: a post needs one '# ' heading" % f)
+        date = '<p class="meta">%s</p>' % html.escape(meta["date"])
+        body = re.sub(r"(</h1>)", lambda x: x.group(1) + "\n" + date, body, count=1)
+        posts.append(dict(meta, slug="blog-" + f.stem, body=body, src="blog/" + f.name))
+    return sorted(posts, key=lambda p: p["date"], reverse=True)
+
+
+def blog_index(posts):
+    items = "".join('<li><a href="%s.html">%s</a> <span class="meta">%s</span><br>%s</li>' % (
+        html.escape(p["slug"]), html.escape(p["title"]), html.escape(p["date"]), html.escape(p["description"])) for p in posts)
+    return "<h1>Blog</h1>\n<ul class=\"posts\">%s</ul>" % items
+
+
 def build(out, release=False):
     out = Path(out)
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     written = []
+    posts = read_posts()
+    pages = PAGES + ([("blog", "Blog")] if posts else [])
+    for p in posts:
+        (out / (p["slug"] + ".html")).write_text(render(p["slug"], p["src"], p, p["body"], release, pages=pages,
+                                                        current="blog"), encoding="utf-8")
+        written.append(p["slug"] + ".html")
+    if posts:
+        meta = {"title": "Blog", "description": "Articles about building container images with ContainerSplice."}
+        (out / "blog.html").write_text(render("blog", "(generated from site/blog/)", meta, blog_index(posts), release,
+                                              pages=pages), encoding="utf-8")
+        written.append("blog.html")
     for slug, _label in PAGES:
         if slug == "instructions":
             meta = {"title": "Supported instructions", "description":
@@ -304,10 +367,10 @@ def build(out, release=False):
         else:
             meta, body = read_fragment(SITE / "pages" / (slug + ".html"))
             src = slug + ".html"
-        (out / (slug + ".html")).write_text(render(slug, src, meta, body, release), encoding="utf-8")
+        (out / (slug + ".html")).write_text(render(slug, src, meta, body, release, pages=pages), encoding="utf-8")
         written.append(slug + ".html")
     meta, body = read_fragment(SITE / "pages" / "404.html")
-    (out / "404.html").write_text(render("404", "404.html", meta, body, release, root="/"), encoding="utf-8")
+    (out / "404.html").write_text(render("404", "404.html", meta, body, release, root="/", pages=pages), encoding="utf-8")
     written.append("404.html")
     for f in sorted((SITE / "static").iterdir()):
         if f.is_file():

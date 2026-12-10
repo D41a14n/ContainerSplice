@@ -171,6 +171,7 @@ func addStep(img v1.Image, s dockerfile.AddStep, ctxDir, workdir string, ig *doc
 		}
 	}
 	opts := bo.appendOpts(s.Text(), inspect)
+	opts.Link = linkLayer(s.FileOp)
 	switch {
 	case len(archives) == 0:
 		return image.AppendFiles(img, plain, opts)
@@ -212,6 +213,11 @@ func addArchives(img v1.Image, s dockerfile.AddStep, archives []string, uid, gid
 	// the temp file (extractToTemp), not here: directories that exist only
 	// implicitly (no tar entry) must stay root:root, as in Docker.
 	fo := bo.fromOpts(s.Text(), inspect)
+	fo.Link = linkLayer(s.FileOp)
+	if fo.Link {
+		// a --link layer holds the directories above the destination, owned by --chown (measured)
+		fo.AboveDest, fo.AboveOwner = dest, owner
+	}
 	// --chown reaches the directories ADD creates above the extracted entries
 	// (D-036): that makes the step inspect the base like any owned COPY
 	fo.OwnedDirs = owner != nil && (owner[0] != 0 || owner[1] != 0)

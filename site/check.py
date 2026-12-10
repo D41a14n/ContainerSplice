@@ -46,7 +46,7 @@ INTERNAL = [  # warnings: dangling references to private material
     (r"\bdev-core\b|\bdev-cli\b|\bdevops\b", "internal role name"),
     (r"docs/(DECISIONS|STATUS|PLAN|COSTS|THREAT-MODEL|legal|research|web)", "private document reference"),
 ]
-ALLOWED_SUFFIXES = {".html", ".css", ".txt", ".png"}
+ALLOWED_SUFFIXES = {".html", ".css", ".txt", ".png", ".gif"}
 VOID = {"meta", "link", "br", "hr", "img", "input", "source", "area", "base", "col", "embed", "param", "track", "wbr"}
 FORBIDDEN_TAGS = {"script", "iframe", "object", "embed", "form", "frame", "frameset", "applet", "base", "audio", "video", "source", "svg", "canvas"}
 LEGAL_MUST_CONTAIN = [

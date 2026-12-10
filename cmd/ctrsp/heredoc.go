@@ -62,7 +62,7 @@ func heredocFileName(name string) error {
 //	FileOp.Dest      forwarded to copySpecs (COPY destination rules)
 //	FileOp.Chown     forwarded to copySpecs
 //	FileOp.Chmod     forwarded to copySpecs
-//	FileOp.Link      forwarded (no effect, as for COPY: every COPY is already its own layer)
+//	FileOp.Link      applied (linkLayer), as for COPY
 //	FileOp.Exclude   REFUSED
 //	CopyStep.From / FromStage   REFUSED (dispatch reaches COPY --from first, which refuses heredocs)
 //	CopyStep.Parents REFUSED
@@ -138,5 +138,7 @@ func heredocCopy(img v1.Image, kind string, op dockerfile.FileOp, text, workdir 
 	if err != nil {
 		return nil, fmt.Errorf("%s", strings.Replace(err.Error(), "COPY", kind, 1))
 	}
-	return image.AppendFiles(img, specs, bo.appendOpts(text, inspect))
+	o := bo.appendOpts(text, inspect)
+	o.Link = linkLayer(op)
+	return image.AppendFiles(img, specs, o)
 }

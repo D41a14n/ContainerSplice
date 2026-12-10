@@ -16,7 +16,7 @@ Supported non-executing instructions use the existing parser and build handlers:
 ARG, ENV, LABEL, USER, EXPOSE, VOLUME, STOPSIGNAL, CMD, ENTRYPOINT, SHELL,
 HEALTHCHECK, WORKDIR, COPY and local ADD. Existing limitations on flags, source
 types, ownership and base inspection still apply. In particular, remote ADD,
-external-image COPY --from, COPY --parents and HEALTHCHECK --start-interval are
+external-image COPY --from and HEALTHCHECK --start-interval are
 not enabled by putting them inside ONBUILD. Unsupported forms fail explicitly.
 
 Inherited RUN is a hard error by default, including shell, exec, heredoc and

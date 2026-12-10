@@ -56,6 +56,13 @@ func (bo buildOpts) appendOpts(comment string, inspect bool) image.AppendOptions
 	return o
 }
 
+// linkLayer reports whether a COPY/ADD layer is built as BuildKit builds a
+// --link layer: on an empty base, so every directory it creates is in the
+// layer and replaces the base one. With --chmod, Docker's result is that of a
+// plain COPY. Measured on docker buildx 0.30.1 (2026-12-07/08) for COPY from
+// the context, a directory context, a stage, heredocs and ADD.
+func linkLayer(op dockerfile.FileOp) bool { return op.Link && op.Chmod == "" }
+
 func (bo buildOpts) fromOpts(comment string, inspect bool) image.FromOptions {
 	o := image.FromOptions{Epoch: image.DefaultEpoch(), Comment: comment, InspectBase: inspect, KnownDirs: bo.Known}
 	o.AutoInspect, o.NoteOnly, o.OnAutoInspect = bo.autoInspect(inspect)
@@ -211,6 +218,8 @@ func buildStage(plan *dockerfile.Plan, st dockerfile.Stage, ctxDir string, ig *d
 			cc.Volumes = append(cc.Volumes, s.Paths...)
 		case dockerfile.StopSignalStep:
 			cc.StopSignal = s.Signal
+		case dockerfile.MaintainerStep:
+			cc.Author = s.Name // Docker sets the config "author"; no label
 		case dockerfile.ShellStep:
 			cc.Shell, shellForm = s.Shell, s.Shell
 		case dockerfile.EntrypointStep:
@@ -247,7 +256,9 @@ func buildStage(plan *dockerfile.Plan, st dockerfile.Stage, ctxDir string, ig *d
 					spec, err = copySpecs(s, ctxDir, workdir, ig)
 				}
 				if err == nil {
-					next, err = image.AppendFiles(img, spec, bo.appendOpts(s.Text(), inspect))
+					o := bo.appendOpts(s.Text(), inspect)
+					o.Link = linkLayer(s.FileOp)
+					next, err = image.AppendFiles(img, spec, o)
 				}
 			}
 			if err == nil {
@@ -306,6 +317,9 @@ func copyDest(dest, workdir string) string {
 // directory (D-086): the same as a COPY from the build context, with dir as
 // the root and dir's own .dockerignore, as BuildKit does (probe E3).
 func copyFromDir(img v1.Image, s dockerfile.CopyStep, dir, workdir string, bo buildOpts, inspect bool) (v1.Image, error) {
+	if s.Parents {
+		return nil, fmt.Errorf("COPY --parents with --from=<context> is not wired into 'ctrsp build' yet")
+	}
 	ig, _, err := dockerfile.LoadIgnore(dir, "")
 	if err != nil {
 		return nil, err
@@ -335,5 +349,7 @@ func copyFromDir(img v1.Image, s dockerfile.CopyStep, dir, workdir string, bo bu
 	if err != nil {
 		return nil, err
 	}
-	return image.AppendFiles(img, spec, bo.appendOpts(s.Text(), inspect))
+	o := bo.appendOpts(s.Text(), inspect)
+	o.Link = linkLayer(s.FileOp)
+	return image.AppendFiles(img, spec, o)
 }
