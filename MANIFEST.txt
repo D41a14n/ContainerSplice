@@ -1,12 +1,12 @@
 # ContainerSplice public export manifest
-source-commit: 2db559b985919bb3bd082af2e3382d91c39a2619
+source-commit: dbd53113eb6d14fd4ebc0fbebf165288a2987901
 source-ref: origin/main
 allowlist-sha256: ec88e1d165594caa12cdbde16eab5cf77b0f38e1aa867d39eb6e8fdd25408f5d
 denylist-sha256: 566c386038d52282a9f4d6b530bc9c929316ec9a58ffb62723eebb063f2e6fa6
-files: 484
-bytes: 1414775
+files: 488
+bytes: 1656060
 not-present-at-ref: none
-deny-scan: pass (hard 0, warnings 451)
+deny-scan: pass (hard 0, warnings 455)
 go-checks: pass
 by-top-level:
   (root files)   11
@@ -16,9 +16,9 @@ by-top-level:
   docs           4
   internal       140
   release        11
-  site           14
+  site           18
   testdata       230
-tree-sha256: ee996716e6d0e4f807f8839ebb6928055cb9cc9281ae01c10ed1a61f5b314d2a   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+tree-sha256: 30d9519e8fec6f24dab90dcf13899133a3a6cc8e0c87442ca0adc03e8f30a15a   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
 61eb8fbe7f1e7c59c8cff660c9cee1a7721f91b2e1807c396ac6160f78e3480b  644  .github/dependabot.yml
@@ -262,6 +262,7 @@ c47fcf7915725bb90cc26754d54055f722677d39c9c3fc5a016515431ebcaad3  755  release/l
 f285b3b82e4ac8c5a94f8de88167b9cd9b5d3ae8c6744353d5af425154e1cde4  644  release/windows/ctrsp-setup.ps1
 c1b52765b248f8b3f7c49b0df6fa1ece25e7b06b1e242be0db09d13be112f588  644  site/.gitignore
 b8f045dd50420f15701bc2d351e8b4accca8098c5d8e097d0e42e10d5f7dfbd9  644  site/blog/dockerfile-without-daemon.md
+2042c8496ddf1d60945f49370fd6cf1a6f62241fe1480a109ffacec2f69f1fc7  644  site/blog/why-no-version-5.md
 edc9912d3d8e64f2664820051ce06b256bf3d9e589435fbd9a1ab5640cadb5b2  644  site/build.py
 2346da4ac9959ae6afdb81a3bc9714ec99ff7d7d457b86649ff46575567b51ae  644  site/check.py
 d8589b7dbbe76c8d54e1853d8d7bf01f64bc12acc5535803c873e09ac302fc66  644  site/pages/404.html
@@ -271,8 +272,11 @@ bec0025fb58a3db1691dded1798b8fb9e0f615ddcb2ea19b4e370af052f25786  644  site/page
 c7f414aa7248f9e8c4034bd1dc84db983a3cc13e57a3ed9a1db1849c66a0fdd0  644  site/pages/privacy.html
 8b2ac773cdfcae3de1af5b2b019d298b838b677994bd8b5cc52f0dbe1a5662c1  644  site/pages/safety.html
 0baa799ddaad765527128610ab7e868f271efced08a066399692664ef9fcd380  644  site/pages/verify.html
+153ef900a48077a0e0f13b528eb924d24a24caa146c8ca7e1900462a818f3bad  644  site/static/blog-no-v5-failures.png
+1e864e0a1bb7fdb13884d0ea334ceb5935fe3544c382cb94f741c58c71cd4f35  644  site/static/blog-no-v5-sigpipe.png
+36ae8088c8da6a90ce8f74ca512a598a9b98323225c7132c2eb6ba377747f12f  644  site/static/blog-no-v5-timeline.png
 16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95  644  site/static/robots.txt
-aec73a24f6260a856ad4f873eadbabfc6ba1e842a1e66ab827eafe8d041779d0  644  site/static/style.css
+aac866b65d335918e15c336ef47e3099d0178e2581c6dab4f714a932c99d00ad  644  site/static/style.css
 dd3f2c859ed1438e2bba461eb6d93e878c9f72251103066634eec132b3e02b39  644  site/test_site.py
 a79691a93b46e49ce460c26ef22afcc03d6eca1e63bf2edbc20e96159510f6c9  644  testdata/dockerfile/.gitattributes
 fda52a296b896f51608b8b01461f316989ba16c201d06378f59e8a6581dfe494  644  testdata/dockerfile/add-url.Dockerfile
