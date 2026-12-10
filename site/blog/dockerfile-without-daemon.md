@@ -63,7 +63,8 @@ is where builds pick up a new library version you didn't ask for, or a network f
 ctrsp has no way to execute anything from the Dockerfile. That gives you three properties you can rely on:
 
 - **Nothing from the Dockerfile is executed.** A build can't run downloaded code.
-- **The only network access is to the registries your build names.** No package mirrors, no install scripts.
+- **The only network access is to the registries your build names**, plus usage reports if you turn them on (off by
+  default). No package mirrors, no install scripts.
 - **No privileges.** ctrsp is a normal program run by a normal user. No daemon, no root, no socket to mount.
 
 If your image needs `RUN`, keep using Docker or BuildKit for that image. ctrsp is for the many images that don't.

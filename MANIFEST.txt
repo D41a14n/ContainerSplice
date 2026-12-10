@@ -1,10 +1,10 @@
 # ContainerSplice public export manifest
-source-commit: 94f12d809929f309a57e32b64f1c7f1080947f4c
+source-commit: 2db559b985919bb3bd082af2e3382d91c39a2619
 source-ref: origin/main
 allowlist-sha256: ec88e1d165594caa12cdbde16eab5cf77b0f38e1aa867d39eb6e8fdd25408f5d
 denylist-sha256: 566c386038d52282a9f4d6b530bc9c929316ec9a58ffb62723eebb063f2e6fa6
 files: 484
-bytes: 1414585
+bytes: 1414775
 not-present-at-ref: none
 deny-scan: pass (hard 0, warnings 451)
 go-checks: pass
@@ -18,14 +18,14 @@ by-top-level:
   release        11
   site           14
   testdata       230
-tree-sha256: a435f1d70d45cdd840b8bbd39adf5b7a48893a500594ee1c57795bafbe48d09e   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+tree-sha256: ee996716e6d0e4f807f8839ebb6928055cb9cc9281ae01c10ed1a61f5b314d2a   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
 61eb8fbe7f1e7c59c8cff660c9cee1a7721f91b2e1807c396ac6160f78e3480b  644  .github/dependabot.yml
 6c9ec79a2c9cdbb95a3ad918984153781096f133a4c3642416e70a0adfea4ed5  644  .github/workflows/ci.yml
 989cd2a4008faddaa5b4bdf0487b71f790e9ec96e52759d19e9a7d61620a537c  644  .github/workflows/codeql.yml
 bb9450cfe777e19a56d87553705648180bdc1e8ff26859cb28a4f991d08e9f6c  644  .github/workflows/fuzz.yml
-1c8d4df401da8810fe47b904faf086ef044a0eb0cab831d40b472a26d635be80  644  .github/workflows/release.yml
+2aeafe397715d0bef4dd08f5aa040bf4a4e0a9bd139dc9b83143d574e401f38e  644  .github/workflows/release.yml
 f6b1b35fff181e2c09ab3f12f8c5d50908a0b65ff817f37984030a41744ea66d  644  .github/workflows/scorecard.yml
 ace61e14a3ef6b6e419cb6a6ee1b914593d45c87fba497d41c20e65969824f38  644  .github/workflows/security.yml
 d7c16dbce3770759dcb9b9a99219e11410a60192b2be95cf791637b2d4adee6a  644  .gitignore
@@ -261,7 +261,7 @@ c47fcf7915725bb90cc26754d54055f722677d39c9c3fc5a016515431ebcaad3  755  release/l
 9e036ea01c8da4a149859f20ed1a7c87e9386d7c1e3748342e4f9044b409d99f  755  release/linux/publish-rpm.sh
 f285b3b82e4ac8c5a94f8de88167b9cd9b5d3ae8c6744353d5af425154e1cde4  644  release/windows/ctrsp-setup.ps1
 c1b52765b248f8b3f7c49b0df6fa1ece25e7b06b1e242be0db09d13be112f588  644  site/.gitignore
-63e1a87518dc2da6cebd1f65426d64221b9b4e9281396edd5d5baac9770efd03  644  site/blog/dockerfile-without-daemon.md
+b8f045dd50420f15701bc2d351e8b4accca8098c5d8e097d0e42e10d5f7dfbd9  644  site/blog/dockerfile-without-daemon.md
 edc9912d3d8e64f2664820051ce06b256bf3d9e589435fbd9a1ab5640cadb5b2  644  site/build.py
 2346da4ac9959ae6afdb81a3bc9714ec99ff7d7d457b86649ff46575567b51ae  644  site/check.py
 d8589b7dbbe76c8d54e1853d8d7bf01f64bc12acc5535803c873e09ac302fc66  644  site/pages/404.html
