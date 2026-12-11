@@ -71,11 +71,15 @@ func copySpecs(s dockerfile.CopyStep, ctxDir, workdir string, ig *dockerfile.Ign
 		dest = path.Join(workdir, dest)
 	}
 	dest = path.Clean(dest)
-	root, err := filepath.EvalSymlinks(ctxDir)
+	// Absolute first, then resolved: on Windows the working directory keeps the letter case it was typed in ("cd
+	// c:\myapp"), and only EvalSymlinks of the whole path gives the case that the resolved sources below have.
+	root, err := filepath.Abs(ctxDir)
+	if err == nil {
+		root, err = filepath.EvalSymlinks(root)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("build context %s: %w", ctxDir, err)
 	}
-	root, _ = filepath.Abs(root)
 	var names []string // context-relative, cleaned, slash-separated
 	// --parents: per entry of names, the context directory its kept path starts
 	// from. Kept per entry, not per name: one name can come from two sources with

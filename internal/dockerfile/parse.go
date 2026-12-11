@@ -303,7 +303,7 @@ var digestRe = regexp.MustCompile(`@sha256:[a-f0-9]{64}$`)
 
 func (s *state) from(st *instructions.Stage, b base) {
 	errorsBefore := len(s.errs)
-	exp := func(w string) (string, error) { return s.expand(w, s.metaEnv()) }
+	exp := func(w string) (string, error) { return s.expand(w, s.metaEnv(), false) }
 	baseRef, err := exp(st.BaseName)
 	if err != nil {
 		s.addErr(ClassSyntax, s.pos.Line, 0, err.Error(), "")
@@ -405,7 +405,7 @@ func (s *state) arg(a *instructions.ArgCommand, b base, global bool) {
 		name := kv.Key
 		var def *string
 		if kv.Value != nil {
-			d, err := s.expand(*kv.Value, env)
+			d, err := s.expand(*kv.Value, env, !global && s.baseUnread())
 			if err != nil {
 				s.addErr(ClassSyntax, s.pos.Line, 0, err.Error(), "")
 			}
@@ -440,8 +440,8 @@ func (s *state) arg(a *instructions.ArgCommand, b base, global bool) {
 }
 
 func (s *state) step(v any, b func(string) base) {
-	exp := func(w string) (string, error) { return s.expand(w, s.stageEnv()) }
-	expRaw := func(w string) (string, error) { return s.expandRaw(w, s.stageEnv()) }
+	exp := func(w string) (string, error) { return s.expand(w, s.stageEnv(), s.baseUnread()) }
+	expRaw := func(w string) (string, error) { return s.expandRaw(w, s.stageEnv(), s.baseUnread()) }
 	fail := func(err error) {
 		if err != nil {
 			s.addErr(ClassSyntax, s.pos.Line, 0, err.Error(), "")
@@ -670,30 +670,47 @@ func (s *state) resolveFrom(from string) int {
 	return -1
 }
 
-func (s *state) expand(w string, env envMap) (string, error) {
+// expand replaces the variables in w. baseUnread: env lacks the base image's
+// variables because the base was not read (see baseUnread).
+func (s *state) expand(w string, env envMap, baseUnread bool) (string, error) {
 	if w == "" {
 		return "", nil
 	}
 	out, unmatched, err := s.lex.ProcessWord(w, env)
-	s.warnUnmatched(unmatched)
+	s.warnUnmatched(unmatched, baseUnread)
 	return out, err
 }
 
-func (s *state) expandRaw(w string, env envMap) (string, error) {
+func (s *state) expandRaw(w string, env envMap, baseUnread bool) (string, error) {
 	lex := shell.NewLex(s.plan.Escape)
 	lex.SkipProcessQuotes = true
 	out, unmatched, err := lex.ProcessWord(w, env)
-	s.warnUnmatched(unmatched)
+	s.warnUnmatched(unmatched, baseUnread)
 	return out, err
 }
 
-func (s *state) warnUnmatched(m map[string]struct{}) {
+// baseUnread reports whether the current stage starts, directly or through
+// earlier stages, from an external image whose configuration was not read
+// (offline: ctrsp check). Its ENV may define variables the Dockerfile uses.
+func (s *state) baseUnread() bool {
+	st := s.cur
+	for st != nil && st.BaseStage >= 0 {
+		st = &s.plan.Stages[st.BaseStage]
+	}
+	return st != nil && !st.OnbuildResolved
+}
+
+func (s *state) warnUnmatched(m map[string]struct{}, baseUnread bool) {
 	var names []string
 	for k := range m {
 		names = append(names, k)
 	}
 	sort.Strings(names)
 	for _, k := range names {
+		if baseUnread {
+			s.warn(fmt.Sprintf("variable $%s is not defined in this stage; the base image is not read here: if it sets $%s, the build uses that value, otherwise an empty string (then declare it with ARG or ENV)", k, k))
+			continue
+		}
 		s.warn(fmt.Sprintf("variable $%s is not defined; it expands to an empty string (declare it with ARG or ENV)", k))
 	}
 }

@@ -256,7 +256,8 @@ flags add up, and the build context's `.dockerignore` still applies first. Refus
   re-described with OCI types in the pushed manifest (blobs unchanged); a registry or client without OCI support cannot use it.
 - **Variables.** During `build`, expansion sees the selected external base's ENV,
   inherited ONBUILD ARG/ENV, and the child Dockerfile's declarations, in order.
-  `check` remains offline and cannot resolve an external base's variables or triggers.
+  `check` remains offline and cannot resolve an external base's variables or triggers; for a variable that the Dockerfile does
+  not define (`USER $APP_UID` on a .NET base) it warns that the build uses the base's value if there is one.
 
 ### `docker build` flags accepted by ctrsp (Supported: checked against Docker 29.1.3 / buildx 0.30.1, probe 2026-11-17, D-062)
 

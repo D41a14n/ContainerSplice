@@ -733,3 +733,56 @@ func TestAddManyDeepEntriesAreFast(t *testing.T) {
 		t.Errorf("took %s", d)
 	}
 }
+
+// The dictionary limit holds for every block, not only for the first one (which
+// xzDictSize reads up front): an archive whose second stream declares a larger
+// dictionary got past it with ulikunitz/xz before v0.5.18.
+func TestAddXzLaterBlockOverDictionaryLimit(t *testing.T) {
+	data := bytes.Repeat([]byte("0123456789abcdef"), 16<<10)
+	var tb bytes.Buffer
+	tw := tar.NewWriter(&tb)
+	if err := tw.WriteHeader(&tar.Header{Name: "f", Mode: 0o644, Size: int64(len(data)), Typeflag: tar.TypeReg}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tw.Write(data); err != nil {
+		t.Fatal(err)
+	}
+	if err := tw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	archive := func(split, secondDict int) string {
+		var o bytes.Buffer
+		for _, part := range []struct {
+			b    []byte
+			dict int
+		}{{tb.Bytes()[:split], 1 << 20}, {tb.Bytes()[split:], secondDict}} {
+			w, err := xz.WriterConfig{DictCap: part.dict}.NewWriter(&o)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := w.Write(part.b); err != nil {
+				t.Fatal(err)
+			}
+			if err := w.Close(); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return o.String()
+	}
+	const df = "FROM scratch\nADD a.tar.xz /x/\n"
+	// The second stream starts: before the tar header, inside it (the archive check itself hits the limit: it must
+	// not be copied as a plain file, review of PR #261), and inside the file's data.
+	for _, split := range []int{0, 100, tb.Len() / 2} {
+		code, errs, lay := exBuild(t, df, map[string]string{"a.tar.xz": archive(split, 1<<20)})
+		if code != 0 {
+			t.Fatalf("split %d, two small streams: exit %d: %s", split, code, errs)
+		}
+		if got := strings.Join(exFiles(t, lay), " "); got != "x/f" {
+			t.Errorf("split %d, two small streams: %s, want x/f", split, got)
+		}
+		code, errs, _ = exBuild(t, df, map[string]string{"a.tar.xz": archive(split, xzDictCap+32<<20)})
+		if code == 0 || !strings.Contains(errs, "dictionary") {
+			t.Errorf("split %d, second stream over the limit: exit %d, stderr %q", split, code, errs)
+		}
+	}
+}

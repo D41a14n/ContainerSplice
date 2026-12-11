@@ -15,6 +15,8 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -525,6 +527,7 @@ func runCmd(args []string, stdout, stderr io.Writer) int {
 		ctxDir = pos[0]
 	}
 	// As docker build: with a context and no -f, the Dockerfile is CONTEXT/Dockerfile.
+	ctxDir = physicalDir(ctxDir)
 	if ctxDir != "" && !set["f"] && !set["file"] {
 		*file = filepath.Join(ctxDir, "Dockerfile")
 	}
@@ -618,7 +621,7 @@ func runCmd(args []string, stdout, stderr io.Writer) int {
 	rec.source, rec.file = source, *file
 	if cmd == "build" {
 		if ctxDir == "" {
-			ctxDir = filepath.Dir(*file)
+			ctxDir = dirOfFile(*file)
 		}
 		if st, err := os.Stat(ctxDir); err != nil || !st.IsDir() {
 			fmt.Fprintf(stderr, "ctrsp build: context %q is not a directory%s\n", ctxDir, pushHint)
@@ -1034,7 +1037,7 @@ func parseBuildContexts(vals []string) (map[string]dockerfile.BuildContext, erro
 			if i := strings.LastIndex(p, "@sha256:"); i > 0 {
 				p, dig = p[:i], p[i:]
 			}
-			abs, err := filepath.Abs(p)
+			abs, err := filepath.Abs(physicalDir(p))
 			if err != nil {
 				return nil, err
 			}
@@ -1047,7 +1050,7 @@ func parseBuildContexts(vals []string) (map[string]dockerfile.BuildContext, erro
 		case strings.Contains(val, "://") || strings.HasPrefix(val, "git@"):
 			return nil, fmt.Errorf("%s: remote contexts (%s) are not supported: they would fetch at build time; download the files and give a directory", n, val)
 		default:
-			abs, err := filepath.Abs(val)
+			abs, err := filepath.Abs(physicalDir(val))
 			if err != nil {
 				return nil, err
 			}
@@ -1059,6 +1062,39 @@ func parseBuildContexts(vals []string) (map[string]dockerfile.BuildContext, erro
 		out[key] = bc
 	}
 	return out, nil
+}
+
+// physicalDir resolves a directory path that contains ".." the way the OS (and
+// Docker) does: symlinks are followed first, then "..". The filepath functions
+// remove "link/.." as text, which can name another directory, so the
+// Dockerfile, .dockerignore and the sources could come from different places.
+// Any other path is returned as typed. Windows itself removes ".." as text.
+func physicalDir(dir string) string {
+	if runtime.GOOS == "windows" || !slices.Contains(strings.Split(dir, "/"), "..") {
+		return dir
+	}
+	p := dir
+	if !filepath.IsAbs(p) {
+		wd, err := os.Getwd()
+		if err != nil {
+			return dir
+		}
+		p = wd + "/" + p // not filepath.Join, which would remove "link/.."
+	}
+	if r, err := filepath.EvalSymlinks(p); err == nil {
+		return r
+	}
+	return dir // does not exist: the caller reports it with the path as typed
+}
+
+// dirOfFile is the directory of a Dockerfile path, see physicalDir.
+func dirOfFile(file string) string {
+	if i := strings.LastIndexByte(file, '/'); i > 0 {
+		if d := physicalDir(file[:i]); d != file[:i] {
+			return d
+		}
+	}
+	return filepath.Dir(file)
 }
 
 // parseAnnotations reads --annotation values: [TYPE[,TYPE]:]KEY=VALUE with

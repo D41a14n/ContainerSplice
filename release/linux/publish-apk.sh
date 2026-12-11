@@ -41,9 +41,10 @@ rm -rf "$work" && mkdir -p "$work/stage" "$work/repo"
 nfpmv="$(sed -E 's/^v//; s/-([a-z]+)\.([0-9]+)$/-\1\2/' <<<"$version")"
 apkv="${nfpmv/-/_}"
 if [[ "${DRY_RUN:-0}" != 1 ]]; then
-  # An empty prefix makes `aws s3 ls` exit 1 with no output; any message on stderr is a real error.
-  if ! listing="$(aws s3 ls "s3://$BUCKET/apk/" --recursive 2>"$work/ls.err")" && [[ -s "$work/ls.err" ]]; then
-    echo "cannot list s3://$BUCKET/apk/: $(cat "$work/ls.err")" >&2; exit 1
+  # An empty prefix makes `aws s3 ls` exit 1 with no output; a message on stderr or another exit code is a real error.
+  rc=0; listing="$(aws s3 ls "s3://$BUCKET/apk/" --recursive 2>"$work/ls.err")" || rc=$?
+  if [[ $rc -gt 1 || ( $rc -eq 1 && -s "$work/ls.err" ) ]]; then
+    echo "cannot list s3://$BUCKET/apk/ (exit $rc): $(cat "$work/ls.err")" >&2; exit 1
   fi
   existing="$(awk '{print $4}' <<<"$listing" | grep -E "/ctrsp-${apkv//./\\.}(-r[0-9]+)?\.apk$" || true)"
   [[ -z "$existing" ]] || { echo "refused: $version is already in the apk repository: $existing" >&2; exit 1; }

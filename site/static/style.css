@@ -118,3 +118,6 @@ header nav > a:first-child { margin-inline-start: 0; }
 .intro-art { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
 .intro-art img { width: auto; max-width: 100%; max-height: min(55vh, 36rem); margin-inline: auto; object-fit: contain; }
 @media (max-width: 699px) { header nav { justify-content: flex-start; } }
+
+/* Pictures in blog posts are plain <p><img></p>. */
+main p > img { display: block; max-width: 100%; height: auto; border-radius: .6rem; }

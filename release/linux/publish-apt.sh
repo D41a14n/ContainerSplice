@@ -37,7 +37,12 @@ rm -rf "$work" && mkdir -p "$work/stage" "$work/debs" "$work/repo"
 if [[ "${DRY_RUN:-0}" != 1 ]]; then
   # nFPM writes a pre-release 0.0.1-test as 0.0.1~test.
   debv="${version#v}"; debv="${debv/-/\~}"
-  existing="$(aws s3 ls "s3://$BUCKET/apt/pool/" --recursive | awk '{print $4}' | grep -F "/ctrsp_${debv}_" || true)"
+  # An empty prefix makes `aws s3 ls` exit 1 with no output; a message on stderr or another exit code is a real error.
+  rc=0; listing="$(aws s3 ls "s3://$BUCKET/apt/pool/" --recursive 2>"$work/ls.err")" || rc=$?
+  if [[ $rc -gt 1 || ( $rc -eq 1 && -s "$work/ls.err" ) ]]; then
+    echo "cannot list s3://$BUCKET/apt/pool/ (exit $rc): $(cat "$work/ls.err")" >&2; exit 1
+  fi
+  existing="$(awk '{print $4}' <<<"$listing" | grep -F "/ctrsp_${debv}_" || true)"
   [[ -z "$existing" ]] || { echo "refused: $version is already in the apt pool: $existing" >&2; exit 1; }
 fi
 GOBIN="$work/bin" go install "github.com/goreleaser/nfpm/v2/cmd/nfpm@${NFPM_VERSION}"
@@ -77,10 +82,11 @@ if ! err=$(aws secretsmanager get-secret-value --secret-id "$SECRET" --query Ver
 fi
 aws secretsmanager get-secret-value --secret-id "$SECRET" --query SecretString --output text \
   | gpg --batch --quiet --import
-fpr="$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1=="fpr"{print $10; exit}')"
+# awk reads all of gpg's output (no exit at the first match): under pipefail a cut-off gpg would fail the release.
+fpr="$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1=="fpr" && !n++ {print $10}')"
 [[ -n "$fpr" ]] || { echo "no key in $SECRET" >&2; exit 1; }
 # The secret must hold the key whose public part is committed.
-want="$(gpg --batch --with-colons --show-keys "$pubkey" | awk -F: '$1=="fpr"{print $10; exit}')"
+want="$(gpg --batch --with-colons --show-keys "$pubkey" | awk -F: '$1=="fpr" && !n++ {print $10}')"
 [[ "$fpr" == "$want" ]] || { echo "secret key $fpr does not match committed public key $want" >&2; exit 1; }
 
 "$root/release/linux/build-apt-repo.sh" --repo "$work/repo" --sign-key "$fpr" "$work/debs"/*.deb
