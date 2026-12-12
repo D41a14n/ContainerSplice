@@ -1,0 +1,43 @@
+2026-12-10, one 4-core x86_64 Linux VM; git 2.43.0, GNU grep 3.11, bash 5.2.21
+
+history-length.sh: see the table in the post.
+
+conditions.sh <public repository> v0.1.0-beta.5 (12 commits), failures per 500 (other jobs running, load average 8.5 at the start)
+normal x10:     173 153 177 163 128 136 157 146 202 342
+grep 20ms late: 0 0 0
+git 20ms late:  36 49 51
+one core:       113 87 128
+two cores:      259 271 296
+busy machine:   54 117 96
+normal again:   152 152 149
+
+conditions.sh <empty test repository>, 12 commits, failures per 500 (other jobs running, load average 6.9 at the start)
+normal x10:     177 212 204 172 174 209 195 163 178 227
+grep 20ms late: 0 0 0
+git 20ms late:  30 19 41
+one core:       110 109 105
+two cores:      262 302 369
+busy machine:   94 80 96
+normal again:   188 187 221
+
+trace.bt during 1,000 runs at v0.1.0-beta.5: 420 failed
+Failed: grep's first read returned 1 line in 307 runs; grep started to exit a median 53 us after git's first write
+Passed: grep's first read returned all 12 lines in 411 of 580 runs; median exit start 249 us; git's 12 writes took a median 171 us
+
+conditions.sh <public repository> v0.1.0-beta.5 again, machine otherwise quiet, failures per 500
+normal x10:     473 484 475 457 465 483 476 480 464 400
+grep 20ms late: 0 0 0
+git 20ms late:  2 0 0
+one core:       36 26 47
+two cores:      475 483 477
+busy machine:   70 100 82
+normal again:   154 204 206   (right after the busy part; we have not explained why it did not return to about 470)
+
+storage.sh <public repository> v0.1.0-beta.5, failures per 500
+quiet packed: 385 348 471 456 437
+quiet loose:  497 495 485 495 497
+busy packed:  125 91 106 56 95
+busy loose:   97 78 133 169 66
+
+12 empty commits, machine quiet: loose 450 to 480 per 500 (16 batches), packed 0 per 500 (2 batches)
+history-length.sh repeated for 12 commits: 872 per 1,000

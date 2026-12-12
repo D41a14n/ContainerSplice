@@ -278,6 +278,19 @@ func configPath(file, ctxDir string) string {
 	if rel, err := filepath.Rel(ctxDir, file); err == nil && !strings.HasPrefix(rel, "..") {
 		return filepath.ToSlash(rel)
 	}
+	// one path can be resolved (physicalDir) and the other as typed: compare both resolved
+	resolved := func(dir string) string {
+		if abs, err := filepath.Abs(dir); err == nil {
+			if r, err := filepath.EvalSymlinks(abs); err == nil {
+				return r
+			}
+		}
+		return dir
+	}
+	f := filepath.Join(resolved(dirOfFile(file)), filepath.Base(file))
+	if rel, err := filepath.Rel(resolved(ctxDir), f); err == nil && !strings.HasPrefix(rel, "..") {
+		return filepath.ToSlash(rel)
+	}
 	return filepath.Base(file)
 }
 

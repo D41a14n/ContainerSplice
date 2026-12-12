@@ -1,13 +1,13 @@
 module containersplice.org/containersplice
 
-go 1.26.11
+go 1.26.12
 
 require (
-	github.com/docker/cli v29.9.3+incompatible
+	github.com/docker/cli v29.10.1+incompatible
 	github.com/google/go-containerregistry v0.22.1
 	github.com/moby/buildkit v0.35.1
 	github.com/moby/patternmatcher v0.6.1
-	github.com/ulikunitz/xz v0.5.17
+	github.com/ulikunitz/xz v0.5.18
 	golang.org/x/term v0.48.0
 )
 

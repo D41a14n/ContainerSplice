@@ -40,9 +40,10 @@ rm -rf "$work" && mkdir -p "$work/stage" "$work/rpms" "$work/repo/packages"
 [[ "$version" != *+* ]] || { echo "refused: +build versions are not mapped to rpm versions" >&2; exit 2; }
 rpmv="${version#v}"; rpmv="${rpmv/-/\~}"
 if [[ "${DRY_RUN:-0}" != 1 ]]; then
-  # An empty prefix makes `aws s3 ls` exit 1 with no output; any message on stderr is a real error.
-  if ! listing="$(aws s3 ls "s3://$BUCKET/rpm/packages/" 2>"$work/ls.err")" && [[ -s "$work/ls.err" ]]; then
-    echo "cannot list s3://$BUCKET/rpm/packages/: $(cat "$work/ls.err")" >&2; exit 1
+  # An empty prefix makes `aws s3 ls` exit 1 with no output; a message on stderr or another exit code is a real error.
+  rc=0; listing="$(aws s3 ls "s3://$BUCKET/rpm/packages/" 2>"$work/ls.err")" || rc=$?
+  if [[ $rc -gt 1 || ( $rc -eq 1 && -s "$work/ls.err" ) ]]; then
+    echo "cannot list s3://$BUCKET/rpm/packages/ (exit $rc): $(cat "$work/ls.err")" >&2; exit 1
   fi
   existing="$(awk '{print $4}' <<<"$listing" | grep -F "ctrsp-${rpmv}-" || true)"
   [[ -z "$existing" ]] || { echo "refused: $version is already in the rpm repository: $existing" >&2; exit 1; }
@@ -69,8 +70,9 @@ if ! err=$(aws secretsmanager get-secret-value --secret-id "$SECRET" --query Ver
 fi
 aws secretsmanager get-secret-value --secret-id "$SECRET" --query SecretString --output text >"$GNUPGHOME/secret.asc"
 gpg --batch --quiet --import "$GNUPGHOME/secret.asc"
-fpr="$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1=="fpr"{print $10; exit}')"
-want="$(gpg --batch --with-colons --show-keys "$pubkey" | awk -F: '$1=="fpr"{print $10; exit}')"
+# awk reads all of gpg's output (no exit at the first match): under pipefail a cut-off gpg would fail the release.
+fpr="$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1=="fpr" && !n++ {print $10}')"
+want="$(gpg --batch --with-colons --show-keys "$pubkey" | awk -F: '$1=="fpr" && !n++ {print $10}')"
 [[ -n "$fpr" && "$fpr" == "$want" ]] || { echo "secret key '$fpr' does not match committed public key $want" >&2; exit 1; }
 
 # nFPM config: release/linux/nfpm.yaml plus the rpm signature key (the copy lives in tmpfs too).

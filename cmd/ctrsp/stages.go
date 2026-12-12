@@ -139,7 +139,7 @@ func (sc *stageSet) openBase(st dockerfile.Stage, ropt image.RemoteOptions, bo b
 		if err != nil {
 			return nil, err
 		}
-		return image.AppendFiles(img, spec, bo.appendOpts("FROM "+st.Context+" (build context "+st.ContextDir+")", false))
+		return image.AppendFiles(img, spec, bo.appendOpts("FROM "+st.Context+" (build context)", false))
 	}
 	if st.BaseStage >= 0 {
 		img := sc.imgs[st.BaseStage]

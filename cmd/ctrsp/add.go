@@ -16,6 +16,7 @@ import (
 	"github.com/google/go-containerregistry/pkg/v1/empty"
 	"github.com/google/go-containerregistry/pkg/v1/types"
 	"github.com/ulikunitz/xz"
+	"github.com/ulikunitz/xz/lzma"
 
 	v1 "github.com/google/go-containerregistry/pkg/v1"
 
@@ -122,8 +123,20 @@ func isArchive(p string) (bool, compression, error) {
 			return false, compXz, fmt.Errorf("%s is an xz archive whose dictionary (%d bytes) is above the %d byte limit; refusing it instead of copying it as a plain file (not wired)", p, d, xzDictCap)
 		}
 	}
+	// A later xz block can be over the limit too and be needed for the first tar
+	// header: what the file is stays unknown, so it is refused, never copied.
+	overLimit := func(err error) error {
+		var big *lzma.ErrDictSize
+		if errors.As(err, &big) {
+			return fmt.Errorf("%s: %w; refusing it instead of copying it as a plain file (not wired)", p, err)
+		}
+		return nil
+	}
 	r, c, comp, err := openPlain(p)
 	if err != nil {
+		if e := overLimit(err); e != nil {
+			return false, comp, e
+		}
 		if comp != compNone { // a damaged compressed stream is not an archive: copied as a plain file
 			return false, comp, nil
 		}
@@ -134,6 +147,9 @@ func isArchive(p string) (bool, compression, error) {
 		return false, comp, fmt.Errorf("%s looks like a zstd file; extracting zstd archives is not wired into 'ctrsp build' yet (Docker may extract it, copying it as a file would differ)", p)
 	}
 	_, err = tar.NewReader(r).Next()
+	if e := overLimit(err); e != nil {
+		return false, comp, e
+	}
 	return err == nil, comp, nil
 }
 

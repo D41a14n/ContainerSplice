@@ -5,6 +5,7 @@ import io
 import os
 import subprocess
 import sys
+import shutil
 import tempfile
 import unittest
 
@@ -58,6 +59,7 @@ def tsv(path, rows):
 class Report(unittest.TestCase):
     def mk(self, speed_dir, cols):
         d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
         os.makedirs(os.path.join(d, speed_dir))
         os.makedirs(os.path.join(d, "conformance"))
         rows = []
@@ -99,6 +101,7 @@ class Report(unittest.TestCase):
 
     def test_refusal_fixture_has_no_timing(self):
         d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
         os.makedirs(os.path.join(d, "conformance"))
         os.makedirs(os.path.join(d, "speed"))
         with open(os.path.join(d, "conformance", "r.json"), "w") as f:
@@ -111,6 +114,7 @@ class Report(unittest.TestCase):
 class RerunList(unittest.TestCase):
     def test_features_without_main_rows_are_not_rerun(self):
         d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
         os.makedirs(os.path.join(d, "conformance"))
         os.makedirs(os.path.join(d, "speed"))
         with open(os.path.join(d, "conformance", "r.json"), "w") as f:
@@ -120,6 +124,7 @@ class RerunList(unittest.TestCase):
 
     def test_slower_feature_is_rerun(self):
         d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
         os.makedirs(os.path.join(d, "speed"))
         rows = []
         for t, b in (("ctrsp", 2.0), ("docker-cold", 1.0), ("docker-nocache", 1.0)):
@@ -136,6 +141,7 @@ class Analyze(unittest.TestCase):
         sys.path.insert(0, a)
         import analyze as A
         d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
         for sd in ("speed", "speed-cross"):
             os.makedirs(os.path.join(d, sd))
             rows = []

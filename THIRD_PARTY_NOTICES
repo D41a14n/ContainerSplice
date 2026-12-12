@@ -11,7 +11,7 @@ Summary (module, version, licence files):
 
 - github.com/agext/levenshtein v1.2.3: LICENSE = Apache-2.0, NOTICE = NOTICE
 - github.com/containerd/typeurl/v2 v2.3.0: LICENSE = Apache-2.0
-- github.com/docker/cli v29.9.3+incompatible: LICENSE = Apache-2.0, NOTICE = NOTICE, cli/connhelper/internal/syntax/LICENSE = BSD-3-Clause
+- github.com/docker/cli v29.10.1+incompatible: LICENSE = Apache-2.0, NOTICE = NOTICE, cli/connhelper/internal/syntax/LICENSE = BSD-3-Clause
 - github.com/docker/docker-credential-helpers v0.9.9: LICENSE = MIT
 - github.com/docker/go-units v0.5.0: LICENSE = Apache-2.0
 - github.com/google/go-containerregistry v0.22.1: LICENSE = Apache-2.0
@@ -25,7 +25,7 @@ Summary (module, version, licence files):
 - github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10: LICENSE = BSD-3-Clause, generator/pattern/LICENSE = MIT
 - github.com/sirupsen/logrus v1.10.2: LICENSE = MIT
 - github.com/tonistiigi/go-csvvalue v0.0.0-20240814133006-030d3b2625d0: LICENSE = MIT
-- github.com/ulikunitz/xz v0.5.17: LICENSE = BSD-3-Clause
+- github.com/ulikunitz/xz v0.5.18: LICENSE = BSD-3-Clause
 - golang.org/x/sync v0.24.0: LICENSE = BSD-3-Clause, PATENTS = PATENTS
 - golang.org/x/sys v0.50.0: LICENSE = BSD-3-Clause, PATENTS = PATENTS
 - golang.org/x/term v0.48.0: LICENSE = BSD-3-Clause, PATENTS = PATENTS
@@ -449,7 +449,7 @@ github.com/containerd/typeurl/v2 v2.3.0  --  LICENSE  (Apache-2.0)
    limitations under the License.
 
 ------------------------------------------------------------------------------
-github.com/docker/cli v29.9.3+incompatible  --  LICENSE  (Apache-2.0)
+github.com/docker/cli v29.10.1+incompatible  --  LICENSE  (Apache-2.0)
 ------------------------------------------------------------------------------
 
 
@@ -645,7 +645,7 @@ github.com/docker/cli v29.9.3+incompatible  --  LICENSE  (Apache-2.0)
    limitations under the License.
 
 ------------------------------------------------------------------------------
-github.com/docker/cli v29.9.3+incompatible  --  NOTICE  (NOTICE)
+github.com/docker/cli v29.10.1+incompatible  --  NOTICE  (NOTICE)
 ------------------------------------------------------------------------------
 
 Docker
@@ -669,7 +669,7 @@ For more information, see https://www.bis.doc.gov
 See also https://www.apache.org/dev/crypto.html and/or seek legal counsel.
 
 ------------------------------------------------------------------------------
-github.com/docker/cli v29.9.3+incompatible  --  cli/connhelper/internal/syntax/LICENSE  (BSD-3-Clause)
+github.com/docker/cli v29.10.1+incompatible  --  cli/connhelper/internal/syntax/LICENSE  (BSD-3-Clause)
 ------------------------------------------------------------------------------
 
 Copyright (c) 2016, Daniel Martí. All rights reserved.
@@ -3491,7 +3491,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-github.com/ulikunitz/xz v0.5.17  --  LICENSE  (BSD-3-Clause)
+github.com/ulikunitz/xz v0.5.18  --  LICENSE  (BSD-3-Clause)
 ------------------------------------------------------------------------------
 
 Copyright (c) 2014-2022  Ulrich Kunitz

@@ -301,7 +301,7 @@ def main(argv):
     if ctrl:
         lines += ["", "Control tool (`crane append` of a layer built with tar; only fixtures with a `crane.txt`): " + "; ".join(ctrl)]
     if has_inspect:
-        lines += ["", "Conformance is checked on images built with `ctrsp build --inspect-base` (D-025); the default mode does not create directory entries over a registry base (accepted deviation KD-002, an informational note is printed). Speed: `ctrsp` is the shipped default and decides the verdict; `ctrsp --inspect-base` downloads the base layers it needs and is expected to be slower on cold bases."]
+        lines += ["", "Conformance is checked on images built with `ctrsp build --inspect-base` (D-025) and, under 'default mode conformance' below, on images built without it: since D-048 the default inspects registry bases too. Speed: `ctrsp` is the shipped default and decides the verdict; `ctrsp --inspect-base` is timed as a separate series."]
     lines += ["", "Conformance PASS means: no difference outside the `KNOWN:` lines of the feature's FEATURE.md. 'PASS (known: KD-nnn)' is NOT 'conformant': each id is a deviation from Docker in the known-deviations register (D-019). Layer counts and image history are not part of conformance.", ""]
     dflt = sorted(glob.glob(os.path.join(d, "conformance-default", "*.json")))
     if dflt:
