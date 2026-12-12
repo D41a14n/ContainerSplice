@@ -1,12 +1,12 @@
 # ContainerSplice public export manifest
-source-commit: c93c4321763065e7b3c202b5d06c06aeb5a83911
+source-commit: f47dba049c54d049544526bdbdd6f14443e9cc59
 source-ref: origin/main
 allowlist-sha256: ec88e1d165594caa12cdbde16eab5cf77b0f38e1aa867d39eb6e8fdd25408f5d
 denylist-sha256: 566c386038d52282a9f4d6b530bc9c929316ec9a58ffb62723eebb063f2e6fa6
-files: 497
-bytes: 1782127
+files: 498
+bytes: 1786907
 not-present-at-ref: none
-deny-scan: pass (hard 0, warnings 456)
+deny-scan: pass (hard 0, warnings 458)
 go-checks: pass
 by-top-level:
   (root files)   11
@@ -16,9 +16,9 @@ by-top-level:
   docs           4
   internal       141
   release        11
-  site           24
+  site           25
   testdata       230
-tree-sha256: 1381422e7121d11e55a09036aaa3ffa6b6679210acf1ca275845e9a5710ce427   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+tree-sha256: cf8db9c65f036bf638988869f1527c797c25148e569985a62f52454cfc2efc78   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
 61eb8fbe7f1e7c59c8cff660c9cee1a7721f91b2e1807c396ac6160f78e3480b  644  .github/dependabot.yml
@@ -265,6 +265,7 @@ dac5e4b256dd010520e13fd2698978518d5f226ef547061e4851db72c91381a5  755  release/l
 f285b3b82e4ac8c5a94f8de88167b9cd9b5d3ae8c6744353d5af425154e1cde4  644  release/windows/ctrsp-setup.ps1
 c1b52765b248f8b3f7c49b0df6fa1ece25e7b06b1e242be0db09d13be112f588  644  site/.gitignore
 b8f045dd50420f15701bc2d351e8b4accca8098c5d8e097d0e42e10d5f7dfbd9  644  site/blog/dockerfile-without-daemon.md
+2b212846cef32124c3a10bba3b0541d44796586267504c15cb64827bd6f75a1d  644  site/blog/linux-images-on-windows.md
 a41afd50765952fae032df88f03c366d42684972a599974b2c8e2d442d170b83  644  site/blog/why-no-version-5.md
 3acf0acab5c2679b108c799c2084e9f82014600a8ea8c9a3a2cdc56e2dfce2f3  755  site/blog/why-no-version-5/conditions.sh
 3000e57331c27923fb3ffed716831487f0cc21bc538cce5f7eefd7df75131395  755  site/blog/why-no-version-5/history-length.sh
