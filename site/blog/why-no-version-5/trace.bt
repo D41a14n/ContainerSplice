@@ -1,0 +1,5 @@
+tracepoint:sched:sched_process_exec /comm=="git"||comm=="grep"/ { printf("%lld %s %d exec 0\n",nsecs,comm,pid); }
+tracepoint:syscalls:sys_enter_write /comm=="git" && args->fd==1 && args->count==41/ { printf("%lld git %d write 0\n",nsecs,pid); }
+tracepoint:syscalls:sys_exit_read /comm=="grep" && args->ret>=41 && args->ret<=492 && args->ret%41==0/ { printf("%lld grep %d read %d\n",nsecs,pid,args->ret); }
+tracepoint:sched:sched_process_exit /comm=="git"||comm=="grep"/ { printf("%lld %s %d exit 0\n",nsecs,comm,pid); }
+tracepoint:signal:signal_generate /args->sig==13 && comm=="git"/ { printf("%lld git %d sigpipe 0\n",nsecs,pid); }

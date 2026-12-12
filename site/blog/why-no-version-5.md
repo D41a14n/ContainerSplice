@@ -107,9 +107,71 @@ Twelve commits mean twelve separate writes, and each write after the match is an
 the output going to a file, the same command makes a single write. Setting `GIT_FLUSH=0`, which turns the flushing
 off, gave us 500 passes out of 500.
 
+## Why does it fail only sometimes?
+
+The same command on the same commits passes, then fails, then passes again. Nothing in the input changes. What changes is
+**who finishes first**:
+
+- If git writes its last line **before** grep has closed the pipe, nobody gets hurt. The lines wait in the pipe, git exits
+  with 0, and the check passes.
+- If grep closes the pipe while git **still has a line to write**, git is killed and the check fails.
+
+So how close is this race? We recorded 1,000 runs at beta.5 with kernel tracing (`bpftrace`). git typically needed about 170
+microseconds, less than a fifth of a millisecond, to write all 12 lines. grep has to wake up, read, match and exit
+within that time to cause a failure. Here are two of those runs:
+
+![Two traced runs. Passing: git writes all 12 lines in 172 microseconds and grep reads them at 230. Failing: grep reads one line at 44 microseconds and starts to exit at 61, and git's eighth write, at 151, is refused.](blog-no-v5-race.png)
+
+In the run that passed, grep was slow. By the time it looked, all 12 lines were in the pipe and git had nothing left to
+write. In the run that failed, grep was quick. It took the first line, found its match and left, and git's eighth write
+hit a closed pipe. **The check fails when grep is quick and passes when grep is slow.**
+
+Of those 1,000 runs, 420 failed. In most of the failures, grep's first read returned a single line. In most of the passes,
+it returned all 12.
+
+### Why 150 failures one time and 480 the next?
+
+Neither program decides when it runs. The operating system does: it picks a CPU core for each one, makes it wait if the
+core is taken, and wakes grep when data arrives. A delay of 50 microseconds on either side can change the winner.
+
+So there is no single failure rate to find. These are batches of 500 runs, on one machine, on the same 12 commits of beta.5:
+
+| Machine | Failures in each batch of 500 |
+|---|---|
+| Quiet | 473, 484, 475, 457, 465, 483, 476, 480, 464, 400 |
+| Other jobs running | 173, 153, 177, 163, 128, 136, 157, 146, 202, 342 |
+| All cores kept busy on purpose | 70, 100, 82 |
+
+**The busier the machine, the more often the broken check passed.** That sounds backwards until you look at the race again.
+On a quiet machine, grep gets a free core right away, reads the first line and leaves while git is still writing. On a
+busy one, grep often has to wait for its turn, and that gives git time to finish.
+
+To check this explanation, we changed only the timing on the quiet machine and left the commits and the check alone:
+
+| What we changed | Failures per 500 (three batches) |
+|---|---|
+| grep starts 20 ms late | 0, 0, 0 |
+| git starts 20 ms late | 2, 0, 0 |
+| Both share one CPU core | 36, 26, 47 |
+| Both limited to two cores | 475, 483, 477 |
+
+- **grep late:** git always finishes first, so the bug disappears.
+- **git late:** you might expect an early grep to win every time. But a grep that has been waiting is asleep, and it has to
+  be woken when the first line arrives. By then git has nearly always finished.
+- **One core:** the two programs can't run at the same moment, so git usually gets all its lines out in one turn.
+- **Two cores:** they can run side by side again, and the failures are back.
+
+git's own pace matters too. git can keep each commit in a separate file ("loose") or many together in one ("packed").
+Reading loose commits takes longer, which spreads out the writes and leaves grep more time. With the same commits on the quiet
+machine, five batches failed 485 to 497 times when loose and 348 to 471 times when packed.
+
+This is also what makes such a bug hard to catch. A test on your laptop, a retry in CI and the real release are three
+different races. A pass only tells you who won that time.
+
 ## Why did the earlier betas pass?
 
-Because the project was young. The public repository started with very little history: 3 commits on main at beta.1,
+Because the project was young, and git had less to write. With 3 lines, git is done almost at once, and grep has hardly any
+time to get in its way. With 100 lines, git is still writing long after grep has left. The public repository started with very little history: 3 commits on main at beta.1,
 6 at beta.4. By beta.5 there were 12.
 
 We made an empty test repository, added commits, and ran the old line 1,000 times at each length, always looking for
@@ -132,12 +194,13 @@ the newest commit:
 | 50 | 988 | 0 |
 | 100 | 929 | 0 |
 
-These numbers are from one 4-core Linux machine (git 2.43, GNU grep 3.11, bash 5.2). It's a race, so yours will
-differ. On the same machine, the real repository at beta.5 failed 160 times out of 500, not three quarters of the time.
-The shape is the point: the line worked while the history was short, then stopped working as we kept committing. Nobody
-had touched it.
+These numbers are from one 4-core Linux machine (git 2.43, GNU grep 3.11, bash 5.2), with loose commits, and they move for
+the reasons above. At 12 commits we have since seen anything from about 35% to 95% on that same machine. Don't read the
+exact heights; read the shape. The line worked while the history was short, then stopped working as we kept committing.
+Nobody had touched it. The [scripts](https://github.com/D41a14n/ContainerSplice/tree/main/site/blog/why-no-version-5) are
+in the repository if you want to try your own machine.
 
-Running the release again didn't help either. We tried, and it failed the same way.
+Running the release again was one more race. We tried it once, and grep won again.
 
 ## The fix
 

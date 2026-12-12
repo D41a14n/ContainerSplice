@@ -1,12 +1,12 @@
 # ContainerSplice public export manifest
-source-commit: 6b3c5c8c13701b2f33b6d7a9ad04283328360872
+source-commit: c93c4321763065e7b3c202b5d06c06aeb5a83911
 source-ref: origin/main
 allowlist-sha256: ec88e1d165594caa12cdbde16eab5cf77b0f38e1aa867d39eb6e8fdd25408f5d
 denylist-sha256: 566c386038d52282a9f4d6b530bc9c929316ec9a58ffb62723eebb063f2e6fa6
-files: 491
-bytes: 1671521
+files: 497
+bytes: 1782127
 not-present-at-ref: none
-deny-scan: pass (hard 0, warnings 455)
+deny-scan: pass (hard 0, warnings 456)
 go-checks: pass
 by-top-level:
   (root files)   11
@@ -16,9 +16,9 @@ by-top-level:
   docs           4
   internal       141
   release        11
-  site           18
+  site           24
   testdata       230
-tree-sha256: 53f20bccc9b45e0c74e7aea2b7c8f8ab927addd42001496f8dea03c48467609b   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+tree-sha256: 1381422e7121d11e55a09036aaa3ffa6b6679210acf1ca275845e9a5710ce427   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
 61eb8fbe7f1e7c59c8cff660c9cee1a7721f91b2e1807c396ac6160f78e3480b  644  .github/dependabot.yml
@@ -109,7 +109,7 @@ b1eaa97da1316bbbfdfe5bbadf7bca68dc3538f5a00643f39fb8ef18543fc6cd  644  docs/FEAT
 935b8de3ab61a27c364998bac97bccfb0f5d04882c8ef8edf7b49e8a0bc03956  644  docs/ONBUILD.md
 99c67c921be71e8b03f433d429e74f9ab068b878ff56d1e3cc19c3a024075111  644  docs/language.md
 0aa482a0df6931a8e76be18fd4af6042c402eb7cc8c3bbde88ccbc458690bdbe  644  docs/privacy.md
-6f2cac09863208141420b33f5cda9cff54d8a8ea4ce71e036eb77277ceb22c74  644  go.mod
+3d038015d52f264e748e05f7cadb1fa8d15288d84cb4e9841774a8e36368cdee  644  go.mod
 64691a7591b5320f064f83612064cf9b3276dc9d10db3f858cf54a9bd44888d7  644  go.sum
 630ada168798989fb813eec237f34768d76ed2b8ca4a8c5072f0b4b63129e112  644  internal/dockerfile/errors.go
 cd27f8d3108faed304bedb9b12db0493f459d6a2197a6f66f0a2c6ab64279b48  644  internal/dockerfile/ignore.go
@@ -265,7 +265,12 @@ dac5e4b256dd010520e13fd2698978518d5f226ef547061e4851db72c91381a5  755  release/l
 f285b3b82e4ac8c5a94f8de88167b9cd9b5d3ae8c6744353d5af425154e1cde4  644  release/windows/ctrsp-setup.ps1
 c1b52765b248f8b3f7c49b0df6fa1ece25e7b06b1e242be0db09d13be112f588  644  site/.gitignore
 b8f045dd50420f15701bc2d351e8b4accca8098c5d8e097d0e42e10d5f7dfbd9  644  site/blog/dockerfile-without-daemon.md
-2042c8496ddf1d60945f49370fd6cf1a6f62241fe1480a109ffacec2f69f1fc7  644  site/blog/why-no-version-5.md
+a41afd50765952fae032df88f03c366d42684972a599974b2c8e2d442d170b83  644  site/blog/why-no-version-5.md
+3acf0acab5c2679b108c799c2084e9f82014600a8ea8c9a3a2cdc56e2dfce2f3  755  site/blog/why-no-version-5/conditions.sh
+3000e57331c27923fb3ffed716831487f0cc21bc538cce5f7eefd7df75131395  755  site/blog/why-no-version-5/history-length.sh
+f852fc4df528a7401ff9948f0470dcc85db7db8b12de76772df77b397f24df7a  644  site/blog/why-no-version-5/results.txt
+34363b46d41fb8ff2122a3460b56667014c938f364b9a8a9946c0e50a77cf240  755  site/blog/why-no-version-5/storage.sh
+9aeae2b1adc9dcaab0964ad70a8fe754e3638a5bcb58a6865b8219316a02e41e  644  site/blog/why-no-version-5/trace.bt
 edc9912d3d8e64f2664820051ce06b256bf3d9e589435fbd9a1ab5640cadb5b2  644  site/build.py
 2346da4ac9959ae6afdb81a3bc9714ec99ff7d7d457b86649ff46575567b51ae  644  site/check.py
 d8589b7dbbe76c8d54e1853d8d7bf01f64bc12acc5535803c873e09ac302fc66  644  site/pages/404.html
@@ -276,6 +281,7 @@ c7f414aa7248f9e8c4034bd1dc84db983a3cc13e57a3ed9a1db1849c66a0fdd0  644  site/page
 8b2ac773cdfcae3de1af5b2b019d298b838b677994bd8b5cc52f0dbe1a5662c1  644  site/pages/safety.html
 0baa799ddaad765527128610ab7e868f271efced08a066399692664ef9fcd380  644  site/pages/verify.html
 153ef900a48077a0e0f13b528eb924d24a24caa146c8ca7e1900462a818f3bad  644  site/static/blog-no-v5-failures.png
+edc7b30b76dd6b7a07a54f919a212fb6e4c44d68910a89b9fa2a2c50dd1bd81a  644  site/static/blog-no-v5-race.png
 1e864e0a1bb7fdb13884d0ea334ceb5935fe3544c382cb94f741c58c71cd4f35  644  site/static/blog-no-v5-sigpipe.png
 36ae8088c8da6a90ce8f74ca512a598a9b98323225c7132c2eb6ba377747f12f  644  site/static/blog-no-v5-timeline.png
 16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95  644  site/static/robots.txt
