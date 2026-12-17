@@ -1,8 +1,8 @@
 ---
 title: ContainerSplice: more than 2 times faster than docker build
 description: Measured on AWS with Docker 29.1.3 and two real Dockerfiles, docker build took 1.7 to 5.8 times as long as ctrsp to build and push, 2.7 times on average. First build against first build, rebuild against rebuild; how we measured and where the time goes.
-date: 2026-12-17
-status: draft
+date: 2026-12-18
+status: published
 evidence: bench/public/2026-12-17-docker-build bench/v3
 qa: PR #285
 ---
@@ -51,18 +51,18 @@ with ECR; a later build 4.7 to 5.8 times and 2.3 to 2.5 times. Every 95% confide
 Our first attempt at this post used older measurements, and our own review found two ways they favoured ctrsp. Both
 are fixed here.
 
--  **Same state on both sides.** "First build" means nothing cached for either tool: Docker has no build cache and no
+- **Same state on both sides.** "First build" means nothing cached for either tool: Docker has no build cache and no
   images, so it pulls the base image; ctrsp has an empty cache, so it reads the base image's layers once. "Again"
   means both tools kept what the previous run left: Docker its base image and build cache, ctrsp a small index of the
   base image's paths. "Again" is the normal state of a machine that has built the image before. We never compare a
   cached tool with an uncached one.
--  **Same upload.** The base image was already in the target repository before the first timed run, and every run
+- **Same upload.** The base image was already in the target repository before the first timed run, and every run
   pushed a new tag there, so neither tool uploads the base. The local registry's log confirms it: ctrsp uploaded 2
   blobs per run, the new layer and the image configuration; Docker 2 as well, and 3 in its first builds (its `WORKDIR`
   layer differs after a wipe, ctrsp's is the same every time).
--  **Every run is a real build.** Each run adds a new file to the copied folder, so every run produces a new layer and
+- **Every run is a real build.** Each run adds a new file to the copied folder, so every run produces a new layer and
   uploads it. The images of both tools had the same structure: the base's 6 layers plus 2.
--  **One thing we'd change next time:** for each application, the 30 ctrsp runs came before the 30 Docker runs of the
+- **One thing we'd change next time:** for each application, the 30 ctrsp runs came before the 30 Docker runs of the
   same pair. Each tool's runs were consecutive, because Docker's first-build runs wipe the state its later runs need.
   Within a series the first and last runs differ by at most 9%, far less than the gaps, but the next run will
   alternate.
@@ -90,24 +90,24 @@ s for a later one.
 
 ## What we didn't measure
 
--  **An unchanged rebuild.** When nothing in the input changed and everything is cached, `docker build` finds every
+- **An unchanged rebuild.** When nothing in the input changed and everything is cached, `docker build` finds every
   step in its cache and does no work. In an earlier measurement, which we haven't published, that ranged from 8% less
   time than ctrsp to 31% more. ctrsp has no build cache and always builds. In CI, where every commit changes the
   input, that case is rare; on a developer machine rebuilding the same tree it is common.
--  **Other setups:** a busy shared CI runner, other regions, a registry across the internet, Arm machines, a warm page
+- **Other setups:** a busy shared CI runner, other regions, a registry across the internet, Arm machines, a warm page
   cache, other applications.
 
 ## How we measured
 
--  **Machine:** one new AWS c7i.xlarge (4 vCPU Intel Xeon Platinum 8488C, 7.6 GiB), us-east-1, Ubuntu 24.04, kernel
+- **Machine:** one new AWS c7i.xlarge (4 vCPU Intel Xeon Platinum 8488C, 7.6 GiB), us-east-1, Ubuntu 24.04, kernel
   7.0.0-1021-aws, deleted after the run.
--  **Tools:** Docker 29.1.3 with the containerd image store and buildx 0.30.1, `docker buildx build` pushing directly
-  with provenance and SBOM attestations off; ctrsp from the main branch of 15 December 2026 (commit e34e7704), built
-  with Go 1.27.5.
--  **Registries:** `registry:2` on the same machine, and Amazon ECR in the same region.
--  **Applications:** the two Dockerfiles from our earlier posts, with generated build contexts: a 49.3 MB Spring Boot
+- **Tools:** Docker 29.1.3 with the containerd image store and buildx 0.30.1, `docker buildx build` pushing directly
+  with provenance and SBOM attestations off; ctrsp built with Go 1.27.5 from the code released as v0.1.0-beta.8 (the
+  measurement ran on that code before the release).
+- **Registries:** `registry:2` on the same machine, and Amazon ECR in the same region.
+- **Applications:** the two Dockerfiles from our earlier posts, with generated build contexts: a 49.3 MB Spring Boot
   style jar for Java, and a 464-file, 24.2 MB publish folder for ASP.NET Core. The bases are pinned by digest.
--  **Runs:** for each application and tool state, one discarded warm-up and 30 timed runs, with the page cache dropped
+- **Runs:** for each application and tool state, one discarded warm-up and 30 timed runs, with the page cache dropped
   before every run. 0 runs failed.
 
 The Dockerfiles, the generator for the build contexts, every timing and the analysis script are in the project

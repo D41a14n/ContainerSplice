@@ -1,10 +1,10 @@
 # ContainerSplice public export manifest
-source-commit: 9ee08ee56f6683610a83202202946e6d71bfcc37
+source-commit: 2b8756c2846437138222d328ecd511a1a5929736
 source-ref: origin/main
 allowlist-sha256: 0d839b00e251533c9c07e9fecec0e2d0be5e303fd8e47ec02ba9ec56148384db
 denylist-sha256: 566c386038d52282a9f4d6b530bc9c929316ec9a58ffb62723eebb063f2e6fa6
 files: 542
-bytes: 3451616
+bytes: 3451684
 not-present-at-ref: none
 deny-scan: pass (hard 0, warnings 508)
 go-checks: pass
@@ -18,7 +18,7 @@ by-top-level:
   release        11
   site           34
   testdata       241
-tree-sha256: 5fa33b9899cdd05fa252d50c2664d4fb802cb49b55fbd7a7ae74533f1f35d631   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+tree-sha256: 07316e003bcf1b6c92d8169cb4772c545467ebecdd0227d5823b3139c2717e57   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
 61eb8fbe7f1e7c59c8cff660c9cee1a7721f91b2e1807c396ac6160f78e3480b  644  .github/dependabot.yml
@@ -45,7 +45,7 @@ acf8b052ec7534b8a12d44c957d89ec00055b77d12d3a2638acf1e6a1a04deeb  644  LICENSE
 42fcf41d4fe4aff21f2730eb9153e84cf8e8c18fd512b48905e180343f5b92a4  755  bench/features/run-gate.sh
 8826f269674860d9d7bc438fe02fca63892c27e4b8a7eb18eb81046fc357bc83  755  bench/features/test_conformance.py
 f360c9206c85ef81e33433e505f66c698cd4e6c25aaac91ee8bbc0db92b32810  755  bench/features/test_harness.py
-7d2346bed2a94614e5a067e9fcccf0085835e437b847fb46e40eab2c9e7371d7  644  bench/public/2026-12-17-docker-build/README.md
+dfff730b2860af76fc88c93c14f400c5708d4a7b3949cf1924fb9ecbfccf4fca  644  bench/public/2026-12-17-docker-build/README.md
 bc6a7ed2960c6c9e5fa99f21c4699023a8c780f996f7796e348b6e2879fe3d53  644  bench/public/2026-12-17-docker-build/analyze.py
 ab23a855c572935e7034cba22e25b6c86f3ad6ff08fb9dcb02a54c94e15040bf  644  bench/public/2026-12-17-docker-build/ecr/Dockerfile.dotnet
 ab2388234e56e78e216e48532e9082a7281227bca7170ceb83eff4bbf07ce98c  644  bench/public/2026-12-17-docker-build/ecr/Dockerfile.java
@@ -291,7 +291,7 @@ c1b52765b248f8b3f7c49b0df6fa1ece25e7b06b1e242be0db09d13be112f588  644  site/.git
 3c066946c3befc07eb9f5d02dab247753f4227384c4e14c214f0040fdf228269  644  site/blog/base-image-build-triggers.md
 17cc5e776e66e201aee55615efee5dcfedc9617fec1f5c9b42ffa2b7989be87d  644  site/blog/dockerfile-without-daemon.md
 2b212846cef32124c3a10bba3b0541d44796586267504c15cb64827bd6f75a1d  644  site/blog/linux-images-on-windows.md
-d3eda3b56f2844d40eadaa6325a51b12faca115dbff3ad1d2b32499a42e2a3f3  644  site/blog/why-ctrsp-is-faster.md
+680233015b701c6dc10b001abf1cced93f2de13da16f79ffd71968517812a12c  644  site/blog/why-ctrsp-is-faster.md
 a41afd50765952fae032df88f03c366d42684972a599974b2c8e2d442d170b83  644  site/blog/why-no-version-5.md
 3acf0acab5c2679b108c799c2084e9f82014600a8ea8c9a3a2cdc56e2dfce2f3  755  site/blog/why-no-version-5/conditions.sh
 3000e57331c27923fb3ffed716831487f0cc21bc538cce5f7eefd7df75131395  755  site/blog/why-no-version-5/history-length.sh
