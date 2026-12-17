@@ -47,6 +47,8 @@ Dockerfile you already have. Its command is `ctrsp`:
 $ ctrsp build --push=docker.io/yourorg/financialweb04:1.4.2 .
 ```
 
+![On a Linux machine without a Docker daemon, ctrsp builds the image and pushes it to a registry; on a second machine, docker run starts it and curl gets an answer](demo-linux.gif)
+
 
 It reads `FROM`, `COPY`, `ADD` (local files), `WORKDIR`, `ENV`, `ARG`, `LABEL`, `USER`, `EXPOSE`, `VOLUME`,
 `STOPSIGNAL`, `ENTRYPOINT` and `CMD`, including `COPY --chown` and `--chmod`, and `COPY --from` another image.
@@ -73,6 +75,8 @@ If your image needs `RUN`, keep using Docker or BuildKit for that image. ctrsp i
 
 Because ctrsp only writes files and JSON, it doesn't care which operating system it runs on. On a Windows Server
 machine with no Docker, no WSL and no virtual machine, it builds a Linux image that then runs on Linux:
+
+![On Windows Server without Docker or WSL, dotnet publish and ctrsp build push a Linux image; a Linux machine runs it](demo-windows.gif)
 
 
 ```powershell

@@ -1,6 +1,6 @@
 module containersplice.org/containersplice
 
-go 1.26.12
+go 1.27.5
 
 require (
 	github.com/docker/cli v29.10.1+incompatible

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"path"
+	"strconv"
 	"strings"
 
 	v1 "github.com/google/go-containerregistry/pkg/v1"
@@ -27,6 +28,10 @@ type buildOpts struct {
 	// Known are the directories created by earlier steps of the CURRENT stage
 	// (WORKDIR, parents); set per stage by buildStage, never by the caller.
 	Known map[string]bool
+	// Unknown is what --unknown-user/--unknown-group make of a --chown name that is not found (D-134).
+	Unknown image.ChownFallback
+	// Warn receives the warnings of such fallbacks (never silenced by --quiet); nil = stderr not wired (tests).
+	Warn io.Writer
 }
 
 // notes prints informational lines to stderr, each kind once per build.
@@ -157,6 +162,10 @@ func buildStage(plan *dockerfile.Plan, st dockerfile.Stage, ctxDir string, ig *d
 	sc.known[st.Index] = known
 	bo.Known = known
 	inspect := bo.inspectFor()
+	baseLayers := 0
+	if ls, lerr := img.Layers(); lerr == nil {
+		baseLayers = len(ls)
+	}
 	var cc image.ConfigChange
 	workdir, shellForm, err := sc.inherited(st, img)
 	if err != nil {
@@ -237,6 +246,9 @@ func buildStage(plan *dockerfile.Plan, st dockerfile.Stage, ctxDir string, ig *d
 			cc.Healthcheck = &v1.HealthConfig{Test: s.Test, Interval: s.Interval, Timeout: s.Timeout,
 				StartPeriod: s.StartPeriod, Retries: s.Retries}
 		case dockerfile.CopyStep:
+			if s.Chown, err = chownIDs(img, s.Chown, baseLayers, bo, plan.File+": "+at); err != nil {
+				return nil, fmt.Errorf("%s: %s: COPY %w", plan.File, at, err)
+			}
 			if remote {
 				bo.noteRegistry(inspect, st.Base, path.Dir(copyDest(s.Dest, workdir)) != "/")
 			}
@@ -268,6 +280,9 @@ func buildStage(plan *dockerfile.Plan, st dockerfile.Stage, ctxDir string, ig *d
 				return nil, fmt.Errorf("%s: %s: %w", plan.File, at, err)
 			}
 		case dockerfile.AddStep:
+			if s.Chown, err = chownIDs(img, s.Chown, baseLayers, bo, plan.File+": "+at); err != nil {
+				return nil, fmt.Errorf("%s: %s: ADD %w", plan.File, at, err)
+			}
 			if remote {
 				bo.noteRegistry(inspect, st.Base, path.Dir(copyDest(s.Dest, workdir)) != "/")
 			}
@@ -284,6 +299,36 @@ func buildStage(plan *dockerfile.Plan, st dockerfile.Stage, ctxDir string, ig *d
 		cc.ClearCmd = true
 	}
 	return image.Mutate(img, cc)
+}
+
+// chownIDs replaces user and group names in a --chown value by numbers read
+// from /etc/passwd and /etc/group of the image being built (D-134). A purely
+// numeric value is returned unchanged and reads nothing. With --no-inspect-base
+// a name is an error unless the stage's base has no layers: the files would
+// have to be read from the base.
+func chownIDs(img v1.Image, spec string, baseLayers int, bo buildOpts, where string) (string, error) {
+	if spec == "" {
+		return spec, nil
+	}
+	u, g, _ := strings.Cut(spec, ":")
+	if (u == "" || image.IsDigits(u)) && (g == "" || image.IsDigits(g)) {
+		return spec, nil
+	}
+	uid, gid, warns, err := image.ResolveChown(spec, func() (image.UserFiles, error) {
+		if bo.NoInspectBase && baseLayers > 0 {
+			return image.UserFiles{}, fmt.Errorf("--chown=%q: a user or group name is looked up in /etc/passwd and /etc/group of the base image, which --no-inspect-base does not read; use numeric ids or drop --no-inspect-base", spec)
+		}
+		return image.ReadUserFiles(img)
+	}, bo.Unknown)
+	if err != nil {
+		return "", err
+	}
+	for _, w := range warns {
+		if bo.Warn != nil {
+			fmt.Fprintf(bo.Warn, "%s: warning: %s\n", where, w)
+		}
+	}
+	return strconv.Itoa(uid) + ":" + strconv.Itoa(gid), nil
 }
 
 func wrap(cmd []string, shellFormCmd bool, sh []string) []string {

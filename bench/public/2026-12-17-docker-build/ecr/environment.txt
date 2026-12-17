@@ -1,0 +1,12 @@
+date=2026-12-17T05:58:02Z
+kernel=7.0.0-1021-aws
+cpu=Intel(R) Xeon(R) Platinum 8488C
+vcpus=4
+mem_kib=7962108
+docker=29.1.3
+buildx=github.com/docker/buildx 0.30.1 0.30.1-0ubuntu1~24.04.1
+storage=overlayfs [["driver-type","io.containerd.snapshotter.v1"]]
+ctrsp=ctrsp (devel) commit: unknown 
+ctrsp_sha256=b96abb6f98c7152587a34eeaf2c43040f8f26a9b3b174b3cbd9b39ef75197c59
+registry=ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/cf-bench-v3
+n=30 apps=java dotnet

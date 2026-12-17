@@ -196,6 +196,11 @@ behaviour:
   --no-inspect-base   never read base layers (no download; WORKDIR/parent directory
                       entries over a registry base are then not Docker-identical)
   --no-base-index     do not read or write the local base-layer index
+  --unknown-user UID  a COPY/ADD --chown user name that is not in the image's
+                      /etc/passwd becomes UID, with a warning (default: error;
+                      1-4294967294, never 0; not with --strict)
+  --unknown-group GID|primary  the same for a group name not in /etc/group:
+                      GID, or the user's primary group as Docker does
   --normalize-modes   COPY stores 0644/0755 (0755 dirs) instead of source modes
   --onbuild MODE      inherited ONBUILD triggers: apply (default), env (apply only
                       ENV triggers), ignore (discard all); discarded triggers warn
@@ -231,7 +236,7 @@ var buildOnlyFlags = map[string]bool{
 	"q": true, "progress": true, "check": true, "call": true, "provenance": true, "sbom": true,
 	"network": true, "add-host": true, "shm-size": true, "ulimit": true, "cgroup-parent": true, "security-opt": true,
 	"allow": true, "cache-from": true, "cache-to": true, "builder": true, "rm": true, "force-rm": true, "compress": true,
-	"no-cache-filter": true, "annotation": true,
+	"no-cache-filter": true, "annotation": true, "unknown-user": true, "unknown-group": true,
 }
 
 // refusedFlags are docker build flags ctrsp does not support, with the reason.
@@ -334,6 +339,8 @@ func runCmd(args []string, stdout, stderr io.Writer) int {
 	noInspect := fs.Bool("no-inspect-base", false, "build: do not read base layers")
 	// --inspect-base: the default since D-048; accepted (not in the help) for old scripts and the gate harness
 	inspect := fs.Bool("inspect-base", false, "build: no-op since D-048")
+	unknownUser := fs.String("unknown-user", "", "build: uid for a --chown user name that is not found (warns)")
+	unknownGroup := fs.String("unknown-group", "", "build: gid or 'primary' for a --chown group name that is not found (warns)")
 	noIndex := fs.Bool("no-base-index", false, "build: do not read or write the local base-layer index")
 	quiet := fs.Bool("quiet", false, "build: do not print informational notes")
 	fs.BoolVar(quiet, "q", false, "build: same as --quiet")
@@ -709,6 +716,27 @@ func runCmd(args []string, stdout, stderr io.Writer) int {
 		}
 	}()
 	defer image.ReleaseFetchCache() // temp files of the per-build layer cache, also after a failed build
+	var unknown image.ChownFallback
+	if *unknownUser != "" || *unknownGroup != "" {
+		if *strict {
+			fmt.Fprintln(stderr, "ctrsp build: --unknown-user/--unknown-group are not allowed with --strict: a strict build needs every --chown name to exist in the image")
+			return exitUsage
+		}
+		if *unknownUser != "" {
+			if unknown.User, err = image.ParseFallbackID(*unknownUser); err != nil {
+				fmt.Fprintln(stderr, "ctrsp build: --unknown-user="+err.Error())
+				return exitUsage
+			}
+		}
+		if *unknownGroup == "primary" {
+			unknown.GroupPrimary = true
+		} else if *unknownGroup != "" {
+			if unknown.Group, err = image.ParseFallbackID(*unknownGroup); err != nil {
+				fmt.Fprintln(stderr, "ctrsp build: --unknown-group="+err.Error()+" or 'primary'")
+				return exitUsage
+			}
+		}
+	}
 	nt := &notes{w: stderr, quiet: *quiet}
 	if len(platforms) > 1 && usesBuildPlatform(string(source)) {
 		fmt.Fprintf(stderr, "%s: warning: BUILDPLATFORM/BUILDOS/BUILDARCH/BUILDVARIANT are set to each target platform in ctrsp; "+
@@ -803,7 +831,7 @@ func runCmd(args []string, stdout, stderr io.Writer) int {
 		}
 		image.SetLayerIndexDir(layerIndexDir(*noIndex))
 		img, err := buildImage(plan, cdir, ig, ropt, buildOpts{NormalizeModes: *normModes, NoInspectBase: *noInspect, InspectBase: *inspect, ExternalBases: bases, Target: *target, Notes: nt,
-			Contexts: contexts, Remote: ropt})
+			Contexts: contexts, Remote: ropt, Unknown: unknown, Warn: stderr})
 		if err != nil {
 			if len(platforms) > 1 {
 				fmt.Fprintf(stderr, "ctrsp build: platform %s: %v\n", plat, err)

@@ -34,7 +34,7 @@ other deliberate differences are described in the sections below:
 |---|---|---|
 | `FROM image[@sha256:...]`, `FROM scratch`, `FROM stage` | Supported v1 | `--platform=` (and `ctrsp build --platform a,b`, D-064), `AS name`, variables from pre-FROM `ARG` are expanded. `--strict` (`Options.Strict`) requires external images to be digest-pinned. |
 | Multi-stage builds | Supported v1 (gated 2026-12-03, D-096) | Stage names are case-insensitive; duplicates are an error. `ENV` is inherited when a stage uses an earlier stage as base; `ARG` is not (as in Docker). |
-| `COPY src... dest` (build context) | Supported v1 | `--chown`, `--chmod`, `--link`, `--parents`, `--exclude` (`--exclude` gated 2026-12-03, D-096; `--link` and `--parents` gated 2026-12-08); heredoc sources (`COPY <<EOF /path`). |
+| `COPY src... dest` (build context) | Supported v1 | `--chown` (numbers or user/group names, D-134; names gated 2026-12-12), `--chmod`, `--link`, `--parents`, `--exclude` (`--exclude` gated 2026-12-03, D-096; `--link` and `--parents` gated 2026-12-08); heredoc sources (`COPY <<EOF /path`). |
 | `COPY --from=<stage name or index>` | Supported v1 (gated 2026-12-03, D-096) | Must name an *earlier* stage. See "Multi-stage in `ctrsp build`" below. |
 | `COPY --from=<external image>` | Supported v1 (gate PASS: `bench/features/results/2026-11-19-copy-from-image/`; D-090) | Reads the image's merged filesystem for the target platform (as BuildKit; each platform of a multi-platform build reads its own), as for a stage. A value that looks like a path (`/...`, `./...`) is refused (use `--build-context NAME=oci-layout://DIR`), and so is `--from=scratch`. As for `FROM`, a bare name that is also an OCI layout directory in the working directory (`tools/` holding an `index.json`) is read from that directory, not from the registry (follow-up: registry only for `COPY --from`). `--parents`/`--exclude` with `--from` are refused, as before. `--strict` requires a digest. A name that matches a stage defined later is an error, as in BuildKit. |
 | `ADD` local sources | Supported v1 (gated 2026-12-03, D-096; known difference KD-017, see below) | Files, directories and wildcards behave like `COPY`; a local tar archive (plain, gzip, bzip2, xz, recognised by content) is extracted into the destination directory. See "ADD in `ctrsp build`" below. |
@@ -58,7 +58,7 @@ execute them.
 ## What `ctrsp build` executes today
 
 `ctrsp build [flags] [CONTEXT]` (output: `--layout DIR`, `-t REF --push`, `--push=REF` or `-o`; see "Command line" below) builds a Dockerfile of one or more stages: `FROM` (registry, OCI layout,
-`scratch` or an earlier stage), `COPY` and local `ADD` from the build context (literal paths and wildcards; `.dockerignore` applied; numeric `--chown`, octal `--chmod`, `--parents`, `--link`), and the metadata
+`scratch` or an earlier stage), `COPY` and local `ADD` from the build context (literal paths and wildcards; `.dockerignore` applied; `--chown` with numbers or names, octal `--chmod`, `--parents`, `--link`), and the metadata
 instructions `ENV LABEL USER WORKDIR ENTRYPOINT CMD EXPOSE VOLUME STOPSIGNAL SHELL HEALTHCHECK ARG MAINTAINER`. Anything the
 parser accepts but the engine cannot do yet (`COPY --parents` or `--exclude` together with `--from` or heredoc sources,
   `COPY --parents` with `--exclude`, wildcards in `COPY --from`) fails with an explicit "not wired yet" error; nothing is skipped silently.
@@ -75,7 +75,7 @@ parser accepts but the engine cannot do yet (`COPY --parents` or `--exclude` tog
   whiteouts (`.wh.x`), opaque directories (`.wh..wh..opq`), overwrites and type changes applied. No filesystem is
   materialised; layers are streamed, file contents go through a temp spool, memory is proportional to the number of files.
   Sources are paths in that view (absolute, or relative to its root, not to `WORKDIR`); no wildcards yet.
-- Destination rules, `--chown` (numeric) and `--chmod` (octal 0001-0777, file sources only) are the same as for context
+- Destination rules, `--chown` (numbers or names) and `--chmod` (octal 0001-0777, file sources only) are the same as for context
   `COPY`. Differences: **modes and owners of the source are kept** (including setuid/setgid/sticky) unless `--chown` /
   `--chmod` override them; a directory source creates the destination directory with the source directory's mode and owner **over `scratch` only**: over a non-empty base ctrsp emits no destination directory entry and no implicit parents unless `--chown` is given (see Directory entries below);
   mtimes are fixed (SOURCE_DATE_EPOCH or 0).
@@ -185,7 +185,24 @@ flags add up, and the build context's `.dockerignore` still applies first. Refus
   as 0755 instead, so that file modes do not depend on the checkout. **Windows hosts synthesize file modes** (the exec bit is
   undetectable), so there files are always normalised to 0644/0755, flag or not. **Special bits are cleared** (D-023, KD-007): setuid,
   setgid and sticky bits on context files and directories are NOT copied into the image unless set explicitly with `--chmod`;
-  this is a deliberate safety deviation from Docker, which preserves them. `--chown` takes numeric `uid[:gid]` only.
+  this is a deliberate safety deviation from Docker, which preserves them.
+- **`--chown` with names** (D-134; Supported: gate passed 2026-12-12; measured on docker buildx 0.30.1). `--chown`
+  takes `user`, `user:group`, `:group` or `user:`, each part a number or a name, for COPY (any source) and ADD. Names are looked up
+  in `/etc/passwd` and `/etc/group` of **the image being built**: the base plus the layers of earlier steps (a `COPY passwd /etc/`
+  earlier in the same stage counts; a stage built `FROM` an earlier stage sees that stage's files). For `COPY --from`, the files of the
+  stage being built are used, not those of the source. Rules, as BuildKit: a part that is all digits is a number, even if a user of that
+  name exists; a user number alone gives the same number as group (`1000` = `1000:1000`); a user name alone gives that user's
+  primary group from `/etc/passwd`; an empty user part is uid 0; the first matching line wins. A purely numeric `--chown` reads nothing.
+  **Deliberate deviation (D-134):** Docker silently uses uid 0 for an unknown user (or a missing `/etc/passwd`), and the user's primary group for
+  an unknown group; ctrsp refuses with an error that names the missing user or group, because a typo would otherwise give files owned
+  by root. **Opt-in fallback:** `ctrsp build --unknown-user=<uid>` turns a user name that is not found (or a missing `/etc/passwd`)
+  into that uid, and `--unknown-group=<gid>` or `--unknown-group=primary` does the same for a group (`primary`: the user's primary
+  group, as Docker; for a numeric or fallback user that is the uid, as Docker). Every use prints `warning:` with the line on stderr;
+  `--quiet` does not hide it. A user that falls back and has no group part gets the fallback uid as gid. Ids are 1 to 4294967294:
+  0 (root) is refused, and `--unknown-group=primary` is an error where it would give gid 0 (a root user, or `:group`), so no fallback gives root ownership. Both flags are refused with `--strict`. They never change numbers
+  written in the Dockerfile and never cover the errors below. ctrsp also refuses when `/etc/passwd`, `/etc/group` or `/etc` is a link (not followed). With `--no-inspect-base` a name is
+  an error unless the stage's base has no layers (`scratch`): the files would have to be read from the base. Reading the files uses the
+  base-layer index (D-052): a layer that holds neither file is not downloaded.
 - **`--link`** (Supported: gate passed 2026-12-08; measured on docker buildx 0.30.1, 2026-12-07/08). BuildKit builds a `--link` layer on
   an empty base, so the layer holds every implicit parent and destination directory (0755, the `--chown` owner) and these **replace
   the base directories of the same name**: `COPY --link --chown=1000 a.txt /etc/x/a.txt` makes the image's `/etc` owned by 1000.

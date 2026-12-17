@@ -310,6 +310,45 @@ class BlogTests(unittest.TestCase):
         finally:
             shutil.rmtree(out)
 
+    def _measured(self, front):
+        body = "# T\n\nctrsp was 5.9x faster in our benchmark: a speed and performance note.\n"
+        (self.dir / "m.md").write_text("---\ntitle: T faster\ndescription: D faster\ndate: 2026-12-17\nstatus: published\n%s---\n\n%s"
+                                       % (front, body), encoding="utf-8")
+        out = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, out, True)
+        build.build(out)
+        return check.check_dir(out)[0]
+
+    def test_speed_wording_needs_evidence_and_qa(self):
+        errors = self._measured("")
+        self.assertTrue(any("banned wording" in e and "blog-m.html" in e for e in errors))
+        self.assertEqual(self._measured("evidence: bench/README.md\nqa: PR #1\n"), [])
+        # the index entry of a measured post may carry the wording; another post's entry still may not
+        self.post("other.md", body="# T\n\nPlain.\n")
+        (self.dir / "other.md").write_text((self.dir / "other.md").read_text().replace("description: D", "description: faster"))
+        errors = self._measured("evidence: bench/README.md\nqa: PR #1\n")
+        self.assertTrue(any(e.startswith("blog.html") and "faster" in e for e in errors), errors)
+        (self.dir / "other.md").unlink()
+        self.assertTrue(any("both evidence: and qa:" in e for e in self._measured("evidence: bench/README.md\n")))
+        self.assertTrue(any("not in the repository" in e for e in self._measured("evidence: no/such/dir\nqa: PR #1\n")))
+        self.assertTrue(any("not in the repository" in e for e in self._measured("evidence: ../etc\nqa: PR #1\n")))
+        self.assertTrue(any("must name the PR" in e for e in self._measured("evidence: bench/README.md\nqa: pending\n")))
+        for loose in (".", "site", "bench", "site/check.py"):
+            self.assertTrue(any("evidence must be" in e for e in self._measured("evidence: %s\nqa: PR #1\n" % loose)), loose)
+        for bad in ("#1", "PR #9 comment 3", "PR 9"):
+            self.assertTrue(any("must name the PR" in e for e in self._measured("evidence: bench/README.md\nqa: %s\n" % bad)), bad)
+
+    def test_measured_post_keeps_the_other_rules(self):
+        (self.dir / "m.md").write_text("---\ntitle: T\ndescription: D\ndate: 2026-12-17\nstatus: published\n"
+                                       "evidence: bench/README.md\nqa: PR #1\n---\n\n# T\n\nIt is safe and a drop-in.\n",
+                                       encoding="utf-8")
+        out = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, out, True)
+        build.build(out)
+        errors = check.check_dir(out)[0]
+        self.assertTrue(any("'safe'" in e for e in errors))
+        self.assertTrue(any("drop-in" in e for e in errors))
+
     def test_link_target_with_parentheses(self):
         self.assertEqual(build.inline("[x](a(b).html)", links=True), '<a href="a(b).html">x</a>')
 
@@ -317,6 +356,33 @@ class BlogTests(unittest.TestCase):
         self.post("x.md", body="no heading\n")
         with self.assertRaises(SystemExit):
             build.read_posts()
+
+    def test_feed_lists_posts_and_checks_clean(self):
+        self.post("a.md", date="2026-01-05")
+        self.post("b.md", date="2026-02-01")
+        out = Path(tempfile.mkdtemp())
+        try:
+            build.build(out)
+            feed = (out / "feed.xml").read_text(encoding="utf-8")
+            self.assertLess(feed.index("blog-b.html"), feed.index("blog-a.html"))
+            self.assertIn("<pubDate>Mon, 05 Jan 2026 00:00:00 +0000</pubDate>", feed)
+            self.assertIn('type="application/rss+xml"', (out / "index.html").read_text(encoding="utf-8"))
+            errors, _, _ = check.check_dir(out)
+            self.assertEqual(errors, [])
+            (out / "feed.xml").write_text(feed.replace("</channel>", "<link>https://evil.example/</link></channel>"), encoding="utf-8")
+            errors, _, _ = check.check_dir(out)
+            self.assertTrue(any("another site" in e for e in errors))
+        finally:
+            shutil.rmtree(out)
+
+    def test_no_feed_without_posts(self):
+        out = Path(tempfile.mkdtemp())
+        try:
+            build.build(out)
+            self.assertFalse((out / "feed.xml").exists())
+            self.assertNotIn("rss+xml", (out / "index.html").read_text(encoding="utf-8"))
+        finally:
+            shutil.rmtree(out)
 
     def test_missing_front_matter_fails(self):
         (self.dir / "x.md").write_text("# no front matter\n", encoding="utf-8")
