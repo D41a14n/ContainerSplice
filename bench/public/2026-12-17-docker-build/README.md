@@ -53,4 +53,5 @@ On an Ubuntu 24.04 amd64 machine with Docker, buildx, Python 3 and ctrsp:
      For a first build, use a new empty `DIR` every time; for "again", keep the same `DIR`.
 5. Record the times in the format of `timings.tsv` and run `python3 analyze.py <directory>`.
 
-Our numbers came from ctrsp built from the project's main branch of 15 December 2026 (commit e34e7704) with Go 1.27.5.
+Our numbers came from ctrsp built with Go 1.27.5 from the code released as v0.1.0-beta.8 (project commit e34e7704;
+the release contains the same ctrsp source).
