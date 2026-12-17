@@ -1,0 +1,2 @@
+java block order: ctrsp-first docker-first ctrsp-again docker-again
+dotnet block order: ctrsp-again ctrsp-first docker-first docker-again

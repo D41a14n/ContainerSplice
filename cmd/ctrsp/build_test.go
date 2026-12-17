@@ -38,7 +38,7 @@ func TestBuildLayoutReproducible(t *testing.T) {
 func TestBuildFailsLoudly(t *testing.T) {
 	tests := map[string]string{
 		"FROM scratch\nCOPY **/a.txt /x/\n":         "'**'",
-		"FROM scratch\nCOPY --chown=bob a.txt /a\n": "numeric",
+		"FROM scratch\nCOPY --chown=bob a.txt /a\n": "no /etc/passwd",
 		"FROM scratch\nCOPY ../x /a\n":              "outside the build context",
 		"FROM scratch\nCOPY missing.txt /a\n":       "missing.txt",
 	}

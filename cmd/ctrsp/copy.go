@@ -60,7 +60,7 @@ func copySpecs(s dockerfile.CopyStep, ctxDir, workdir string, ig *dockerfile.Ign
 		uid, e1 = strconv.Atoi(u)
 		gid, e2 = strconv.Atoi(g)
 		if e1 != nil || e2 != nil {
-			return nil, fmt.Errorf("COPY --chown=%q: only numeric uid[:gid] is supported (no /etc/passwd lookup without running code)", s.Chown)
+			return nil, fmt.Errorf("COPY --chown=%q: expected numeric uid[:gid] after name lookup (internal error)", s.Chown)
 		}
 	}
 	rawDest := s.Dest

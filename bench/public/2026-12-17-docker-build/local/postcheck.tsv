@@ -1,0 +1,8 @@
+java	ctrsp-first	base_layers=6	image_layers=8	entrypoint=['java', '-jar', '/financialweb04/apps/web/financialweb04.jar']	OK
+java	docker-first	base_layers=6	image_layers=8	entrypoint=['java', '-jar', '/financialweb04/apps/web/financialweb04.jar']	OK
+java	ctrsp-again	base_layers=6	image_layers=8	entrypoint=['java', '-jar', '/financialweb04/apps/web/financialweb04.jar']	OK
+java	docker-again	base_layers=6	image_layers=8	entrypoint=['java', '-jar', '/financialweb04/apps/web/financialweb04.jar']	OK
+dotnet	ctrsp-again	base_layers=6	image_layers=8	entrypoint=['dotnet', 'Financialweb04.dll']	OK
+dotnet	ctrsp-first	base_layers=6	image_layers=8	entrypoint=['dotnet', 'Financialweb04.dll']	OK
+dotnet	docker-first	base_layers=6	image_layers=8	entrypoint=['dotnet', 'Financialweb04.dll']	OK
+dotnet	docker-again	base_layers=6	image_layers=8	entrypoint=['dotnet', 'Financialweb04.dll']	OK

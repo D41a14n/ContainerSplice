@@ -1,0 +1,8 @@
+FROM localhost:5000/bench-v3/dotnet@sha256:9f9e151e2efa62aa8f06c5f4ddb75aaf4adfc252252f9ad378afe082a22f3b86
+LABEL org.opencontainers.image.title="financialweb04"
+ENV DOTNET_ENVIRONMENT=Production
+WORKDIR /app
+COPY publish/ /app/
+USER $APP_UID
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "Financialweb04.dll"]

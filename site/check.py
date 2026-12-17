@@ -11,6 +11,12 @@ current sources (including docs/language.md). Errors (exit 1):
   - broken internal links or missing #fragments; unbalanced tags; missing title, lang, viewport, h1 or legal footer
   - a CNAME file anywhere (nothing may be published by accident); unexpected file types or symlinks in the output
   - strings from tools/export-public/denylist.txt (when that private file exists in the checkout)
+Measured claims (D-138): a blog post whose front matter has `evidence:` (space-separated repository paths, each of
+which must exist) and `qa:` (the PR with qa's approval: "PR #123") may use speed, performance, benchmark and
+multiplier wording; every other rule still applies to it. A post with only one of the two keys is an error. Evidence
+paths must lie below bench/ or marketing/blog-evidence/. The checker cannot see whether the named PR really carries
+"Review by qa: APPROVE"; reviewer and lead confirm that before merge. With --dir the front matter is read from the
+current source tree, not from the tree the directory was built from.
 Warnings (errors with --strict): internal references (team roles, private documents) and wording that needs the
 claims-policy review (reproducible, guarantee, compromised, ...).
 """
@@ -36,6 +42,9 @@ BANNED = [  # (regex, why)
     (r"\bdrop-in\b|(?<!\w)100\s?%", "compatibility wording (claims-policy rule 8)"),
     (r"\bblazing\b|\blightning\b|\bproduction-ready\b|\bbattle-tested\b|\benterprise-grade\b|\bbest-in-class\b", "marketing superlative"),
 ]
+# BANNED entries a post with evidence and qa approval may use (D-138, claims-policy rules 1-4).
+EVIDENCE_ROOTS = ("bench", "marketing/blog-evidence")
+MEASURED_OK = {"speed comparison", "speed claim", "performance claim", "benchmark", "multiplier claim"}
 REVIEW = [  # warnings: the claims-policy review must look at these
     (r"reproducib|byte-identical|\bsame inputs?\b|same image|\bguarantee", "reproducibility / guarantee wording (claims-policy rule 7)"),
     (r"\bcompromised\b|\bimmune\b|\bprotects?\b", "protection wording (claims-policy rule 7)"),
@@ -46,7 +55,7 @@ INTERNAL = [  # warnings: dangling references to private material
     (r"\bdev-core\b|\bdev-cli\b|\bdevops\b", "internal role name"),
     (r"docs/(DECISIONS|STATUS|PLAN|COSTS|THREAT-MODEL|legal|research|web)", "private document reference"),
 ]
-ALLOWED_SUFFIXES = {".html", ".css", ".txt", ".png", ".gif"}
+ALLOWED_SUFFIXES = {".html", ".css", ".txt", ".png", ".gif", ".xml"}
 VOID = {"meta", "link", "br", "hr", "img", "input", "source", "area", "base", "col", "embed", "param", "track", "wbr"}
 FORBIDDEN_TAGS = {"script", "iframe", "object", "embed", "form", "frame", "frameset", "applet", "base", "audio", "video", "source", "svg", "canvas"}
 LEGAL_MUST_CONTAIN = [
@@ -94,7 +103,8 @@ class Page(HTMLParser):
                 self.has_charset = True
             if (a.get("http-equiv") or "").lower() == "refresh":
                 self.errors.append("meta refresh")
-        if tag == "link" and (a.get("rel") or "").lower() != "stylesheet":
+        if tag == "link" and (a.get("rel") or "").lower() != "stylesheet" and not (
+                (a.get("rel") or "").lower() == "alternate" and a.get("type") == "application/rss+xml"):
             self.errors.append("<link rel=%s> is not allowed" % a.get("rel"))
         if "id" in a:
             self.ids.add(a["id"])
@@ -143,10 +153,48 @@ def strip_query(u):
     return re.split(r"[?]", u, maxsplit=1)[0]
 
 
+def measured_posts(errors):
+    """{page name: True} for blog posts with valid `evidence:` and `qa:` front matter (D-138); problems go to errors."""
+    import build
+    ok = {}
+    blog = Path(build.BLOG_DIR)
+    if not blog.is_dir():
+        return ok
+    for f in sorted(blog.glob("*.md")):
+        m = build.FRONT_RE.match(f.read_text(encoding="utf-8"))
+        if not m:
+            continue
+        meta = dict(re.findall(r"^(\w+):\s*(.*?)\s*$", m.group(1), re.M))
+        ev, qa = meta.get("evidence", ""), meta.get("qa", "")
+        if not ev and not qa:
+            continue
+        name = "blog-%s.html" % f.stem
+        if not ev or not qa:
+            errors.append("%s: measured claims need both evidence: and qa: in the front matter" % name)
+            continue
+        if not re.fullmatch(r"PR #\d+", qa):
+            errors.append("%s: qa: must name the PR with qa's approval, as \"PR #123\" (found %r)" % (name, qa))
+            continue
+        missing = [e for e in ev.split() if ".." in Path(e).parts or Path(e).is_absolute() or not (ROOT / e).exists()]
+        if missing:
+            errors.append("%s: evidence path(s) not in the repository: %s" % (name, " ".join(missing)))
+            continue
+        # Evidence lives below one of these roots and is more specific than the root itself (not ".", "site", "bench").
+        loose = [e for e in ev.split()
+                 if not any(Path(e).parts[:len(Path(r).parts)] == Path(r).parts and len(Path(e).parts) > len(Path(r).parts)
+                            for r in EVIDENCE_ROOTS)]
+        if loose:
+            errors.append("%s: evidence must be a file or directory below %s: %s" % (name, " or ".join(EVIDENCE_ROOTS), " ".join(loose)))
+            continue
+        ok[name] = True
+    return ok
+
+
 def check_dir(out, strict=False):
     out = Path(out).resolve()
     errors, warnings = [], []
     pages = {}
+    measured = measured_posts(errors)
 
     # files
     for p in sorted(out.rglob("*")):
@@ -233,14 +281,20 @@ def check_dir(out, strict=False):
         # visible text rules (title and description included)
         # User-selected navigation label (D-061), not a measured timing claim.
         # Exempt only this exact UI span; prose and metadata remain checked.
+        claim_raw = raw.replace('<span class="explore-label" aria-hidden="true">Speed</span>', '')
+        if name == "blog.html":  # a measured post's own index entry (title, date, description) shares its exemption
+            for post in measured:
+                claim_raw = re.sub(r'<li><a href="%s">.*?</li>' % re.escape(post), "", claim_raw, flags=re.S)
         claim_parser = Page()
-        claim_parser.feed(raw.replace('<span class="explore-label" aria-hidden="true">Speed</span>', ''))
+        claim_parser.feed(claim_raw)
         claim_parser.close()
         visible = " ".join(claim_parser.text)
         for tag, a in parser.attrs:
             if tag == "meta" and a.get("name") == "description":
                 visible += " " + (a.get("content") or "")
         for rx, why in BANNED:
+            if measured.get(name) and why in MEASURED_OK:
+                continue
             for m in re.finditer(rx, visible, re.I):
                 errors.append("%s: banned wording %r (%s)" % (name, m.group(0), why))
         for rx, why in REVIEW + INTERNAL:
@@ -250,6 +304,20 @@ def check_dir(out, strict=False):
         for rx, label in deny:
             if any(not any(a.fullmatch(m.group(0)) for a in allow.get(label, [])) for m in rx.finditer(raw)):
                 errors.append("%s: matches private deny rule %s" % (name, label))
+
+    # feed: well-formed XML, only absolute links to this site, no markup that could run
+    for f in sorted(out.glob("*.xml")):
+        text = f.read_text(encoding="utf-8")
+        try:
+            import xml.etree.ElementTree as ET
+            ET.fromstring(text)
+        except Exception as e:  # noqa: BLE001
+            errors.append("%s: not well-formed XML (%s)" % (f.name, e))
+        if re.search(r"<!DOCTYPE|<!ENTITY|<script", text, re.I):
+            errors.append("%s: DOCTYPE, ENTITY or script" % f.name)
+        for u in re.findall(r"https?://[^\s<\"']+", text):
+            if not u.startswith("https://beta.containersplice.org/"):
+                errors.append("%s: link to another site: %s" % (f.name, u))
 
     # CSS
     css = out / "style.css"

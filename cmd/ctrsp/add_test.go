@@ -390,7 +390,7 @@ func TestAddNotWired(t *testing.T) {
 		"FROM scratch\nADD --unpack=false a.tar /x\n":       "--unpack",
 		"FROM scratch\nADD a.tar b.txt /x/\n":               "mixes archives",
 		"FROM scratch\nADD --chmod=755 a.tar /x/\n":         "--chmod with an archive",
-		"FROM scratch\nADD --chown=bob a.tar /x/\n":         "numeric",
+		"FROM scratch\nADD --chown=bob a.tar /x/\n":         "no /etc/passwd",
 		"FROM scratch\nADD z.zst /x\n":                      "zstd",
 		"FROM scratch\nADD a.tar b.txt /x\n":                "destination ending in /",
 		"FROM scratch\nADD missing.tar /x\n":                "missing.tar",

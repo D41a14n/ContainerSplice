@@ -225,7 +225,7 @@ func (sc *stageSet) copyFrom(img v1.Image, s dockerfile.CopyStep, workdir string
 		uid, e1 := strconv.Atoi(u)
 		gid, e2 := strconv.Atoi(g)
 		if e1 != nil || e2 != nil || uid < 0 || gid < 0 {
-			return nil, fmt.Errorf("COPY --chown=%q: only numeric uid[:gid] is supported (no /etc/passwd lookup without running code)", s.Chown)
+			return nil, fmt.Errorf("COPY --chown=%q: expected numeric uid[:gid] after name lookup (internal error)", s.Chown)
 		}
 		opts.Owner = &[2]int{uid, gid}
 	}

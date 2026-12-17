@@ -1,0 +1,2 @@
+base_java source=eclipse-temurin:21-jre source_digest=sha256:aefbdc418c9bc16e06e91394d74dfd3bb2084a59b9e6c0f4e2a87beff5d5cc0e copy=ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/cf-bench-v3/java@sha256:aefbdc418c9bc16e06e91394d74dfd3bb2084a59b9e6c0f4e2a87beff5d5cc0e
+base_dotnet source=mcr.microsoft.com/dotnet/aspnet:10.0 source_digest=sha256:9f9e151e2efa62aa8f06c5f4ddb75aaf4adfc252252f9ad378afe082a22f3b86 copy=ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/cf-bench-v3/dotnet@sha256:9f9e151e2efa62aa8f06c5f4ddb75aaf4adfc252252f9ad378afe082a22f3b86
