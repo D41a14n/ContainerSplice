@@ -3,6 +3,7 @@ package image
 import (
 	"archive/tar"
 	"errors"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -194,7 +195,9 @@ func TestResolveChownFallback(t *testing.T) {
 }
 
 func TestParseFallbackID(t *testing.T) {
-	for s, ok := range map[string]bool{"1": true, "1000": true, "4294967294": true, "0": false, "00": false, "4294967295": false, "-1": false, "x": false, "": false, "primary": false} {
+	// On a 32-bit platform int ends at 2147483647, so larger ids are refused there.
+	big := strconv.IntSize == 64
+	for s, ok := range map[string]bool{"1": true, "1000": true, "2147483647": true, "2147483648": big, "4294967294": big, "0": false, "00": false, "4294967295": false, "4294967296": false, "99999999999999999999": false, "-1": false, "x": false, "": false, "primary": false} {
 		if _, err := ParseFallbackID(s); (err == nil) != ok {
 			t.Errorf("%q: err %v", s, err)
 		}
