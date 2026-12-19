@@ -4,6 +4,7 @@ import (
 	"archive/tar"
 	"fmt"
 	"io"
+	"math"
 	"path"
 	"strconv"
 	"strings"
@@ -274,22 +275,24 @@ func ResolveChown(spec string, files func() (UserFiles, error), fb ChownFallback
 // root; 4294967295 means "no id" to Linux.
 func ParseFallbackID(s string) (int, error) {
 	n, ok := chownNumber(s)
-	if !ok || n == 0 || n == 4294967295 {
+	if !ok || n == 0 || uint64(n) == math.MaxUint32 {
 		return 0, fmt.Errorf("%q: expected a number from 1 to 4294967294 (0, root, is not allowed)", s)
 	}
 	return n, nil
 }
 
 // chownNumber parses a non-negative 32-bit id. n is -1 for digits out of range.
+// strconv.Atoi checks the range of int itself, so on a 32-bit platform ids
+// above 2147483647 are out of range instead of wrapping to negative numbers.
 func chownNumber(s string) (n int, ok bool) {
 	if !IsDigits(s) {
 		return 0, false
 	}
-	v, err := strconv.ParseUint(s, 10, 32)
-	if err != nil {
+	v, err := strconv.Atoi(s)
+	if err != nil || uint64(v) > math.MaxUint32 {
 		return -1, false
 	}
-	return int(v), true
+	return v, true
 }
 
 // IsDigits reports whether s is a non-empty string of ASCII digits.

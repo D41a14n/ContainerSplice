@@ -1,15 +1,15 @@
 # ContainerSplice public export manifest
-source-commit: 2b8756c2846437138222d328ecd511a1a5929736
+source-commit: 3fd794c93717f5690f5b965930f92801475b8380
 source-ref: origin/main
-allowlist-sha256: 0d839b00e251533c9c07e9fecec0e2d0be5e303fd8e47ec02ba9ec56148384db
+allowlist-sha256: 70fc2546657292cd45ec9afc620c041ee426086dcbcb4d6e771d653dd2f02976
 denylist-sha256: 566c386038d52282a9f4d6b530bc9c929316ec9a58ffb62723eebb063f2e6fa6
-files: 542
-bytes: 3451684
+files: 543
+bytes: 3458018
 not-present-at-ref: none
 deny-scan: pass (hard 0, warnings 508)
 go-checks: pass
 by-top-level:
-  (root files)   11
+  (root files)   12
   .github        7
   bench          35
   cmd            56
@@ -18,7 +18,7 @@ by-top-level:
   release        11
   site           34
   testdata       241
-tree-sha256: 07316e003bcf1b6c92d8169cb4772c545467ebecdd0227d5823b3139c2717e57   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+tree-sha256: d352fcfb5c62c8d3fb373f958ae8f253ca033665ffd136bf4ae5b575633d932a   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
 61eb8fbe7f1e7c59c8cff660c9cee1a7721f91b2e1807c396ac6160f78e3480b  644  .github/dependabot.yml
@@ -29,6 +29,7 @@ d117f1aa563d645799536c674bdb77418865a96dc9e00d856b0534b9f22e682f  644  .github/w
 f6b1b35fff181e2c09ab3f12f8c5d50908a0b65ff817f37984030a41744ea66d  644  .github/workflows/scorecard.yml
 ace61e14a3ef6b6e419cb6a6ee1b914593d45c87fba497d41c20e65969824f38  644  .github/workflows/security.yml
 d7c16dbce3770759dcb9b9a99219e11410a60192b2be95cf791637b2d4adee6a  644  .gitignore
+2e85eafa2da384ad09fd064f6931fde1eab2ca249fe1be05466cd41e95501c5a  644  CHANGELOG.md
 7f89c2e0039999b5fbe513c6cc27ae485e853ccb1bf20b0906dc68e413240f0b  644  CODE_OF_CONDUCT.md
 da4254cca9644742b19741d4a8f78005de72f814b974ce9195e2284fe3a83d9e  644  CONTRIBUTING.md
 acf8b052ec7534b8a12d44c957d89ec00055b77d12d3a2638acf1e6a1a04deeb  644  LICENSE
@@ -274,8 +275,8 @@ d7975be37286b4170e2301d8ed94f0c502d107178903fa989f7078dae468888b  644  internal/
 ee96d7db0740e0fa4359e2355067fa045a5e4013bc05f5d2e1fa840f325b0cad  644  internal/image/testdata/fuzz/FuzzTarWriterHostileNames/ee96d7db0740e0fa
 fa9558292afec481a9ba6c4094467e8f79b2aa8e9b29be0fc2b1f7e0a68076af  644  internal/image/testdata/fuzz/FuzzTarWriterHostileNames/fa9558292afec481
 fad25638c59cc0c52872bb2d3288e1784d52cb0137a3aaaf54f9323ec01224b3  644  internal/image/testdata/fuzz/FuzzTarWriterHostileNames/fad25638c59cc0c5
-edb8c624c022fdf37ec20953e6d942dbf829ba5e587093f518b924ab7853d87a  644  internal/image/userdb.go
-f3e80448d15a012ef25cd24df9f810626ea773ddb48782379893130ad609fd57  644  internal/image/userdb_test.go
+d1e576df066b2a88f87bef6fa1bbdf941a2ecfc890784ef7acd34e8b369c43eb  644  internal/image/userdb.go
+1eaa6edaee1cccb31eabae7d61c76b6f38616a5c2da967fc3752dbde91f124d5  644  internal/image/userdb_test.go
 ae71eda777515e407a0318b2256d8b3cdcf0b9339a031f243dbcf698e9f5020f  755  release/linux/build-apt-repo.sh
 8e6a2d1b6e4e0c48ff44a08cb57d8f49af0f01752f431aeb7c15705fd044ab95  755  release/linux/ctrsp-setup.sh
 dbc465b181ee07a8271e122a0793baa7617b0d8a6c9aabd76eb0bcfea42e6c92  644  release/linux/keys/beta/containersplice-archive-keyring.asc
