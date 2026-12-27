@@ -6,7 +6,16 @@ different image digest than with the version before, so that you know when a reb
 
 ## [Unreleased]
 
-Nothing yet.
+### Changed
+- Image layers are compressed with a fixed copy of Go 1.27.5's gzip code, kept in this repository. A newer Go version
+  no longer changes image digests; only a deliberate change to that copy can, and it will be listed here.
+
+### Fixed
+- `--chown` with a numeric id and `--unknown-user` / `--unknown-group` check the range of the number on every platform.
+  ctrsp compiles for 32-bit systems again, where ids above 2147483647 are refused instead of read wrongly.
+
+### Digest changes
+- None. The fixed copy compresses exactly as beta.8 does.
 
 ## [v0.1.0-beta.8] - 2026-12-17
 

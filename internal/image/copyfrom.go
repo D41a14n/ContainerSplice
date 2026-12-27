@@ -3,7 +3,7 @@ package image
 import (
 	"archive/tar"
 	"bufio"
-	"compress/gzip"
+	"containersplice.org/containersplice/internal/third_party/gzip"
 	"fmt"
 	"io"
 	"io/fs"

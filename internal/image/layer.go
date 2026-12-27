@@ -223,9 +223,9 @@ func AppendFiles(base v1.Image, specs []FileSpec, opts AppendOptions) (v1.Image,
 		level = gzip.BestSpeed
 	}
 	mt := time.Unix(opts.Epoch, 0).UTC()
-	// The uncompressed tar (diffID) is toolchain-independent. The gzip blob
-	// digest is stable only for a given Go toolchain version and gzip level,
-	// because compress/flate output may change between Go releases (D-012, D-016).
+	// The uncompressed tar (diffID) is toolchain-independent. The gzip blob is
+	// written with the frozen copy in internal/third_party (D-139), so its
+	// digest depends on the gzip level but not on the Go toolchain version.
 	layer, err := buildLayer(names, entries, mt, level)
 	if err != nil {
 		return nil, err
