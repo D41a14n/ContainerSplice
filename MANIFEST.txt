@@ -1,5 +1,5 @@
 # ContainerSplice public export manifest
-source-commit: 2fd38f1fbda8dab815a33dbae8bd979444c59ede
+source-commit: 1b2329b7923be99b978f75b3413ae36494145e3c
 source-ref: origin/main
 allowlist-sha256: 70fc2546657292cd45ec9afc620c041ee426086dcbcb4d6e771d653dd2f02976
 denylist-sha256: 566c386038d52282a9f4d6b530bc9c929316ec9a58ffb62723eebb063f2e6fa6
@@ -18,7 +18,7 @@ by-top-level:
   release        11
   site           34
   testdata       241
-tree-sha256: ca7b265e6da5e35a39e2a09584dc7b304fa936a86b0225d6349485e2a593966d   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+tree-sha256: 3405e90786d4383e62220f0ef8f6d933f09bd538c998072e5616c618975b1598   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
 61eb8fbe7f1e7c59c8cff660c9cee1a7721f91b2e1807c396ac6160f78e3480b  644  .github/dependabot.yml
@@ -36,7 +36,7 @@ acf8b052ec7534b8a12d44c957d89ec00055b77d12d3a2638acf1e6a1a04deeb  644  LICENSE
 70404f8b7aa44f6ed5c22bf0bc736b61f3457fc616e0faf31b853629736c67ec  644  NOTICE
 4d389a38d8580827d40c6fe27f2b6243d8af113c95394451ac3f02c96b7c7b8e  644  README.md
 125b45e5461a5c83ce9e3380630b627d3b7726b29e23dedc5bf2cbd134d87b0c  644  SECURITY.md
-9c4b6e827baeb4a5331f3fea905eaacfb1734fbf240a42e19011d9c4dac30a10  644  THIRD_PARTY_NOTICES
+4514426a126dbdc188a4d5c937952bfb163587dcf55c4735ecd5827745678dbb  644  THIRD_PARTY_NOTICES
 26f3a7c91356772f9c8bbfcba4f8ab1d1a21096676db568fe0d72328f40209c7  644  bench/features/README.md
 47189231dfd8bf6bdf6d640ead8d2334cdaf58dcf296801380e9c2247e6aeba4  755  bench/features/conformance.py
 8fc5db3a388325eade0066171b524d54a468f2015cab61ad7b4e131f63437da5  644  bench/features/pullback.py
@@ -132,8 +132,8 @@ b1eaa97da1316bbbfdfe5bbadf7bca68dc3538f5a00643f39fb8ef18543fc6cd  644  docs/FEAT
 935b8de3ab61a27c364998bac97bccfb0f5d04882c8ef8edf7b49e8a0bc03956  644  docs/ONBUILD.md
 fbc81fc923a47ddc46926764a82eea15d6b6d233ce28ff4df711cc7a906c794c  644  docs/language.md
 0aa482a0df6931a8e76be18fd4af6042c402eb7cc8c3bbde88ccbc458690bdbe  644  docs/privacy.md
-5322edb56c8bcf6ae5578f5a2b30ecc6f8995bb2fc20a516d2d25f96c825bd37  644  go.mod
-64691a7591b5320f064f83612064cf9b3276dc9d10db3f858cf54a9bd44888d7  644  go.sum
+3c4ecf9214715fb240d4510592f7aed67b18b8b27ded52bedb235d439970e6d8  644  go.mod
+ab8e2f75ab49b3fc98569419646cf51f986e2604f70ba39592298a3495e994f4  644  go.sum
 630ada168798989fb813eec237f34768d76ed2b8ca4a8c5072f0b4b63129e112  644  internal/dockerfile/errors.go
 cd27f8d3108faed304bedb9b12db0493f459d6a2197a6f66f0a2c6ab64279b48  644  internal/dockerfile/ignore.go
 049f29fdc58f9d9168aa2efd11c64958bf8b83406cfaaddc4101d4341e7709bb  644  internal/dockerfile/ignore_fuzz_test.go
