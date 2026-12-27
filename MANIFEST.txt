@@ -1,10 +1,10 @@
 # ContainerSplice public export manifest
-source-commit: ad4a99d205b8f5a0d7854ac8b3871ccfdefdbbb5
+source-commit: 2fd38f1fbda8dab815a33dbae8bd979444c59ede
 source-ref: origin/main
 allowlist-sha256: 70fc2546657292cd45ec9afc620c041ee426086dcbcb4d6e771d653dd2f02976
 denylist-sha256: 566c386038d52282a9f4d6b530bc9c929316ec9a58ffb62723eebb063f2e6fa6
 files: 564
-bytes: 3630000
+bytes: 3629987
 not-present-at-ref: none
 deny-scan: pass (hard 0, warnings 515)
 go-checks: pass
@@ -18,7 +18,7 @@ by-top-level:
   release        11
   site           34
   testdata       241
-tree-sha256: e8109ae0827284ef8aa1f8b192b31a96fd2d57a55d935706b1be185825967957   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+tree-sha256: ca7b265e6da5e35a39e2a09584dc7b304fa936a86b0225d6349485e2a593966d   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
 61eb8fbe7f1e7c59c8cff660c9cee1a7721f91b2e1807c396ac6160f78e3480b  644  .github/dependabot.yml
@@ -278,7 +278,7 @@ fad25638c59cc0c52872bb2d3288e1784d52cb0137a3aaaf54f9323ec01224b3  644  internal/
 d1e576df066b2a88f87bef6fa1bbdf941a2ecfc890784ef7acd34e8b369c43eb  644  internal/image/userdb.go
 1eaa6edaee1cccb31eabae7d61c76b6f38616a5c2da967fc3752dbde91f124d5  644  internal/image/userdb_test.go
 911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad  644  internal/third_party/LICENSE
-0d006e3657f5eddc14866956840e37d352fd5309610ebec2b49e035e59eb4970  644  internal/third_party/README.md
+63e2b0291f965530e02390f35f4b289c7c5089b2f899916c140b20f095749362  644  internal/third_party/README.md
 5bb21769263facc2a6a2e654bb7f62e359ad4c247cc3ab52310510119e5d8814  644  internal/third_party/flate/deflate.go
 ca01c6426266a5e2b5154cf1123a357be37f016247f14409c97a8d744bdc6518  644  internal/third_party/flate/deflatefast.go
 a0862076d1c99a910b8b46f81f0d55c4bc6f09ade8307a2cedfd3f69ee28310d  644  internal/third_party/flate/dict_decoder.go

@@ -15,5 +15,5 @@ diff "$G/gzip/gzip.go" internal/third_party/gzip/gzip.go                     # o
 diff "$G/gzip/gunzip.go" internal/third_party/gzip/gunzip.go                 # only the flate import
 ```
 
-Go's security fixes no longer reach this copy. The daily dependency watch (`tools/deps-watch/report.sh`) lists every fix
-Go makes in `compress/flate` or `compress/gzip` after Go 1.27.5.
+Go's security fixes no longer reach this copy. The maintainers check Go's vulnerability database every day for fixes in
+`compress/flate` or `compress/gzip` after Go 1.27.5.
