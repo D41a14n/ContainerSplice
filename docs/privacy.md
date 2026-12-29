@@ -1,6 +1,6 @@
 # Privacy note: usage reports and feedback
 
-Applies to: ctrsp beta releases. Last updated: 2026-11-23.
+Applies to: ctrsp beta releases. Last updated: 2026-12-29.
 
 ctrsp can send short usage reports to the ContainerSplice maintainers. They help us see which Dockerfile instructions
 people use and where builds fail during the beta. Usage reports are **off unless you turn them on**.
@@ -118,6 +118,14 @@ provider. No third-party analytics service receives them.
 ctrsp sends reports through the proxy set in your `HTTPS_PROXY` / `HTTP_PROXY` environment variables, if any.
 
 **Retention:** reports are kept for two years and then deleted.
+
+## Version check
+
+`ctrsp version --check` asks our download host (`get.beta.containersplice.org`) for the newest version. It is a plain
+download of one small file, sent only when you run that command: no install ID, no version and nothing about your builds.
+As for every download, the host's access logs record the request: time, file, the user agent `ctrsp` and your IP
+address. They are deleted after 30 days.
+`ctrsp version` without `--check`, and every build, never make this request.
 
 ## Sending a full Dockerfile (feedback)
 

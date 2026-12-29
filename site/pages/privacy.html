@@ -1,13 +1,16 @@
 <!-- title: Privacy -->
 <!-- description: What this site and the ctrsp command record about you. -->
 <h1>Privacy</h1>
-<p>Last updated: 2026-11-23.</p>
+<p>Last updated: 2026-12-29.</p>
 <h2>This site and the download host</h2>
 <p>No cookies, no analytics, no scripts and no content from other servers. The hosting (Amazon CloudFront) keeps standard access
 logs, including IP addresses, for operating and protecting the service and for counting downloads and page views. They
 are not used to identify visitors and are deleted after 30 days.</p>
 <h2>The ctrsp command</h2>
-<p>ctrsp contacts the registries your build names. It sends usage reports to the project only if you agree.</p>
+<p>ctrsp contacts the registries your build names. It sends usage reports to the project only if you agree.
+<code>ctrsp version --check</code>, only when you run it, downloads one small file from the download host to see whether a
+newer version exists. It sends nothing about you or your builds; the host's access logs record it like any download,
+with your IP address, for 30 days. Builds never do this.</p>
 <h3>Usage reports are off unless you say yes</h3>
 <p>On the first interactive run ctrsp asks once (<code>[y/N]</code>) and waits 10 seconds. No answer counts as no, and
 ctrsp remembers your answer. If a new version adds fields to the report, ctrsp asks again and sends nothing until you

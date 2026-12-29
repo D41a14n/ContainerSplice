@@ -9,7 +9,7 @@ reflected here. Treat it as a description of intent and of known gaps, not as a 
 <h2>What the no-<code>RUN</code> design removes</h2>
 <ul>
 <li><strong>Build-time code execution.</strong> <code>RUN</code> and <code>ONBUILD RUN</code> are hard errors. The parser has an <code>AllowOnbuildRun</code> option for library callers; the <code>ctrsp</code> command does not set it. Rejection is covered by tests in the parser and the CLI.</li>
-<li><strong>Network use other than the registry.</strong> The only network use is registry access through go-containerregistry. <code>ADD</code> from a URL or git is not wired. <em>Assumed, not tested:</em> no other code path opens a connection; no test asserts it.</li>
+<li><strong>Network use other than the registry.</strong> During a build, the only network use is registry access through go-containerregistry. <code>ADD</code> from a URL or git is not wired. <em>Assumed, not tested:</em> no other code path opens a connection; no test asserts it.</li>
 <li><strong>Package-manager drift.</strong> Nothing is installed, so no resolver or "latest" lookup happens at build time. The output depends on the base image, the context files and the Dockerfile.</li>
 </ul>
 

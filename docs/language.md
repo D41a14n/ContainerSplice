@@ -358,6 +358,12 @@ T15/T16 as FAIL.
   go-containerregistry version. Built inside a git worktree, Go stamps the commit of the main checkout instead (it only
   recognises a `.git` directory); build with `-ldflags "-X main.commit=$(git describe --always --dirty --abbrev=40)"`
   there (`-dirty` marks a modified tree). `ctrsp <command> -h` and `ctrsp help <command>` print the flags of one command.
+- `ctrsp version --check` (D-140) also reads the latest release from `https://get.beta.containersplice.org/ctrsp/latest`
+  and says whether this version is up to date, newer, or a development build. It is the only time ctrsp asks for that
+  file: a plain GET with the user agent `ctrsp`, no install ID, no version and nothing about the build (the host logs
+  the request with the IP address, docs/privacy.md); redirects are refused; `ctrsp version` without
+  `--check` and every build make no such request. Exit code 1 (and nothing printed after the version text) when the host
+  cannot be reached or does not return a version.
 - Environment: `CTRSP_CACHE_DIR`, `SOURCE_DATE_EPOCH`, `CTRSP_ADD_MAX_BYTES`, `CTRSP_FETCH_CACHE_MAX_LAYER_BYTES`,
   `CTRSP_FETCH_CACHE_MAX_TOTAL_BYTES`.
 
