@@ -1,24 +1,24 @@
 # ContainerSplice public export manifest
-source-commit: 1b2329b7923be99b978f75b3413ae36494145e3c
+source-commit: fc2b12471ca2aa7abf301d515b99d0f5e70b8654
 source-ref: origin/main
 allowlist-sha256: 70fc2546657292cd45ec9afc620c041ee426086dcbcb4d6e771d653dd2f02976
 denylist-sha256: 566c386038d52282a9f4d6b530bc9c929316ec9a58ffb62723eebb063f2e6fa6
-files: 564
-bytes: 3629987
+files: 566
+bytes: 3643154
 not-present-at-ref: none
-deny-scan: pass (hard 0, warnings 515)
+deny-scan: pass (hard 0, warnings 517)
 go-checks: pass
 by-top-level:
   (root files)   12
   .github        7
   bench          35
-  cmd            56
+  cmd            58
   docs           4
   internal       164
   release        11
   site           34
   testdata       241
-tree-sha256: 3405e90786d4383e62220f0ef8f6d933f09bd538c998072e5616c618975b1598   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+tree-sha256: 77f1af8449622c51dfab773961b73d0a61106fc714a72aea4edd17f80619dead   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
 61eb8fbe7f1e7c59c8cff660c9cee1a7721f91b2e1807c396ac6160f78e3480b  644  .github/dependabot.yml
@@ -29,12 +29,12 @@ d117f1aa563d645799536c674bdb77418865a96dc9e00d856b0534b9f22e682f  644  .github/w
 f6b1b35fff181e2c09ab3f12f8c5d50908a0b65ff817f37984030a41744ea66d  644  .github/workflows/scorecard.yml
 ace61e14a3ef6b6e419cb6a6ee1b914593d45c87fba497d41c20e65969824f38  644  .github/workflows/security.yml
 d7c16dbce3770759dcb9b9a99219e11410a60192b2be95cf791637b2d4adee6a  644  .gitignore
-bde0446048570bf0fc191c4a1d9f4e3a1a3ab0bc92f1a6e68643d9a498b1833b  644  CHANGELOG.md
+a42fdd342c0be8089dd7f25d92357edfcffeb6ce17c4d0810b74eb767fbe124f  644  CHANGELOG.md
 7f89c2e0039999b5fbe513c6cc27ae485e853ccb1bf20b0906dc68e413240f0b  644  CODE_OF_CONDUCT.md
 da4254cca9644742b19741d4a8f78005de72f814b974ce9195e2284fe3a83d9e  644  CONTRIBUTING.md
 acf8b052ec7534b8a12d44c957d89ec00055b77d12d3a2638acf1e6a1a04deeb  644  LICENSE
 70404f8b7aa44f6ed5c22bf0bc736b61f3457fc616e0faf31b853629736c67ec  644  NOTICE
-4d389a38d8580827d40c6fe27f2b6243d8af113c95394451ac3f02c96b7c7b8e  644  README.md
+e979e4254e7f59e4e9e9cb072609c7bfc307b31fa6bab4b982bf04debeecce86  644  README.md
 125b45e5461a5c83ce9e3380630b627d3b7726b29e23dedc5bf2cbd134d87b0c  644  SECURITY.md
 4514426a126dbdc188a4d5c937952bfb163587dcf55c4735ecd5827745678dbb  644  THIRD_PARTY_NOTICES
 26f3a7c91356772f9c8bbfcba4f8ab1d1a21096676db568fe0d72328f40209c7  644  bench/features/README.md
@@ -97,7 +97,7 @@ d7870a643be75bd6e0e71d449a1e0ee287862c6a2e8388f54db3656fe3e89b0e  644  cmd/ctrsp
 54b21c5b90e960c0b03cf8ef2810aac5e47b2d35f72b9e8ca6733519998a62e3  644  cmd/ctrsp/layerindex_test.go
 8eb44811fc6459b07b15d1a6c368ca8d6d3e0128cea77160d0eb14c791ec5e90  644  cmd/ctrsp/login.go
 b9f06af562bc8184dcce11d325a7eb178bba4ec3af997b373973686bd3a96731  644  cmd/ctrsp/login_test.go
-2661bf83d267bd98feed56be90c176c1b549c8991a5a8d90788bd5545f2bb77f  644  cmd/ctrsp/main.go
+339742cfc51eaa35518e8e6f2c694e4ef6f33607ac5d2bd2d9025735c9584e05  644  cmd/ctrsp/main.go
 7673cd3f1d18b9001e4a3e65b4b66f25d5eb5109b523a85d253a7d0dd289730e  644  cmd/ctrsp/main_test.go
 1afde08b51d71c7d02ddd6b5a8a095690fac974b947ce48c5470c2ba1cb6603d  644  cmd/ctrsp/modes_fuzz_test.go
 9ba4b9f828edaee875fc1fd872a377bc5d868803f1b5e74fee994b3bd5d713c7  644  cmd/ctrsp/onbuild.go
@@ -126,12 +126,14 @@ eeaff7df8171a9d83cd3ca3b3c6254789e3d771a487aac0799165c669d24ad23  644  cmd/ctrsp
 f56c22d075371a86d2ffc0eaf35e4a5453ba635aff876354fad013baf78ea30f  644  cmd/ctrsp/testdata/fuzz/FuzzCreatedDirMode/f56c22d075371a86
 f70c631ba5837c553ca616922768b5717d17747fb6eefd8b7c534aa53a964ae1  644  cmd/ctrsp/testdata/fuzz/FuzzCreatedDirMode/f70c631ba5837c55
 fd2225bf888213f3a97b3bf9a4fb0690d54ce7e58149317c15ea98720bb3a87a  644  cmd/ctrsp/version.go
+96431ad6dc00dfe711684cffb15c0095420746dc06d586ec514968b89a640336  644  cmd/ctrsp/version_check.go
+c626d84ec8589b62eac4cc1eea8713e973d0a6d08eceac0d4da0a47ff2e9db07  644  cmd/ctrsp/version_check_test.go
 7449c15049cbf318b8d694a7bbe2a660ad50c2cc182c7a53c528e2e164cb89c9  644  cmd/ctrsp/warn_test.go
 fbd86668f341e2de8d6d7770caf7668ca41cb38f6e455c76f40960ba820c5d46  644  cmd/ctrsp/wire_test.go
 b1eaa97da1316bbbfdfe5bbadf7bca68dc3538f5a00643f39fb8ef18543fc6cd  644  docs/FEATURE-GATE.md
 935b8de3ab61a27c364998bac97bccfb0f5d04882c8ef8edf7b49e8a0bc03956  644  docs/ONBUILD.md
-fbc81fc923a47ddc46926764a82eea15d6b6d233ce28ff4df711cc7a906c794c  644  docs/language.md
-0aa482a0df6931a8e76be18fd4af6042c402eb7cc8c3bbde88ccbc458690bdbe  644  docs/privacy.md
+3b9744ce8261a25671b1174aa287e52cc84eb820d6842febada4e6dc8c743628  644  docs/language.md
+31b1e7d15e7d81c0312e9160987273e7ff2112660993eefeee72cd82f43bc73f  644  docs/privacy.md
 3c4ecf9214715fb240d4510592f7aed67b18b8b27ded52bedb235d439970e6d8  644  go.mod
 ab8e2f75ab49b3fc98569419646cf51f986e2604f70ba39592298a3495e994f4  644  go.sum
 630ada168798989fb813eec237f34768d76ed2b8ca4a8c5072f0b4b63129e112  644  internal/dockerfile/errors.go
@@ -326,8 +328,8 @@ d8589b7dbbe76c8d54e1853d8d7bf01f64bc12acc5535803c873e09ac302fc66  644  site/page
 8911a7f03d25221ff30cb517e4694fc69507793df8adc7fd6ec348eed9b47660  644  site/pages/index.html
 872572fc6eb40020bc7ddd8b1b5226647a32d10f43c679f894c23b3b88aadc1f  644  site/pages/install.html
 bec0025fb58a3db1691dded1798b8fb9e0f615ddcb2ea19b4e370af052f25786  644  site/pages/never.html
-c7f414aa7248f9e8c4034bd1dc84db983a3cc13e57a3ed9a1db1849c66a0fdd0  644  site/pages/privacy.html
-8b2ac773cdfcae3de1af5b2b019d298b838b677994bd8b5cc52f0dbe1a5662c1  644  site/pages/safety.html
+499eb42c8931376f0d5ded91da3485d9731d0625774714b21aad82efdcbab039  644  site/pages/privacy.html
+7a613b737e3c4f473ebfa213b4723ad915d0bf8a08dc5aa958f2b66d1be25e19  644  site/pages/safety.html
 0baa799ddaad765527128610ab7e868f271efced08a066399692664ef9fcd380  644  site/pages/verify.html
 153ef900a48077a0e0f13b528eb924d24a24caa146c8ca7e1900462a818f3bad  644  site/static/blog-no-v5-failures.png
 edc7b30b76dd6b7a07a54f919a212fb6e4c44d68910a89b9fa2a2c50dd1bd81a  644  site/static/blog-no-v5-race.png

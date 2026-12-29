@@ -130,7 +130,8 @@ const usage = `usage: ctrsp <command> [flags]
 commands:
   check     parse and validate a Dockerfile (no build, no network)
   build     build an image from a Dockerfile (file operations + metadata)
-  version   print the version, commit and Go and go-containerregistry versions
+  version   print the version, commit and Go and go-containerregistry versions;
+            --check also asks whether a newer release exists
   telemetry on|off|show  opt-in anonymous usage reports (off by default; CTRSP_TELEMETRY=0 disables)
   login     save registry credentials (as docker login; password from stdin)
   logout    remove saved registry credentials
@@ -290,7 +291,7 @@ func runCmd(args []string, stdout, stderr io.Writer) int {
 				fmt.Fprint(stdout, loginUsage)
 				return exitOK
 			case "version":
-				fmt.Fprint(stdout, "usage: ctrsp version\n")
+				fmt.Fprint(stdout, versionUsage)
 				return exitOK
 			}
 			fmt.Fprintf(stderr, "ctrsp help: unknown command %q\n\n%s", args[1], usage)
@@ -299,12 +300,7 @@ func runCmd(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprint(stdout, usage)
 		return exitOK
 	case "version", "--version":
-		if len(args) > 1 {
-			fmt.Fprintf(stderr, "ctrsp version: unexpected argument %q\n", args[1])
-			return exitUsage
-		}
-		fmt.Fprint(stdout, versionText())
-		return exitOK
+		return versionCmd(args[1:], stdout, stderr)
 	case "telemetry":
 		return telemetryCmd(args[1:], stdout, stderr)
 	case "feedback":

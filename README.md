@@ -87,6 +87,9 @@ Installs to `%ProgramFiles%\ctrsp` as administrator, else `%LOCALAPPDATA%\Progra
 ctrsp version
 ```
 
+`ctrsp version --check` also says whether a newer version exists (it downloads one small file from the download host,
+only when you run it).
+
 To check that a download is the one built from this repository (checksum, GitHub attestation, rebuild with the same
 bytes), see [Verify a release](https://beta.containersplice.org/verify.html).
 

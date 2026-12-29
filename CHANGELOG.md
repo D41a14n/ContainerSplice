@@ -6,9 +6,18 @@ different image digest than with the version before, so that you know when a reb
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [v0.1.0-beta.9] - 2026-12-29
+
+### Added
+- `ctrsp version --check` says whether a newer version exists. It downloads one small file from the download host,
+  only when you run it, and sends nothing about you or your builds. Builds never make this request.
+
 ### Changed
 - Image layers are compressed with a fixed copy of Go 1.27.5's gzip code, kept in this repository. A newer Go version
   no longer changes image digests; only a deliberate change to that copy can, and it will be listed here.
+- `github.com/docker/cli` 29.10.2 and `github.com/moby/buildkit` 0.35.2 (patch releases; nothing ctrsp uses changed).
 
 ### Fixed
 - `--chown` with a numeric id and `--unknown-user` / `--unknown-group` check the range of the number on every platform.
@@ -106,7 +115,8 @@ Packages for Debian and Ubuntu (apt), Fedora and RHEL (rpm) and Alpine (apk), an
 
 Tagged but not completed: the release run stopped while publishing. Use v0.1.0-beta.1 or later.
 
-[Unreleased]: https://github.com/D41a14n/ContainerSplice/compare/v0.1.0-beta.8...HEAD
+[Unreleased]: https://github.com/D41a14n/ContainerSplice/compare/v0.1.0-beta.9...HEAD
+[v0.1.0-beta.9]: https://github.com/D41a14n/ContainerSplice/compare/v0.1.0-beta.8...v0.1.0-beta.9
 [v0.1.0-beta.8]: https://github.com/D41a14n/ContainerSplice/compare/v0.1.0-beta.7...v0.1.0-beta.8
 [v0.1.0-beta.7]: https://github.com/D41a14n/ContainerSplice/compare/v0.1.0-beta.6...v0.1.0-beta.7
 [v0.1.0-beta.6]: https://github.com/D41a14n/ContainerSplice/compare/v0.1.0-beta.4...v0.1.0-beta.6
