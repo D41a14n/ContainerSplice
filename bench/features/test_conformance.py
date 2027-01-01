@@ -113,10 +113,61 @@ class Conformance(unittest.TestCase):
         code, res = self.run_pair([BASE, app()], [BASE, app()])
         self.assertEqual((code, res["status"], res["diffs"]), (0, "PASS", []))
 
-    def test_layer_split_is_not_a_failure(self):  # Docker may emit more layers than ctrsp for the same files
+    def test_layer_split_fails(self):  # D-141: the same files in a different number of layers is a difference
         a = app()
         code, res = self.run_pair([BASE, a[:2], a[2:]], [BASE, a])
-        self.assertEqual(code, 0, res)
+        self.assertEqual(code, 1, res)
+        self.assertIn("layers.count", self.keys(res))
+
+    def hist(self, *entries):
+        return [{"created_by": t, **({"empty_layer": True} if e else {})} for t, e in entries]
+
+    def test_history_kd018_workdir_on_existing_dir(self):
+        d = {"config": {"history": self.hist(("ADD rootfs /", False), ("WORKDIR /etc", False))}, "layers": [1, 2]}
+        c = {"config": {"history": self.hist(("ADD rootfs /", False), ("WORKDIR /etc", True))}, "layers": [1]}
+        diffs = []
+        self.assertEqual(C.compare_history(d, c, diffs), 1)
+        self.assertTrue(diffs and all(x.get("builtin_known", "").startswith("KD-018") for x in diffs), diffs)
+
+    def test_history_buildkit_suffix_ignored(self):
+        d = {"config": {"history": self.hist(("COPY a /a # buildkit", False), ("ENV A=1", True))}, "layers": [1]}
+        c = {"config": {"history": self.hist(("COPY a /a", False), ("ENV A=1", True))}, "layers": [1]}
+        diffs = []
+        C.compare_history(d, c, diffs)
+        self.assertEqual(diffs, [])
+
+    def test_history_text_empty_flag_and_count_fail(self):
+        base = ("COPY a /a", False)
+        for dh, ch, key in [
+            ([base, ("ENV A=1", True)], [base, ("ENV A=2", True)], "history.1:created_by"),
+            ([base, ("ENV A=1", True)], [base, ("ENV A=1", False)], "history.1:empty_layer"),
+            ([base, ("ENV A=1", True)], [base], "history.count"),
+            ([base, ("COPY b /b", False)], [base, ("COPY b /b", True)], "history.1:empty_layer"),  # only WORKDIR may lose its layer
+        ]:
+            d = {"config": {"history": self.hist(*dh)}, "layers": [1] * sum(not e for _, e in dh)}
+            c = {"config": {"history": self.hist(*ch)}, "layers": [1] * sum(not e for _, e in ch)}
+            diffs = []
+            C.compare_history(d, c, diffs)
+            unknown = [x["key"] for x in diffs if not x.get("builtin_known")]
+            self.assertIn(key, unknown, (dh, ch, diffs))
+
+    def test_history_kd019_onbuild_entries(self):
+        d = {"config": {"history": self.hist(("COPY a /a", False), ("CMD x", True))}, "layers": [1]}
+        c = {"config": {"history": self.hist(("COPY a /a", False), ("ONBUILD COPY x /x", True), ("CMD x", True))}, "layers": [1]}
+        diffs = []
+        C.compare_history(d, c, diffs)
+        self.assertTrue(diffs and all(x.get("builtin_known", "").startswith("KD-019") for x in diffs), diffs)
+        c2 = {"config": {"history": self.hist(("COPY a /a", False), ("ONBUILD COPY x /x", False), ("CMD x", True))}, "layers": [1, 2]}
+        diffs = []
+        C.compare_history(d, c2, diffs)  # an ONBUILD entry with a layer is not covered
+        self.assertTrue([x for x in diffs if not x.get("builtin_known")], diffs)
+
+    def test_kd018_needs_matching_layer_count(self):
+        d = {"config": {"history": self.hist(("WORKDIR /etc", False))}, "layers": [1, 2]}  # one layer too many
+        c = {"config": {"history": self.hist(("WORKDIR /etc", True))}, "layers": []}
+        diffs = []
+        C.compare_history(d, c, diffs)
+        self.assertIn("layers.count", [x["key"] for x in diffs if not x.get("builtin_known")])
 
     def test_mode(self):
         self.check_fail("fs.diff:/opt/a.txt:mode", opt__a_txt=None, **{"opt__a.txt": ("file", 0o600, 0, 0, b"hello")})

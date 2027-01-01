@@ -7,7 +7,8 @@ usage: conformance.py DOCKER_OCI CTRSP_OCI [--known FEATURE.md] [--json OUT.json
 DOCKER_OCI / CTRSP_OCI are either an OCI layout directory (ctrsp build --layout) or a tar of one
 (docker buildx build --output type=oci,dest=x.tar). Image indexes are resolved to linux/amd64, or to --platform (variant compared only when given).
 
-Normalised away: created, history, media types, layer compression, tar mtimes, attestation manifests.
+Normalised away: created, media types, layer compression, tar mtimes, attestation manifests, the history's times and comments,
+and BuildKit's " # buildkit" suffix on COPY/ADD history text.
 Compared (merged view: all layers of each image are flattened, so base content cancels out and only real differences remain):
   config   Env, User, WorkingDir, Entrypoint, Cmd, Labels, ExposedPorts, Volumes, StopSignal, Healthcheck, Shell, OnBuild
            (plus architecture, os and the top-level author that MAINTAINER sets, key config.author).
@@ -15,14 +16,25 @@ Compared (merged view: all layers of each image are flattened, so base content c
   layers   every layer of each image is flattened (later layer wins, whiteouts applied) and the merged trees are compared per path:
            type, mode (permission bits incl. setuid/setgid/sticky), uid, gid, size, sha256 of content, symlink target.
            A base directory re-emitted by Docker with the same mode/owner is therefore not a difference; with a different mode/owner it is.
+  history  one entry per instruction in both images, same count, same created_by text and same empty_layer flag (D-141).
+  layers.count  the number of layers must be equal, apart from KD-018 below.
 Known limit: hardlinks are compared by link name (type and target path), not by the target's content or inode sharing.
-Layer counts are reported but not a failure (Docker emits a layer per instruction that touches files, WORKDIR included).
+Built-in known difference, applied to every feature (user decision 2026-12-29, not a FEATURE.md line):
+  KD-018  WORKDIR on a directory that already exists: Docker writes an empty layer (no file in it), ctrsp writes none and marks
+          the history entry empty_layer. Accepted only when the entries are otherwise equal (same "WORKDIR <path>" text) and the
+          layer counts differ by exactly the number of such entries.
+  KD-019  ctrsp writes a history entry for ONBUILD ("ONBUILD <trigger>", empty_layer); Docker writes none. Such ctrsp-only
+          entries are set aside before the history is compared; an "ONBUILD " entry with a layer, or one in Docker's
+          history, is not covered.
 
 Difference keys (what FEATURE.md `KNOWN:` lines match with fnmatch):
   config.<Field>                       e.g. config.Env
   fs.only-docker:<path>                path present only in the Docker image
   fs.only-ctrsp:<path>                 path present only in the ctrsp image
   fs.diff:<path>:<attr>                attr in type|mode|uid|gid|size|sha256|link
+  history.count                        different number of history entries
+  history.<n>:created_by|empty_layer   entry n (0-based, whole history) differs
+  layers.count                         different number of layers (beyond KD-018)
 
 FEATURE.md line format:  KNOWN: <fnmatch pattern> -- KD-nnn <reason>
 Default-mode lines:      KNOWN-DEFAULT: <fnmatch pattern> -- KD-nnn-default <reason>
@@ -230,8 +242,52 @@ def parse_known(path, mode="inspect"):
     return pats
 
 
+KD018 = "KD-018 WORKDIR on an existing directory: Docker writes an empty layer, ctrsp none (built-in rule, D-141)"
+KD019 = "KD-019 ctrsp records ONBUILD in the history, Docker does not (built-in rule, D-141)"
+
+
+def history_view(cfg):
+    out = []
+    for h in (cfg.get("history") or []):
+        t = h.get("created_by") or ""
+        if t.endswith(" # buildkit"):
+            t = t[:-len(" # buildkit")]
+        out.append((t, bool(h.get("empty_layer"))))
+    return out
+
+
+def compare_history(docker, ctrsp, diffs):
+    """History entries and layer counts (D-141). Returns the number of KD-018 entries."""
+    dh, ch = history_view(docker["config"]), history_view(ctrsp["config"])
+    onb = [(t, e) for t, e in ch if t.startswith("ONBUILD ") and e]
+    if onb:
+        ch = [(t, e) for t, e in ch if not (t.startswith("ONBUILD ") and e)]
+        for t, _ in onb:
+            diffs.append({"key": "history.ctrsp-only:" + t, "docker": None, "ctrsp": t, "builtin_known": KD019})
+    kd018 = 0
+    if len(dh) != len(ch):
+        diffs.append({"key": "history.count", "docker": len(dh), "ctrsp": len(ch)})
+    else:
+        for i, ((dt, de), (ct, ce)) in enumerate(zip(dh, ch)):
+            if dt != ct:
+                diffs.append({"key": "history.%d:created_by" % i, "docker": dt, "ctrsp": ct})
+            elif de != ce:
+                d = {"key": "history.%d:empty_layer" % i, "docker": de, "ctrsp": ce}
+                if dt.startswith("WORKDIR ") and not de and ce:
+                    d["builtin_known"] = KD018
+                    kd018 += 1
+                diffs.append(d)
+    nd, nc = len(docker["layers"]), len(ctrsp["layers"])
+    if nd - nc != kd018:
+        diffs.append({"key": "layers.count", "docker": nd, "ctrsp": nc})
+    elif kd018:
+        diffs.append({"key": "layers.count", "docker": nd, "ctrsp": nc, "builtin_known": KD018})
+    return kd018
+
+
 def compare(docker, ctrsp, base_layers=None):
     diffs = []
+    compare_history(docker, ctrsp, diffs)
     dc, cc = config_view(docker["config"]), config_view(ctrsp["config"])
     for k in sorted(set(dc) | set(cc)):
         if dc.get(k) != cc.get(k):
@@ -305,7 +361,9 @@ def main(argv):
             known = parse_known(known_file, mode)
             unlisted = 0
             for d in diffs:
-                d["known"] = None
+                d["known"] = d.pop("builtin_known", None)
+                if d["known"]:
+                    continue
                 for pat, why in known:
                     if fnmatch.fnmatchcase(d["key"], pat):
                         d["known"] = why or "listed"

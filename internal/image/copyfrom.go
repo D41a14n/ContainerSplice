@@ -3,7 +3,7 @@ package image
 import (
 	"archive/tar"
 	"bufio"
-	"containersplice.org/containersplice/internal/third_party/gzip"
+	"compress/gzip"
 	"fmt"
 	"io"
 	"io/fs"
@@ -781,6 +781,7 @@ func writeFromLayer(names []string, ents map[string]*outEnt, mt time.Time, level
 	diff := newCountHash()
 	tw := tar.NewWriter(io.MultiWriter(gz, diff))
 	buf := make([]byte, 128<<10)
+	var st LayerStats
 	for _, n := range names {
 		e := ents[n]
 		h := &tar.Header{Typeflag: e.typ, Name: e.name, Mode: e.mode, Uid: e.uid, Gid: e.gid, ModTime: mt, Format: tar.FormatGNU}
@@ -795,6 +796,7 @@ func writeFromLayer(names []string, ents map[string]*outEnt, mt time.Time, level
 		if err = tw.WriteHeader(h); err != nil {
 			return nil, err
 		}
+		st.add(h.Typeflag, h.Size)
 		if e.typ != tar.TypeReg || e.size == 0 {
 			continue
 		}
@@ -831,7 +833,7 @@ func writeFromLayer(names []string, ents map[string]*outEnt, mt time.Time, level
 	if err != nil {
 		return nil, err
 	}
-	return &fileLayer{path: f.Name(), digest: dh, diffID: xh, size: digest.n}, nil
+	return &fileLayer{path: f.Name(), digest: dh, diffID: xh, size: digest.n, stats: st}, nil
 }
 
 // ReleaseExcept deletes the temp layer files of every image in imgs that are

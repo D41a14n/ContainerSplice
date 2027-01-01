@@ -31,7 +31,7 @@ reflected here. Treat it as a description of intent and of known gaps, not as a 
 <tr><td>File modes</td><td>Supported</td><td>Setuid, setgid and sticky bits on context files are cleared unless set explicitly with <code>--chmod</code>. This differs from Docker on purpose and is documented on the instructions page.</td></tr>
 <tr><td>Resource exhaustion (huge contexts, many files)</td><td>Gap</td><td>Layers are streamed to a temporary file, but there are no limits on size or file count.</td></tr>
 <tr><td>Dependencies</td><td>Partly</td><td><code>go.sum</code> pins the modules; BuildKit brings a large module graph. A licence audit exists. CI runs <code>govulncheck</code> on every change and weekly, along with CodeQL and OpenSSF Scorecard, and Dependabot proposes dependency updates weekly.</td></tr>
-<tr><td>Identical output for identical inputs</td><td>Partly verified</td><td>The uncompressed layer identifier is pinned by a golden test. The compressed blob digest is stable only for one Go version and compression level. Identical output across different machines is untested.</td></tr>
+<tr><td>Identical output for identical inputs</td><td>Partly verified</td><td>The same Dockerfile and files, built with the same ctrsp version, give the same digest. A new ctrsp version changes every digest, because each image records the ctrsp version in its history. The uncompressed layer identifier is pinned by a golden test. Identical output across different machines is untested.</td></tr>
 </tbody></table></div>
 
 <h2>Known limits of this page</h2>

@@ -577,6 +577,7 @@ func runCmd(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "ctrsp %s: --annotation: %v\n", cmd, err)
 		return exitUsage
 	}
+	dropOwn := dropOwnAnnotations(manifestAnn)
 	for _, t := range tags {
 		if _, err := name.ParseReference(t); err != nil {
 			fmt.Fprintf(stderr, "ctrsp %s: -t %q: %v\n", cmd, t, err)
@@ -702,6 +703,7 @@ func runCmd(args []string, stdout, stderr io.Writer) int {
 	type built struct {
 		plan *dockerfile.Plan
 		img  v1.Image
+		base BaseInfo
 	}
 	var results []built
 	defer func() {
@@ -826,8 +828,9 @@ func runCmd(args []string, stdout, stderr io.Writer) int {
 			return exitUsage
 		}
 		image.SetLayerIndexDir(layerIndexDir(*noIndex))
+		var base BaseInfo
 		img, err := buildImage(plan, cdir, ig, ropt, buildOpts{NormalizeModes: *normModes, NoInspectBase: *noInspect, InspectBase: *inspect, ExternalBases: bases, Target: *target, Notes: nt,
-			Contexts: contexts, Remote: ropt, Unknown: unknown, Warn: stderr})
+			Contexts: contexts, Remote: ropt, Unknown: unknown, Warn: stderr, Base: &base})
 		if err != nil {
 			if len(platforms) > 1 {
 				fmt.Fprintf(stderr, "ctrsp build: platform %s: %v\n", plat, err)
@@ -836,7 +839,7 @@ func runCmd(args []string, stdout, stderr io.Writer) int {
 			}
 			return exitInvalid
 		}
-		results = append(results, built{plan: plan, img: img})
+		results = append(results, built{plan: plan, img: img, base: base})
 	}
 	if cmd == "check" {
 		plan := results[0].plan
@@ -868,6 +871,8 @@ func runCmd(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stderr, "ctrsp build:", err)
 			return exitInvalid
 		}
+		// ctrsp's own annotations first (D-141), so --annotation can override them
+		oci = mutate.Annotations(oci, buildAnnotations(r.base, source, dropOwn)).(v1.Image)
 		if len(manifestAnn) > 0 {
 			oci = mutate.Annotations(oci, manifestAnn).(v1.Image)
 		}

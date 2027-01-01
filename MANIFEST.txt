@@ -1,24 +1,24 @@
 # ContainerSplice public export manifest
-source-commit: fc2b12471ca2aa7abf301d515b99d0f5e70b8654
+source-commit: 097318d6fcbbdf0014739899fed598782709c305
 source-ref: origin/main
 allowlist-sha256: 70fc2546657292cd45ec9afc620c041ee426086dcbcb4d6e771d653dd2f02976
 denylist-sha256: 566c386038d52282a9f4d6b530bc9c929316ec9a58ffb62723eebb063f2e6fa6
-files: 566
-bytes: 3643154
+files: 548
+bytes: 3509519
 not-present-at-ref: none
-deny-scan: pass (hard 0, warnings 517)
+deny-scan: pass (hard 0, warnings 543)
 go-checks: pass
 by-top-level:
   (root files)   12
   .github        7
   bench          35
-  cmd            58
+  cmd            60
   docs           4
-  internal       164
+  internal       144
   release        11
   site           34
   testdata       241
-tree-sha256: 77f1af8449622c51dfab773961b73d0a61106fc714a72aea4edd17f80619dead   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
+tree-sha256: 0115bf90b5739998ea97c3d34ef29e62efdb32fcc0b05c345cfe762927ef230b   (sha256 of the lines below; MANIFEST.txt itself is not part of the tree)
 ---
 86f209ff8b94672c0e38304796287b736a0f1b55fc76e6983fb07cc3e470c559  644  .gitattributes
 61eb8fbe7f1e7c59c8cff660c9cee1a7721f91b2e1807c396ac6160f78e3480b  644  .github/dependabot.yml
@@ -29,22 +29,22 @@ d117f1aa563d645799536c674bdb77418865a96dc9e00d856b0534b9f22e682f  644  .github/w
 f6b1b35fff181e2c09ab3f12f8c5d50908a0b65ff817f37984030a41744ea66d  644  .github/workflows/scorecard.yml
 ace61e14a3ef6b6e419cb6a6ee1b914593d45c87fba497d41c20e65969824f38  644  .github/workflows/security.yml
 d7c16dbce3770759dcb9b9a99219e11410a60192b2be95cf791637b2d4adee6a  644  .gitignore
-a42fdd342c0be8089dd7f25d92357edfcffeb6ce17c4d0810b74eb767fbe124f  644  CHANGELOG.md
+30e462edc3d1f6181b8111439e782af9ccd58f353662ca6cd70e091e1d9bde07  644  CHANGELOG.md
 7f89c2e0039999b5fbe513c6cc27ae485e853ccb1bf20b0906dc68e413240f0b  644  CODE_OF_CONDUCT.md
 da4254cca9644742b19741d4a8f78005de72f814b974ce9195e2284fe3a83d9e  644  CONTRIBUTING.md
 acf8b052ec7534b8a12d44c957d89ec00055b77d12d3a2638acf1e6a1a04deeb  644  LICENSE
 70404f8b7aa44f6ed5c22bf0bc736b61f3457fc616e0faf31b853629736c67ec  644  NOTICE
-e979e4254e7f59e4e9e9cb072609c7bfc307b31fa6bab4b982bf04debeecce86  644  README.md
+37752a2e4ce7b5267dc137adc5e73110131a3e304143a3d15589a1c63ea32d31  644  README.md
 125b45e5461a5c83ce9e3380630b627d3b7726b29e23dedc5bf2cbd134d87b0c  644  SECURITY.md
 4514426a126dbdc188a4d5c937952bfb163587dcf55c4735ecd5827745678dbb  644  THIRD_PARTY_NOTICES
 26f3a7c91356772f9c8bbfcba4f8ab1d1a21096676db568fe0d72328f40209c7  644  bench/features/README.md
-47189231dfd8bf6bdf6d640ead8d2334cdaf58dcf296801380e9c2247e6aeba4  755  bench/features/conformance.py
+2d09e31030379f316ac7c5d8f3e32b2fbaa3a0d7fd371d268a39ddf85bce63f4  755  bench/features/conformance.py
 8fc5db3a388325eade0066171b524d54a468f2015cab61ad7b4e131f63437da5  644  bench/features/pullback.py
 094756e51561a772cd1f319eafcedb5a9ab9aff0fd8c7afb0efdd61dc5f7741d  644  bench/features/reevaluate.py
 7c5f7c9485372bd5e0e6aa310197284661b2e7639a0f0bb28f60d5442b57cb1a  755  bench/features/regcount.py
 56f99fb5394c93e770447fd05df49ec9da52b47a05069fa6bcdb35f2d46275ea  755  bench/features/report.py
 42fcf41d4fe4aff21f2730eb9153e84cf8e8c18fd512b48905e180343f5b92a4  755  bench/features/run-gate.sh
-8826f269674860d9d7bc438fe02fca63892c27e4b8a7eb18eb81046fc357bc83  755  bench/features/test_conformance.py
+1621eb1f478a6d727337107b7e6a5cfb953bf933c2c5397fb781fcc05f7e0781  755  bench/features/test_conformance.py
 f360c9206c85ef81e33433e505f66c698cd4e6c25aaac91ee8bbc0db92b32810  755  bench/features/test_harness.py
 dfff730b2860af76fc88c93c14f400c5708d4a7b3949cf1924fb9ecbfccf4fca  644  bench/public/2026-12-17-docker-build/README.md
 bc6a7ed2960c6c9e5fa99f21c4699023a8c780f996f7796e348b6e2879fe3d53  644  bench/public/2026-12-17-docker-build/analyze.py
@@ -74,7 +74,7 @@ f22394504e9b4e2744400f15d16e1efc4db677848a0ceb02f8ec25734547f53f  644  bench/sce
 66b62f872ab6487d8fe24aeca48c81085c5ffa7a5708246396ffe637fd93d2ab  644  bench/scenarios/s4/Dockerfile
 438da3affbb1db7c1566c493a777b857e8c9717f26e17d06a096d0a16f52069b  644  cmd/ctrsp/add.go
 e9095b4c12232080992ac113c981e4dc51f50b7f514607a526a17e0b6e00e3e2  644  cmd/ctrsp/add_test.go
-929d0490f34afcb02dd0f2978afe0b9cc80bd1903c0090e1931473663804430b  644  cmd/ctrsp/build.go
+a810ea29cb2dd602b1b614f0ac19035600da8c38c68b64a476f2e922eaf9ae9e  644  cmd/ctrsp/build.go
 f51d07cca0952c62c40a76fcf1659a3b1a55e35e4ba9e7362f367437b3c5a658  644  cmd/ctrsp/build_test.go
 a68fb60200370fb2bd4177db81859e6ca89cc653a54f9a1dde8146179a99e5ae  644  cmd/ctrsp/buildctx_test.go
 7dee55fe9b8219c02ca4445c0fdec2db49eb1db62107064c7ce9f1ca67b3f5d9  644  cmd/ctrsp/chownnames_test.go
@@ -92,12 +92,14 @@ be6dcb2790ce1a3bf01374cfccce358e7d205286c7ae11d7e3bde6d72f68e8c3  644  cmd/ctrsp
 2782cdd5e5de7f788808cc6540fea1335c227d0153dcbde03d4fc48f3289e1d7  644  cmd/ctrsp/gate3_test.go
 5ba65b2ba802f3c29057ea5ec9c329733f7563cebc7e0a2a14fa1a0ed88e221e  644  cmd/ctrsp/heredoc.go
 fc0e3e663a1364706d8a2d75daeaa1cccf20b960658cef5b20dfe05688a18b5e  644  cmd/ctrsp/heredoc_test.go
+2d297c676f0d2175bf06baec85b456a2fb9b98a6ff63df154112b60b6832e166  644  cmd/ctrsp/history.go
+768d21a898e472e627896fa32857be2ae5267ff610580ff69dee174a0da51c80  644  cmd/ctrsp/history_test.go
 13106da5b52f7e57d3a6ceae549a7c6723c7aad0310c9d7a68795d4f71a20c49  644  cmd/ctrsp/hostpath_test.go
 d7870a643be75bd6e0e71d449a1e0ee287862c6a2e8388f54db3656fe3e89b0e  644  cmd/ctrsp/ignore_security_test.go
 54b21c5b90e960c0b03cf8ef2810aac5e47b2d35f72b9e8ca6733519998a62e3  644  cmd/ctrsp/layerindex_test.go
 8eb44811fc6459b07b15d1a6c368ca8d6d3e0128cea77160d0eb14c791ec5e90  644  cmd/ctrsp/login.go
 b9f06af562bc8184dcce11d325a7eb178bba4ec3af997b373973686bd3a96731  644  cmd/ctrsp/login_test.go
-339742cfc51eaa35518e8e6f2c694e4ef6f33607ac5d2bd2d9025735c9584e05  644  cmd/ctrsp/main.go
+90b3e4fd5006ed45633e68ba8929357a415949f5b82208346f645d19c05d09fe  644  cmd/ctrsp/main.go
 7673cd3f1d18b9001e4a3e65b4b66f25d5eb5109b523a85d253a7d0dd289730e  644  cmd/ctrsp/main_test.go
 1afde08b51d71c7d02ddd6b5a8a095690fac974b947ce48c5470c2ba1cb6603d  644  cmd/ctrsp/modes_fuzz_test.go
 9ba4b9f828edaee875fc1fd872a377bc5d868803f1b5e74fee994b3bd5d713c7  644  cmd/ctrsp/onbuild.go
@@ -109,7 +111,7 @@ f60749044a50a10418e0ca9ea188b77b5850a3f27f8ffa72dc1f52e6585f3e33  644  cmd/ctrsp
 2eef6b8eb3255997ae67839a176b57887dc1859d534a5ae662f6fca53d64e196  644  cmd/ctrsp/registry_test.go
 91611353d125a0927268983b63b0da8da87d885e2d658633a54fcaff2ea42a65  644  cmd/ctrsp/result.go
 bf7c49f1f3542ae55a54d4cecb412ceb31bef6b978e05b98ecf258d208ea5bc8  644  cmd/ctrsp/stagepush_test.go
-0c6b4aa0a100a0be05d2a58d0c4b77489341393f10f2de807b6d717df960e764  644  cmd/ctrsp/stages.go
+df7364835fabc7aae8da6a777b27b1e6544862ef63fc786c547edaeb1c13c3a8  644  cmd/ctrsp/stages.go
 f4330329d6335169316b4bb797674c2bee2af930b41e478e6e32dd35af812d74  644  cmd/ctrsp/stages_test.go
 f2bb1395d3d7febe4872c3ce84eb2fb6392f7e14dbd3be508ca8bd26f77476a1  644  cmd/ctrsp/telemetry.go
 4725800847e06de554fdc4a530fac5202833959840fa3a8e6ad0d1ac799c8c33  644  cmd/ctrsp/telemetry_test.go
@@ -130,9 +132,9 @@ fd2225bf888213f3a97b3bf9a4fb0690d54ce7e58149317c15ea98720bb3a87a  644  cmd/ctrsp
 c626d84ec8589b62eac4cc1eea8713e973d0a6d08eceac0d4da0a47ff2e9db07  644  cmd/ctrsp/version_check_test.go
 7449c15049cbf318b8d694a7bbe2a660ad50c2cc182c7a53c528e2e164cb89c9  644  cmd/ctrsp/warn_test.go
 fbd86668f341e2de8d6d7770caf7668ca41cb38f6e455c76f40960ba820c5d46  644  cmd/ctrsp/wire_test.go
-b1eaa97da1316bbbfdfe5bbadf7bca68dc3538f5a00643f39fb8ef18543fc6cd  644  docs/FEATURE-GATE.md
+d875e039b84f2b4112bf6c538cefebaf62a3e61ebe94557659ae411e800fe847  644  docs/FEATURE-GATE.md
 935b8de3ab61a27c364998bac97bccfb0f5d04882c8ef8edf7b49e8a0bc03956  644  docs/ONBUILD.md
-3b9744ce8261a25671b1174aa287e52cc84eb820d6842febada4e6dc8c743628  644  docs/language.md
+4b511ed997ba025bcfbdf5d269c37ed7997889894e107bd30a8cfa45c3c3d2ec  644  docs/language.md
 31b1e7d15e7d81c0312e9160987273e7ff2112660993eefeee72cd82f43bc73f  644  docs/privacy.md
 3c4ecf9214715fb240d4510592f7aed67b18b8b27ded52bedb235d439970e6d8  644  go.mod
 ab8e2f75ab49b3fc98569419646cf51f986e2604f70ba39592298a3495e994f4  644  go.sum
@@ -140,13 +142,13 @@ ab8e2f75ab49b3fc98569419646cf51f986e2604f70ba39592298a3495e994f4  644  go.sum
 cd27f8d3108faed304bedb9b12db0493f459d6a2197a6f66f0a2c6ab64279b48  644  internal/dockerfile/ignore.go
 049f29fdc58f9d9168aa2efd11c64958bf8b83406cfaaddc4101d4341e7709bb  644  internal/dockerfile/ignore_fuzz_test.go
 a48523862076b1d8912382f07ae83e5b2ace8fc2d66b6279546ba9d3cdc6f97d  644  internal/dockerfile/ignore_test.go
-c22b681064a5f2add441869835397f9d9dc74b6a495e28afb673cb95bbbadd16  644  internal/dockerfile/onbuild.go
+968a60ec8434c751574d04e7ef144b475bcbaec2b178aee44016c1edba92194c  644  internal/dockerfile/onbuild.go
 90ad250add699348497312b5700a5b0fe4fa750e3274df4b39693136635635c9  644  internal/dockerfile/onbuild_test.go
 360c8cad26a0763ebc16f2bfef94915b354e07911198a5936e44a5a2d2bbc224  644  internal/dockerfile/parse.go
 93ec30a0fc8f36d20b745de62b86008c56c41fac3c2643752f5825758ec4f260  644  internal/dockerfile/parse_fuzz_test.go
 4b5a2c24dcf3f82e9bf4ab67c97b5c9ba2c73cd5de12ab6748237be9b924c073  644  internal/dockerfile/parse_security_test.go
 1cc12c13f511d22c30b198b82dc8a8031fe3ad686f5b0f118a766bb5372e752a  644  internal/dockerfile/parse_test.go
-de9b63e5d1344531f48d7372b78587a7ae1ed0056f2f92b9e40aae49d9b79760  644  internal/dockerfile/plan.go
+31e1aff86029c17b4854f8657b7c898a18123a37cb919d9bae34b01ab482cd98  644  internal/dockerfile/plan.go
 37b850464dc68058f1139bb9e682871a5786ab3f2cfe40b1922246885dd81bf0  644  internal/dockerfile/policy_test.go
 0ab943f1ba573a66c86287d67a23ff9cec1dc03af5a5f9dc1634a69175445c9e  644  internal/dockerfile/skeleton.go
 2de05b78b396c8f34664bb9b8ba63b29999c2ba8ad2134f7213f9f6cc00b414a  644  internal/dockerfile/skeleton_test.go
@@ -192,7 +194,7 @@ f471aef26db2888cf6abbedbe7bc9f808fa937e2c96ecd985a14a7147cac818c  644  internal/
 dfb50affdee06be2174e3de8d69db1536681b86a0c7df81a678ecc46b46d2604  644  internal/image/autoinspect_test.go
 d575de5e30b3279b7e457b773bfd385349d2841fc7976b7b28a6cda00e35c75f  644  internal/image/bench_inspect_test.go
 2c843a8801b028fea6fdc4541dae0e97b12a73f31a5492236299b67e9406b262  644  internal/image/bench_test.go
-81fd81451688d41edcc57a80572de6ad2437cba5a50420ec20e76843763d716c  644  internal/image/copyfrom.go
+d36052f3a92b8a85768aac6fc6a206badd469c916d789919cc09536e38cbfdc8  644  internal/image/copyfrom.go
 077a6af7dc6c1e4a47b02fb28e2f7546dbcc8ac8a9832f53feea7cce19f32c2d  644  internal/image/copyfrom_fuzz_test.go
 122818d0042c4efd38402dbb6fa6bce991c4bc63b304233be64774a481bb530a  644  internal/image/copyfrom_test.go
 aa7cfb624b63772f5a34eb386dd312e87cd65de5207902d15880aa6c06f54266  644  internal/image/export.go
@@ -201,22 +203,23 @@ f18fdf31149357985547d282c23754c3416f130a3189d8c5adc8aaf9d5edcc5c  644  internal/
 e518f0c2bb4b72cf1f4941413a5b67dc790d0c57f1fed9fcfbbc81af5810bf7e  644  internal/image/fetchcache_test.go
 f1e752018c73e2c00f31b1a9e133a2292f37378b26383ff51a600a2ab368400c  644  internal/image/fuzz_helpers_security_test.go
 02f4e6cf1002fcb018b5e17c2bd9b92e1b11f6ffadfedb907b8511e307e7c1c0  644  internal/image/gate3_test.go
+71c3d81b3fb4bb10552266179095c7d0106a789a501183de7123a0e5c295b6df  644  internal/image/history.go
 f1cded2ce6d60e50c74d46e38acf3fb9248a441d9296f4a20c3d21199e0d725a  644  internal/image/image_test.go
 180d891b83b4595c48604422f3fa93a9d9f73317a95867fef6345f1a7d36a8cb  644  internal/image/index.go
 514bbb84f3923e6f0d07e6fbe45c68123b1636a61bda7fb820bd181b2bcac6aa  644  internal/image/inspect_test.go
-22061fe3367d32f0be139a9e49bf975a7170cdf88c17807dc0687c47b750a488  644  internal/image/layer.go
+ffd7f14898f37d076db7613ca21331a36fe2e087a5a273760353f38b4b047d9e  644  internal/image/layer.go
 ff2ab92e655076ea2da0c1537046ad4a97f8443d3798ea894a238d44abceaee0  644  internal/image/layer_fuzz_test.go
 ad899876b9a8e39b4120bf1cd2f4f37890e40a2fd474996c83eeed632e9da2a7  644  internal/image/layer_security_test.go
 040d9c58524a82c47c861b85efce39078547891b4fd4a7bc9f784955c357773f  644  internal/image/layer_test.go
 176be4eb18194f694bde070ca22ac958aa7c778203cd716c5fffe86367e132ee  644  internal/image/layerindex.go
 a3c5e864c9737c97e54ea1f928eef6a94558c91886e972593c3fd01bfb52b9b0  644  internal/image/layerindex_test.go
-68bbf88cd0a79891d80704be9ab3220593b4f6a43d18b1114ed7a802a3b2f5bc  644  internal/image/modes.go
+90a64828a2fbefca5cb9fc7b53a064dd180aa4ad341f2fdd40c7b7ea8d2006cc  644  internal/image/modes.go
 df0d9545c64507a6f680a633bd0c1f82a1b82519c9fdc4adf0001cb9ba803352  644  internal/image/modes_fuzz_test.go
 6bae0d6f35af09e1bfca4deae03d24d91e9fd08331d97698877c295f99c0d02d  644  internal/image/mutate.go
 81138e4d5e4db4bd784a830ff36e08fea5f0deff79126207671683bead099d0f  644  internal/image/open.go
-f1ab0e9b5924112f304a4cbd13c2e9fe2e41857f999f990cfb06559eeb513f3c  644  internal/image/release.go
+5d575db876e663c4a0a31e647d4c6e3a5fd0b87b097c269f323262bedcdf3bb7  644  internal/image/release.go
 e78e196f537ef61202e8b592712525c4002595f88d20ae1ba704a52c79e762fb  644  internal/image/scan_fuzz_test.go
-4d2e1151155e2b00dd03da176e01cbc8de2193ce3e0f612b76ff37aa0f620050  644  internal/image/stream.go
+2c523412ded3ff6b8595241d3085def07f63d2a273b303d254d81da59ae8a244  644  internal/image/stream.go
 1d43ee52085cb4aad7154239440cb299d4a48f78d96d63fe26ea00c7dcb9e698  644  internal/image/testdata/fuzz/FuzzCleanDest/1d43ee52085cb4aa
 346b955e10ba76ac2c8f62624d1e015c9607f5bacabc78393e2e2b8b08316478  644  internal/image/testdata/fuzz/FuzzCleanDest/346b955e10ba76ac
 390ca22614d4ce1a42d91ec99e545c5cd2b2b5fe37e1ffb715b8b71aef842b9b  644  internal/image/testdata/fuzz/FuzzCleanDest/390ca22614d4ce1a
@@ -279,27 +282,6 @@ fa9558292afec481a9ba6c4094467e8f79b2aa8e9b29be0fc2b1f7e0a68076af  644  internal/
 fad25638c59cc0c52872bb2d3288e1784d52cb0137a3aaaf54f9323ec01224b3  644  internal/image/testdata/fuzz/FuzzTarWriterHostileNames/fad25638c59cc0c5
 d1e576df066b2a88f87bef6fa1bbdf941a2ecfc890784ef7acd34e8b369c43eb  644  internal/image/userdb.go
 1eaa6edaee1cccb31eabae7d61c76b6f38616a5c2da967fc3752dbde91f124d5  644  internal/image/userdb_test.go
-911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad  644  internal/third_party/LICENSE
-63e2b0291f965530e02390f35f4b289c7c5089b2f899916c140b20f095749362  644  internal/third_party/README.md
-5bb21769263facc2a6a2e654bb7f62e359ad4c247cc3ab52310510119e5d8814  644  internal/third_party/flate/deflate.go
-ca01c6426266a5e2b5154cf1123a357be37f016247f14409c97a8d744bdc6518  644  internal/third_party/flate/deflatefast.go
-a0862076d1c99a910b8b46f81f0d55c4bc6f09ade8307a2cedfd3f69ee28310d  644  internal/third_party/flate/dict_decoder.go
-ce22b308bb43d26661d79dd68b15dff0526212b3f2ff4ecaffb12f7bbed45fcc  644  internal/third_party/flate/huffman_bit_writer.go
-1098a9d935c86863d49b8fc9e81481a6ac3bca41686c4350be120ef10c68fb85  644  internal/third_party/flate/huffman_code.go
-28b241ba6b66cc14ac93cc17a49756cd78daaade60afb47d7cd6aed2489dc5cb  644  internal/third_party/flate/inflate.go
-aeb270b53a189c2f1a971cb891d7c98b3e03d8f9edd981169c36e1a1b49eb290  644  internal/third_party/flate/level1.go
-3a89117710b3832a80e89ff1ae098d65425cebefd09702f4dd530ec7957f2d99  644  internal/third_party/flate/level2.go
-e10dec76189c92563eb8cac21659187ff3fdebc58c1eca8f4b79890eea87c935  644  internal/third_party/flate/level3.go
-4994a4be40a0912cdd374ec3b301fa551d5d6768b0e26c7baf53d42eee78dbb4  644  internal/third_party/flate/level4.go
-745661dad9d18ef228de51d0aa92f89c08884be053acb7fca6fce06231a6eb09  644  internal/third_party/flate/level5.go
-0bbd86f2ec1b856d293c5e2cf2f09bd7e82cbb4d99f5aa7a2959b719b330b26c  644  internal/third_party/flate/level6.go
-5ecf768f2ee78d075a5161e7bf3ab946e0ae4c7dc8142e99ac66a1c0254007e9  644  internal/third_party/flate/load_store.go
-470ff9906e97252aafc87c6fb7c63c1b9dd59518220503ab6dfe851406d57330  644  internal/third_party/flate/regmask_amd64.go
-7196ac23e798b05acb411b5c611e873894e91757bcac56ed00cf14b1a97fadc0  644  internal/third_party/flate/regmask_other.go
-19c2dabd2e911839dc74c9f63131eb092cdc053c4bddf6654310d6b5da70e3be  644  internal/third_party/flate/token.go
-86498bc586dcfe9602779427b9c8bb2d17c4b92757a8cc1c119ff324ad15ee4d  644  internal/third_party/gzip/frozen_test.go
-d1df60079012811e79509d5a6aa947c2ea270abea9f41f7c666b6056b6dcde33  644  internal/third_party/gzip/gunzip.go
-2e2d4709908112b110129fe53a5c32c3a4d43300dace26b2a61d015edf1e01e8  644  internal/third_party/gzip/gzip.go
 ae71eda777515e407a0318b2256d8b3cdcf0b9339a031f243dbcf698e9f5020f  755  release/linux/build-apt-repo.sh
 8e6a2d1b6e4e0c48ff44a08cb57d8f49af0f01752f431aeb7c15705fd044ab95  755  release/linux/ctrsp-setup.sh
 dbc465b181ee07a8271e122a0793baa7617b0d8a6c9aabd76eb0bcfea42e6c92  644  release/linux/keys/beta/containersplice-archive-keyring.asc
@@ -314,7 +296,7 @@ f285b3b82e4ac8c5a94f8de88167b9cd9b5d3ae8c6744353d5af425154e1cde4  644  release/w
 c1b52765b248f8b3f7c49b0df6fa1ece25e7b06b1e242be0db09d13be112f588  644  site/.gitignore
 3c066946c3befc07eb9f5d02dab247753f4227384c4e14c214f0040fdf228269  644  site/blog/base-image-build-triggers.md
 17cc5e776e66e201aee55615efee5dcfedc9617fec1f5c9b42ffa2b7989be87d  644  site/blog/dockerfile-without-daemon.md
-2b212846cef32124c3a10bba3b0541d44796586267504c15cb64827bd6f75a1d  644  site/blog/linux-images-on-windows.md
+c0ce16a72510cc06073190b799fa6eb133bc41f13a2c03a54360f3e3ad129e5e  644  site/blog/linux-images-on-windows.md
 680233015b701c6dc10b001abf1cced93f2de13da16f79ffd71968517812a12c  644  site/blog/why-ctrsp-is-faster.md
 a41afd50765952fae032df88f03c366d42684972a599974b2c8e2d442d170b83  644  site/blog/why-no-version-5.md
 3acf0acab5c2679b108c799c2084e9f82014600a8ea8c9a3a2cdc56e2dfce2f3  755  site/blog/why-no-version-5/conditions.sh
@@ -329,7 +311,7 @@ d8589b7dbbe76c8d54e1853d8d7bf01f64bc12acc5535803c873e09ac302fc66  644  site/page
 872572fc6eb40020bc7ddd8b1b5226647a32d10f43c679f894c23b3b88aadc1f  644  site/pages/install.html
 bec0025fb58a3db1691dded1798b8fb9e0f615ddcb2ea19b4e370af052f25786  644  site/pages/never.html
 499eb42c8931376f0d5ded91da3485d9731d0625774714b21aad82efdcbab039  644  site/pages/privacy.html
-7a613b737e3c4f473ebfa213b4723ad915d0bf8a08dc5aa958f2b66d1be25e19  644  site/pages/safety.html
+a15addef7df83f305b4bad80a39ef5ee8c8dd4f76b4c9fe70198cc1b70758811  644  site/pages/safety.html
 0baa799ddaad765527128610ab7e868f271efced08a066399692664ef9fcd380  644  site/pages/verify.html
 153ef900a48077a0e0f13b528eb924d24a24caa146c8ca7e1900462a818f3bad  644  site/static/blog-no-v5-failures.png
 edc7b30b76dd6b7a07a54f919a212fb6e4c44d68910a89b9fa2a2c50dd1bd81a  644  site/static/blog-no-v5-race.png

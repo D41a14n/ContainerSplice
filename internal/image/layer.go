@@ -224,8 +224,9 @@ func AppendFiles(base v1.Image, specs []FileSpec, opts AppendOptions) (v1.Image,
 	}
 	mt := time.Unix(opts.Epoch, 0).UTC()
 	// The uncompressed tar (diffID) is toolchain-independent. The gzip blob is
-	// written with the frozen copy in internal/third_party (D-139), so its
-	// digest depends on the gzip level but not on the Go toolchain version.
+	// written with Go's compress/gzip again (D-141, replacing D-139): its digest
+	// depends on the gzip level and on the Go version ctrsp is built with, which
+	// the release pins; a new ctrsp version changes every digest anyway.
 	layer, err := buildLayer(names, entries, mt, level)
 	if err != nil {
 		return nil, err

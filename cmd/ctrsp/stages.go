@@ -31,6 +31,15 @@ type stageSet struct {
 	bases  map[int]v1.Image
 	// views of --build-context images read by COPY --from (D-086), by key
 	ctxViews map[string]*image.View
+	// external base of a stage (FROM <image>): reference and manifest digest
+	baseOf map[int]BaseInfo
+}
+
+// BaseInfo names the external image a build rests on (D-141), for the
+// org.opencontainers.image.base.* annotations of the output.
+type BaseInfo struct {
+	Name   string  // registry reference as written in FROM; "" for an OCI layout
+	Digest v1.Hash // manifest digest of the (platform) image used
 }
 
 // buildStages builds the stages the output stage depends on and returns the
@@ -54,7 +63,7 @@ func buildStages(plan *dockerfile.Plan, ctxDir string, ig *dockerfile.Ignore, ro
 		}
 	}
 	need := neededStages(plan, tgt)
-	sc := &stageSet{plan: plan, imgs: map[int]v1.Image{}, views: map[int]*image.View{}, remote: map[int]bool{}, known: map[int]map[string]bool{}, bases: bo.ExternalBases}
+	sc := &stageSet{plan: plan, imgs: map[int]v1.Image{}, views: map[int]*image.View{}, remote: map[int]bool{}, known: map[int]map[string]bool{}, bases: bo.ExternalBases, baseOf: map[int]BaseInfo{}}
 	defer func() {
 		keep := out
 		if err != nil {
@@ -77,6 +86,15 @@ func buildStages(plan *dockerfile.Plan, ctxDir string, ig *dockerfile.Ignore, ro
 			return nil, fmt.Errorf("stage %s: %w", stageLabel(st), err)
 		}
 		sc.imgs[i] = img
+	}
+	if bo.Base != nil { // the external image at the root of the output stage's FROM chain
+		*bo.Base = BaseInfo{}
+		for i := tgt; i >= 0; i = plan.Stages[i].BaseStage {
+			if b, ok := sc.baseOf[i]; ok {
+				*bo.Base = b
+				break
+			}
+		}
 	}
 	return sc.imgs[tgt], nil
 }
@@ -148,10 +166,28 @@ func (sc *stageSet) openBase(st dockerfile.Stage, ropt image.RemoteOptions, bo b
 		}
 		return img, nil
 	}
-	if img := sc.bases[st.Index]; img != nil {
+	img := sc.bases[st.Index]
+	if img == nil {
+		var err error
+		if img, err = image.Open(st.Base, ropt); err != nil {
+			return nil, err
+		}
+	}
+	if st.Scratch {
 		return img, nil
 	}
-	return image.Open(st.Base, ropt)
+	// The base's own manifest annotations describe the base (its version,
+	// revision, source): never carry them into the new image (D-141).
+	d, err := img.Digest()
+	if err != nil {
+		return nil, err
+	}
+	b := BaseInfo{Digest: d}
+	if image.IsRegistryRef(st.Base) {
+		b.Name = st.Base
+	}
+	sc.baseOf[st.Index] = b
+	return image.WithoutAnnotations(img), nil
 }
 
 // inherited returns the WORKDIR and SHELL a stage starts with. A stage based on

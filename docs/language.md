@@ -22,6 +22,13 @@ other deliberate differences are described in the sections below:
 - **KD-017** (`ADD` of a local archive, intentional): setuid, setgid and sticky bits of entries extracted from an archive
   are cleared (a 1777 directory becomes 0777). An archive is treated as untrusted input; set special bits explicitly with
   `--chmod` if they are needed.
+- **KD-018** (`WORKDIR` on a directory that already exists, intentional, D-141): Docker writes an empty layer (no file
+  in it) for such a WORKDIR; ctrsp writes no layer and marks the step's history entry "no layer" (`empty_layer`), with the
+  comment "directory exists, no layer". Files, settings and history text are the same; the image has one layer fewer. The
+  gate accepts exactly this difference and nothing else in the layer count.
+- **KD-019** (`ONBUILD` in the history, intentional, D-141): ctrsp writes a history entry `ONBUILD <trigger>`, marked "no
+  layer", with the comment "trigger stored, runs in images built on this one"; Docker writes none. In an image built on it,
+  the entry of each fired trigger says "from ONBUILD of the base" in its comment. The gate sets these ctrsp-only entries aside.
 - **KD-011** (`COPY --chmod`, intentional): when the `--chmod` mode gives the owner no permission at all (for example
   `000`, `007` or `070`), a directory that COPY creates (an implicit parent or the destination directory) gets 0755.
   Docker applies the mode to those directories too, which would make a directory such as `/etc` unusable.
@@ -225,7 +232,7 @@ flags add up, and the build context's `.dockerignore` still applies first. Refus
   directory.
 - **`WORKDIR`** (Supported: gate passed 2026-12-03, D-025, D-096) sets the image config and creates the directory like Docker: a layer with the
   directory and any missing parents as `root:root 0755`, only if the directory does not already exist in the base (an existing
-  directory is never touched and no layer is added). If a `USER` is set, Docker/BuildKit may own the new directory by that user;
+  directory is never touched and no layer is added; Docker adds an empty layer there, KD-018). If a `USER` is set, Docker/BuildKit may own the new directory by that user;
   ctrsp always uses root (UNVERIFIED). Over `scratch` no base inspection is needed. Without inspection (`--no-inspect-base`)
   the layer is skipped over a real base (config only).
 - **Base inspection** (D-025, default changed by D-048). **Default: every base is inspected, registry bases included**, because the
@@ -271,6 +278,29 @@ flags add up, and the build context's `.dockerignore` still applies first. Refus
   otherwise, and the image is stored as OCI (manifest, config and every layer) by BOTH `--layout` and `--push` (D-026): the digest
   ctrsp prints, the one the registry serves and the one in the layout are the same. The cost: a Docker-schema2 base is
   re-described with OCI types in the pushed manifest (blobs unchanged); a registry or client without OCI support cannot use it.
+- **History (D-141).** Every instruction of a stage gets one history entry with the text Docker (BuildKit) writes, for
+  example `ENV A=1 B=2`, `EXPOSE [53/udp 8080/tcp]`, `COPY --chown=1:2 a.txt ./` (`--from`, `--link` and `--exclude` are not
+  shown, as in Docker) or `CMD ["/bin/sh" "-c" "echo hi"]`. Settings-only instructions are marked `empty_layer`, as in Docker;
+  ARGs before the first `FROM` get no entry, as in Docker; `ONBUILD` gets one, which Docker does not write (KD-019).
+  Docker's comment `buildkit.dockerfile.v0` and the
+  `# buildkit` suffix are not written. Instead the comment names the builder (`ctrsp v0.1.0-beta.10`) and, for COPY, ADD and
+  WORKDIR, what the step added (`3 files, 1 directory, 12345 bytes`) or why it added no layer (`directory exists, no layer`).
+  Because the version is in every image, **the same Dockerfile and files, built with the same ctrsp version, give the same
+  digest; a new ctrsp version gives a new digest.** Layers are compressed with Go's `compress/gzip` again (D-141, replacing D-139), so a newer
+  Go in a new ctrsp release can also change the compressed layers.
+  Every entry's time and the config's `created` are the build epoch (`SOURCE_DATE_EPOCH`, else 1970-01-01), not the base's
+  date.
+- **Manifest annotations (D-141).** The base image's own manifest annotations (its version, revision, source) are not
+  carried over: they describe the base, not the new image. ctrsp writes `org.opencontainers.image.base.digest` (the base
+  manifest digest, following `FROM <stage>` to the external image) and, for a registry base,
+  `org.opencontainers.image.base.name` (fully qualified, e.g. `docker.io/library/alpine:3.20`), plus
+  `org.containersplice.dockerfile.digest` (sha256 of the Dockerfile). None of them for `scratch`. `--annotation` can
+  override each of them, and an empty value removes it: `--annotation org.containersplice.dockerfile.digest=` leaves the
+  Dockerfile's fingerprint out (the fingerprint does not reveal the Dockerfile, but anyone who has a copy can confirm it
+  was used). For any other key an empty value is written as an empty string, as in docker buildx.
+- **Go version (user, 2027-01-01).** Each ctrsp version is built with exactly one Go version, the one in `go.mod`;
+  building with any other Go version is not supported (layers are compressed with Go's `compress/gzip`, so digests can
+  differ).
 - **Variables.** During `build`, expansion sees the selected external base's ENV,
   inherited ONBUILD ARG/ENV, and the child Dockerfile's declarations, in order.
   `check` remains offline and cannot resolve an external base's variables or triggers; for a variable that the Dockerfile does

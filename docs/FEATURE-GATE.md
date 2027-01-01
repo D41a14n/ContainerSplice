@@ -26,8 +26,11 @@ testdata/features/<feature-id>/
 ## 3. The gate run (on a Linux machine with Docker)
 For each feature:
 1. **Conformance:** build with `docker buildx build --output type=oci,dest=...` and with `ctrsp build --layout ...`; compare after
-   normalising `created`, `history`, media types and layer compression: image config (Env, User, WorkingDir, Entrypoint, Cmd, Labels,
-   ExposedPorts, Volumes, StopSignal, Healthcheck, Shell), layer file list with type/mode/uid/gid/size/content hash, symlink targets.
+   normalising `created`, media types, layer compression and the history's times and comments: image config (Env, User, WorkingDir,
+   Entrypoint, Cmd, Labels, ExposedPorts, Volumes, StopSignal, Healthcheck, Shell), layer file list with type/mode/uid/gid/size/content
+   hash, symlink targets, **the number of layers and every history entry** (text without Docker's `# buildkit` suffix, and the
+   `empty_layer` flag; D-141). One difference is built in and accepted for every feature: KD-018, WORKDIR on an existing directory
+   (Docker writes an empty layer, ctrsp none), and only when it explains the whole layer-count difference.
    Any difference not listed in FEATURE.md is a FAIL. A listed difference is a `KNOWN:` line that MUST cite a known-deviation ID `KD-nnn` (D-019); a row with known deviations is shown as `PASS (known: KD-nnn)` and is not "conformant".
 2. **Timing:** n = 10 iterations (5 for size class `large`), registry:2 on localhost, same push target, two Docker baselines:
    `docker-cold` (empty image store and BuildKit cache) and `docker-nocache` (base present, `--no-cache`). Report median, min-max.

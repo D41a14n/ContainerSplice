@@ -20,6 +20,7 @@ type fileLayer struct {
 	diffID v1.Hash
 	size   int64
 	mt     types.MediaType // zero means DockerLayer
+	stats  LayerStats      // what the layer holds (history comment, D-141)
 }
 
 func (l *fileLayer) Digest() (v1.Hash, error) { return l.digest, nil }

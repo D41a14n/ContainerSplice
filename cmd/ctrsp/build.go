@@ -6,6 +6,7 @@ import (
 	"path"
 	"strconv"
 	"strings"
+	"time"
 
 	v1 "github.com/google/go-containerregistry/pkg/v1"
 	"github.com/google/go-containerregistry/pkg/v1/mutate"
@@ -32,6 +33,8 @@ type buildOpts struct {
 	Unknown image.ChownFallback
 	// Warn receives the warnings of such fallbacks (never silenced by --quiet); nil = stderr not wired (tests).
 	Warn io.Writer
+	// Base, when set, receives the external image the output stage rests on (D-141).
+	Base *BaseInfo
 }
 
 // notes prints informational lines to stderr, each kind once per build.
@@ -174,8 +177,13 @@ func buildStage(plan *dockerfile.Plan, st dockerfile.Stage, ctxDir string, ig *d
 	hasCmd := false
 	hasEntrypoint := false
 	envIdx := map[string]int{}
-	for _, step := range st.Steps {
+	keepHistory := len(baseConfig.History)
+	epoch := time.Unix(image.DefaultEpoch(), 0).UTC()
+	var history []v1.History
+	for si, step := range st.Steps {
 		at := fmt.Sprintf("line %d", step.Position().Line)
+		layersBefore := numLayers(img)
+		workdirChecked := true
 		switch s := step.(type) {
 		case dockerfile.ArgStep:
 		case dockerfile.OnbuildStep:
@@ -214,6 +222,7 @@ func buildStage(plan *dockerfile.Plan, st dockerfile.Stage, ctxDir string, ig *d
 			if workdir != "/" && remote {
 				bo.noteRegistry(inspect, st.Base, true)
 			}
+			workdirChecked = workdir == "/" || inspect || noLayers(img)
 			if workdir != "/" && (inspect || noLayers(img)) {
 				// Docker creates the WORKDIR directory (root:root 0755, parents too) unless it exists.
 				if img, err = image.AppendFiles(img, []image.FileSpec{{Mkdir: true, Dest: workdir}},
@@ -294,11 +303,71 @@ func buildStage(plan *dockerfile.Plan, st dockerfile.Stage, ctxDir string, ig *d
 		default:
 			return nil, fmt.Errorf("%s: %s: %s is not wired into 'ctrsp build' yet", plan.File, at, step.Kind())
 		}
+		h, ok, herr := stepHistory(step, img, layersBefore, workdir, shellForm, workdirChecked, si < st.OnbuildSteps, epoch)
+		if herr != nil {
+			return nil, fmt.Errorf("%s: %s: %w", plan.File, at, herr)
+		}
+		if ok {
+			history = append(history, h)
+		}
 	}
 	if hasEntrypoint && !hasCmd {
 		cc.ClearCmd = true
 	}
-	return image.Mutate(img, cc)
+	if img, err = image.Mutate(img, cc); err != nil {
+		return nil, err
+	}
+	return image.SetHistory(img, keepHistory, baseLayers, history, epoch)
+}
+
+func numLayers(img v1.Image) int {
+	ls, err := img.Layers()
+	if err != nil {
+		return -1
+	}
+	return len(ls)
+}
+
+// stepHistory is the history entry of one step (D-141): Docker's text; an
+// entry with a layer when the step added one, else empty_layer with the
+// reason in the comment.
+func stepHistory(step dockerfile.Step, img v1.Image, before int, workdir string, shell []string, workdirChecked, fromOnbuild bool, epoch time.Time) (v1.History, bool, error) {
+	text, ok := stepHistoryText(step, workdir, shell)
+	if !ok {
+		return v1.History{}, false, nil
+	}
+	h := v1.History{Created: v1.Time{Time: epoch}, CreatedBy: text, Comment: historyTool(), EmptyLayer: true}
+	ls, err := img.Layers()
+	if err != nil {
+		return h, false, err
+	}
+	switch added := len(ls) - before; {
+	case added == 1:
+		h.EmptyLayer, h.Comment = false, layerComment(ls[len(ls)-1])
+	case added > 1:
+		return h, false, fmt.Errorf("history: one step added %d layers", added)
+	default:
+		switch step.(type) {
+		case dockerfile.WorkdirStep:
+			if workdirChecked {
+				h.Comment += ": directory exists, no layer"
+			} else {
+				h.Comment += ": directory not checked (--no-inspect-base), no layer"
+			}
+		case dockerfile.CopyStep, dockerfile.AddStep:
+			h.Comment += ": nothing new, no layer"
+		case dockerfile.OnbuildStep:
+			h.Comment += ": trigger stored, runs in images built on this one"
+		}
+	}
+	if fromOnbuild {
+		if h.Comment == historyTool() {
+			h.Comment += ": from ONBUILD of the base"
+		} else {
+			h.Comment += "; from ONBUILD of the base"
+		}
+	}
+	return h, true, nil
 }
 
 // chownIDs replaces user and group names in a --chown value by numbers read

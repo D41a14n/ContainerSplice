@@ -468,13 +468,20 @@ func (o *ociImage) Layers() ([]v1.Layer, error) {
 	}
 	out := make([]v1.Layer, len(ls))
 	for i, l := range ls {
-		if ml, ok := l.(*remote.MountableLayer); ok { // keep cross-repository mounts working
-			out[i] = &remote.MountableLayer{Layer: ociLayer{ml.Layer}, Reference: ml.Reference}
-			continue
-		}
-		out[i] = ociLayer{l}
+		out[i] = toOCILayer(l)
 	}
 	return out, nil
+}
+
+// toOCILayer gives a layer the OCI media type. A registry layer stays
+// mountable, so a push still mounts it from its repository instead of uploading
+// it. LayerByDigest and LayerByDiffID need this too: mutate.Annotations on top
+// of an ociImage reads the layers through them.
+func toOCILayer(l v1.Layer) v1.Layer {
+	if ml, ok := l.(*remote.MountableLayer); ok {
+		return &remote.MountableLayer{Layer: ociLayer{ml.Layer}, Reference: ml.Reference}
+	}
+	return ociLayer{l}
 }
 
 func (o *ociImage) LayerByDigest(h v1.Hash) (v1.Layer, error) {
@@ -482,7 +489,7 @@ func (o *ociImage) LayerByDigest(h v1.Hash) (v1.Layer, error) {
 	if err != nil {
 		return nil, err
 	}
-	return ociLayer{l}, nil
+	return toOCILayer(l), nil
 }
 
 func (o *ociImage) LayerByDiffID(h v1.Hash) (v1.Layer, error) {
@@ -490,7 +497,7 @@ func (o *ociImage) LayerByDiffID(h v1.Hash) (v1.Layer, error) {
 	if err != nil {
 		return nil, err
 	}
-	return ociLayer{l}, nil
+	return toOCILayer(l), nil
 }
 
 type ociLayer struct{ v1.Layer }
