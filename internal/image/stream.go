@@ -3,7 +3,7 @@ package image
 import (
 	"archive/tar"
 	"bufio"
-	"containersplice.org/containersplice/internal/third_party/gzip"
+	"compress/gzip"
 	"fmt"
 	"io"
 	"os"
@@ -99,6 +99,7 @@ func buildLayer(names []string, entries map[string]*entry, mt time.Time, level i
 	stop := make(chan struct{})
 	defer close(stop)
 	buf := make([]byte, 128<<10)
+	var st LayerStats
 	for fu := range prefetch(names, entries, stop) {
 		e := fu.e
 		h := &tar.Header{
@@ -116,6 +117,7 @@ func buildLayer(names []string, entries map[string]*entry, mt time.Time, level i
 		if err = tw.WriteHeader(h); err != nil {
 			return nil, err
 		}
+		st.add(h.Typeflag, h.Size)
 		if e.typ != tar.TypeReg {
 			continue
 		}
@@ -152,7 +154,7 @@ func buildLayer(names []string, entries map[string]*entry, mt time.Time, level i
 	if err != nil {
 		return nil, err
 	}
-	return &fileLayer{path: f.Name(), digest: dh, diffID: xh, size: digest.n}, nil
+	return &fileLayer{path: f.Name(), digest: dh, diffID: xh, size: digest.n, stats: st}, nil
 }
 
 func hexOf(c *countHash) string { return fmt.Sprintf("%x", c.h.Sum(nil)) }

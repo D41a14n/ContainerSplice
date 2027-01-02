@@ -61,7 +61,7 @@ ctrsp build --platform linux/amd64 -t financialweb04:1.4.2 -o type=docker,dest=f
 We ran exactly this example on Windows Server 2025, with no Docker and no WSL installed: a new ASP.NET Core app,
 `dotnet publish` with the .NET 10 SDK, then `ctrsp build`. On Linux, `docker load` and `docker run` started it, it
 answered on port 8080, and it ran as user 1654, the `$APP_UID` of Microsoft's image. The image built on Windows had the
-same digest as one built on Linux from the same folder.
+same digest as one built on Linux from the same folder with the same ctrsp version.
 
 Windows files have no Unix permissions, so files copied on Windows arrive as `0644`. That's fine here, because the
 container starts `dotnet`. If the image starts a script or a self-contained program directly, set the permission

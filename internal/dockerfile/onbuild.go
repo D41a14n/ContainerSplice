@@ -106,6 +106,8 @@ func (s *state) resolveInherited() {
 	if len(s.errs) != errorsBefore {
 		return
 	}
+	firstStep := len(s.cur.Steps)
+	defer func() { s.cur.OnbuildSteps = len(s.cur.Steps) - firstStep }()
 	for _, node := range selected {
 		before := len(s.errs)
 		s.node(node)

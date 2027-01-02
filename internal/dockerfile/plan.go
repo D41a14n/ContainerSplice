@@ -55,6 +55,9 @@ type Stage struct {
 	InheritedOnBuild []string
 	// OnbuildResolved is false when an external base was parsed without ResolveBase.
 	OnbuildResolved bool
+	// OnbuildSteps is the number of leading Steps that are inherited ONBUILD
+	// triggers fired at FROM (they come before the stage's own instructions).
+	OnbuildSteps int
 }
 
 // BaseMetadata is external configuration needed to expand a stage correctly.

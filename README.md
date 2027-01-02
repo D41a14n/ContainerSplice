@@ -113,7 +113,9 @@ Features marked Experimental have not passed [the gate](docs/FEATURE-GATE.md) ye
 
 ## Build from source
 
-With the Go version named in `go.mod`:
+Each ctrsp version is built with exactly one Go version: the one named in `go.mod` (`./ctrsp version` prints both).
+Building with any other Go version is not supported. It may work, but the compressed layers, and so the image digests,
+can differ from those of the released ctrsp.
 
 ```bash
 go build -o ctrsp ./cmd/ctrsp

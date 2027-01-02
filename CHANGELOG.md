@@ -6,7 +6,36 @@ different image digest than with the version before, so that you know when a reb
 
 ## [Unreleased]
 
-Nothing yet.
+> **Every image digest changes with this version, and from now on with every new ctrsp version.** Each image now
+> records the ctrsp version in its history. If you compare image digests in CI or pin them elsewhere, expect new digests
+> after upgrading. The same Dockerfile and files, built with the same ctrsp version, still give the same digest.
+
+### Added
+- **Image history like Docker's:** one history entry per instruction, with the same text as Docker, so `docker history`
+  shows the same steps. Before, settings-only instructions (`ENV`, `LABEL`, `USER`, `EXPOSE`, `CMD` and others) had no entry.
+- **More than Docker records:** each history entry names the builder (`ctrsp` and its version) and, for `COPY`, `ADD` and
+  `WORKDIR`, what the step added (files, directories, bytes) or why it added no layer.
+- **Annotations:** `org.opencontainers.image.base.name` and `org.opencontainers.image.base.digest` name the base image,
+  and `org.containersplice.dockerfile.digest` holds the sha256 of the Dockerfile. An empty `--annotation` value removes
+  one of them, e.g. `--annotation org.containersplice.dockerfile.digest=`.
+- **`ONBUILD` in the history** (Docker does not record it): an entry `ONBUILD <trigger>`, and in images built on it, the
+  fired trigger's entry says "from ONBUILD of the base".
+
+### Changed
+- Image layers are compressed with Go's own gzip code again, instead of the fixed copy from beta.9. A new ctrsp version
+  built with a newer Go can compress differently; every release changes digests anyway (see below).
+
+### Fixed
+- The base image's own annotations (for example Alpine's version and source) were copied into the new image, which then
+  claimed to be the base. They are no longer copied.
+- The image's `created` time was the base image's date; it is now the build epoch (`SOURCE_DATE_EPOCH`, else 1970-01-01),
+  like every other time in the image.
+- A push with `--annotation` uploaded the base layers again instead of mounting them from the base's repository.
+
+### Digest changes
+- Every image gets a new digest: the history, the `created` time and the annotations change.
+- **From this version on, every new ctrsp version changes the digest of every image**, because each image records the
+  ctrsp version in its history. The same Dockerfile and files, built with the same ctrsp version, give the same digest.
 
 ## [v0.1.0-beta.9] - 2026-12-29
 
